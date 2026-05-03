@@ -17,7 +17,7 @@ app.use(cors({
 }));
 app.use(express.json());
 app.use(cookieParser());
-app.use(express.static('/Users/aisultan/WebstormProjects/tootrade/frontend'));
+app.use(express.static('/your/path/to/project')); //YOUR PATH TO PROJECT
 
 const pool = new Pool({
   user: process.env.DB_USER,
