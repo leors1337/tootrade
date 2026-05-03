@@ -28,24 +28,24 @@ const pool = new Pool({
 });
 
 pool.connect()
-  .then(() => console.log("✅ Connection success"))
-  .catch(err => console.log("❌ Error:", err.stack));
+    .then(() => console.log("✅ Connection success"))
+    .catch(err => console.log("❌ Error:", err.stack));
 
-//Ограниче по кол-ву запросов, для защиты от перебора паролей
+// Rate limiting to protect against brute-force attacks
 const loginLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 минут в миллисекундах
-  max: 10, // 10 попыток
-  message: { message: "Слишком много попыток входа. Пожалуйста, попробуйте позже." }
+  windowMs: 15 * 60 * 1000, // 15 minutes in milliseconds
+  max: 10, // 10 attempts
+  message: { message: "Too many login attempts. Please try again later." }
 });
 
-//Проверка токена
+// Token verification middleware
 const authenticateToken = (req, res, next) => {
   const token = req.cookies.token;
 
   if (!token) {
     return res.status(401).json({ message: 'Connection is prohibited' });
   }
-  
+
   try {
     const token_verify = jwt.verify(token, jwt_token);
 
@@ -53,13 +53,13 @@ const authenticateToken = (req, res, next) => {
 
     next();
   } catch (error) {
-    //Если токен поддельный, или просрочен
-    return res.status(403).json({ message: 'Недействительный токен' });
+    // If the token is invalid or expired
+    return res.status(403).json({ message: 'Invalid token' });
   }
 };
 
-//Маршруты клиента
-//Отправка всех компаний
+// Client Routes
+// Fetch all companies
 app.get('/api/client/companies', async(req, res) => {
   try {
     const query = 'SELECT companies.*, admins.id AS admin_id, admins.name, admins.phone_number FROM companies JOIN admins ON admins.id=companies.owner_id;';
@@ -67,12 +67,12 @@ app.get('/api/client/companies', async(req, res) => {
     const result = await pool.query(query);
     res.status(200).json(result.rows);
   } catch (error) {
-    console.error("❌ Ошибка:", error);
-    res.status(500).json({ error: 'Внутренняя ошибка сервера при поиске' });
+    console.error("❌ Error:", error);
+    res.status(500).json({ error: 'Internal server error during search' });
   }
 });
 
-//Фильтрация для клиента
+// Filtering for client
 app.post('/api/client/companies/search/', async (req, res) => {
   try {
     const { finances, license, realactivity, priceMax, priceMin, region, taxMax, taxMin } = req.body;
@@ -150,16 +150,16 @@ app.post('/api/client/companies/search/', async (req, res) => {
     const result = await pool.query(query, values);
 
     if (result.rows.length === 0) {
-      return res.status(201).json({ message: 'Компании не найдены' });
+      return res.status(201).json({ message: 'No companies found' });
     }
 
     res.status(200).json({
-      message: 'Фильтр успешно применен!',
+      message: 'Filter successfully applied!',
       companies: result.rows
     });
   } catch (error) {
-    console.error("❌ Ошибка при фильтрации:", error);
-    res.status(500).json({ error: 'Внутренняя ошибка сервера при поиске' });
+    console.error("❌ Error during filtering:", error);
+    res.status(500).json({ error: 'Internal server error during search' });
   }
 });
 
@@ -170,131 +170,131 @@ app.post('/api/client/request', async (req, res) => {
     const query = `
       INSERT INTO clients (name, phone_number, company_id, admin_id)
       VALUES ($1, $2, $3, $4)
-      RETURNING *;
+        RETURNING *;
     `;
 
     const values = [name, phone_number, company_id, admin_id];
     const result = await pool.query(query, values);
 
     res.status(201).json({
-      message: 'Заявка успешно отправлена!',
+      message: 'Request successfully submitted!',
       company: result.rows[0]
     });
   } catch (error) {
-    console.error("❌ Ошибка при отправке заявки:", error);
-    res.status(500).json({ error: 'Внутренняя ошибка сервера' });
+    console.error("❌ Error submitting request:", error);
+    res.status(500).json({ error: 'Internal server error' });
   }
 });
 
-//Авторизация и выдача токена
+// Authorization and token issuance
 app.post('/api/admins', loginLimiter, async (req, res) => {
   try {
     const { email, password } = req.body;
 
     const query = `
-    SELECT * FROM admins 
-    WHERE email=$1
+      SELECT * FROM admins
+      WHERE email=$1
     `;
 
     const values = [email];
     const result = await pool.query(query, values);
 
     if (result.rows.length === 0) {
-      return res.status(401).json({ message: 'Данные неверны' });
+      return res.status(401).json({ message: 'Invalid credentials' });
     }
 
     const isMatch = await bcrypt.compare(password, result.rows[0].password_hash);
     if (isMatch === true) {
-      //Выдаем токен
+      // Issue token
       const token = jwt.sign(
-        { 
-	      email: result.rows[0].email,
-          id: result.rows[0].id
-	    },
-        jwt_token,
-        { expiresIn: '2h' }
+          {
+            email: result.rows[0].email,
+            id: result.rows[0].id
+          },
+          jwt_token,
+          { expiresIn: '2h' }
       );
-     
+
       res.cookie('token', token, {
         httpOnly: true,
         maxAge: 2*60*60*1000
       });
 
       res.status(200).json({
-        message: 'Успешно авторизован: ',
+        message: 'Successfully authorized: ',
         name: result.rows[0].name
       });
     } else {
       res.status(401).json({
-        message: 'Данные неверны'
+        message: 'Invalid credentials'
       });
     }
   } catch (error) {
-    console.error("❌ Ошибка при авторизации:", error);
-    res.status(500).json({ error: 'Внутренняя ошибка сервера при поиске' });
+    console.error("❌ Error during authorization:", error);
+    res.status(500).json({ error: 'Internal server error during search' });
   }
 });
 
-//Используем глобально проверку токена
+// Apply token verification globally for all subsequent routes
 app.use('/api', authenticateToken);
 
-//Маршруты админов
-// Маршрут для добавления новой компании
+// Admin Routes
+// Route to add a new company
 app.post('/api/companies', async (req, res) => {
   try {
     const owner_id = req.user.id;
     const { title, oked, region, realactivity, activity, licenses, price, taxes, finances } = req.body;
 
-    // SQL-запрос с косыми кавычками
+    // SQL query with backticks
     const query = `
       INSERT INTO companies (owner_id, title, region, oked, realactivity, activity, licenses, price, taxes, finances)
       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
-      RETURNING *;
+        RETURNING *;
     `;
-    
+
     const values = [owner_id, title, region, oked, realactivity, activity, licenses, price, taxes, finances];
     const result = await pool.query(query, values);
 
-    res.status(201).json({ 
-      message: 'Компания успешно добавлена!', 
+    res.status(201).json({
+      message: 'Company successfully added!',
       company: result.rows[0]
     });
 
   } catch (error) {
-    console.error("❌ Ошибка при сохранении:", error);
-    res.status(500).json({ error: 'Внутренняя ошибка сервера' });
+    console.error("❌ Error saving company:", error);
+    res.status(500).json({ error: 'Internal server error' });
   }
 });
 
-// Маршрут для получения всех компаний
+// Route to get all companies
 app.get('/api/companies', async (req, res) => {
   try {
-    // Делаем запрос к базе: выбрать всё из таблицы companies 
-    // ORDER BY id DESC означает "сортировать по убыванию", чтобы новые были сверху
+    // Query the database: select everything from the companies table
+    // ORDER BY id DESC means "sort descending", so new ones are on top
     const owner_id = req.user.id;
     const query = `
-        SELECT comp.* FROM companies comp 
-        LEFT JOIN clients cl ON cl.company_id = comp.id 
-        WHERE comp.owner_id=$1
-        GROUP BY comp.id
-        ORDER BY MAX(cl.created_at) DESC NULLS LAST, comp.id DESC;
+      SELECT comp.* FROM companies comp
+                           LEFT JOIN clients cl ON cl.company_id = comp.id
+      WHERE comp.owner_id=$1
+      GROUP BY comp.id
+      ORDER BY MAX(cl.created_at) DESC NULLS LAST, comp.id DESC;
     `;
-    
+
     const values = [owner_id];
     const result = await pool.query(query, values);
-    
-    if (result.rows.length === 0) { 
-      return res.status(204).json({ message: 'Компании не найдены' });
+
+    if (result.rows.length === 0) {
+      return res.status(204).json({ message: 'No companies found' });
     }
-    // Отправляем массив с компаниями на фронтенд
+    // Send array with companies to frontend
     res.status(200).json(result.rows);
   } catch (error) {
-    console.error("❌ Ошибка при получении компаний:", error);
-    res.status(500).json({ error: 'Внутренняя ошибка сервера' });
+    console.error("❌ Error fetching companies:", error);
+    res.status(500).json({ error: 'Internal server error' });
   }
 });
 
-// Маршрут для получения всех клиентов
+// Route to get all clients
 app.get('/api/admin/clients', async (req, res) => {
   try {
     const owner_id = req.user.id;
@@ -305,8 +305,8 @@ app.get('/api/admin/clients', async (req, res) => {
 
     res.status(200).json(result.rows);
   } catch (error) {
-    console.error("❌ Ошибка при получении клиентов:", error);
-    res.status(500).json({ error: 'Внутренняя ошибка сервера' });
+    console.error("❌ Error fetching clients:", error);
+    res.status(500).json({ error: 'Internal server error' });
   }
 });
 
@@ -319,17 +319,17 @@ app.get('/api/admin/crm/clients', async (req, res) => {
     const result = await pool.query(query, values);
 
     if (result.rows.length === 0) {
-      return res.status(204).json({ message: 'Клиенты не найдены' });
+      return res.status(204).json({ message: 'No clients found' });
     }
 
     res.status(200).json(result.rows);
   } catch (error) {
-    console.error("❌ Ошибка при получении клиентов:", error);
-    res.status(500).json({ error: 'Внутренняя ошибка сервера' });
+    console.error("❌ Error fetching clients:", error);
+    res.status(500).json({ error: 'Internal server error' });
   }
 });
 
-//Маршрут для добавления заметки
+// Route to add a note
 app.post('/api/admin/clients/note-add', async (req, res) => {
   try {
     const owner_id = req.user.id;
@@ -338,116 +338,116 @@ app.post('/api/admin/clients/note-add', async (req, res) => {
 
     const values = [noteBody, clientId, owner_id];
     const result = await pool.query(query, values);
-    res.status(200).json({ message: 'Заметка добавлена!'});
+    res.status(200).json({ message: 'Note added!'});
   } catch (error) {
-    console.error("❌ Ошибка при добавлении заметки:", error);
-    res.status(500).json({ error: 'Внутренняя ошибка сервера' });
+    console.error("❌ Error adding note:", error);
+    res.status(500).json({ error: 'Internal server error' });
   }
 });
 
-//Маршрут для изменения статуса клиента
+// Route to change client status
 app.put('/api/admin/clients/status', async (req, res) => {
   try {
     const owner_id = req.user.id;
     const { statusSelect, clientId } = req.body;
 
     const query = `
-        UPDATE clients 
-        SET status=$1
-        WHERE id=$2 AND admin_id=$3;
+      UPDATE clients
+      SET status=$1
+      WHERE id=$2 AND admin_id=$3;
     `;
 
     const values = [statusSelect, clientId, owner_id];
     const result = await pool.query(query, values);
-    res.status(200).json({ message: 'Статус успешно изменен!' });
+    res.status(200).json({ message: 'Status successfully changed!' });
   } catch (error) {
-    console.error("❌ Ошибка при изменении статуса:", error);
-    res.status(500).json({error: 'Внутренняя ошибка сервера'});
+    console.error("❌ Error changing status:", error);
+    res.status(500).json({error: 'Internal server error'});
   }
 });
 
-//Маршрут для удаления клиента
+// Route to delete a client
 app.delete('/api/admin/clients/delete', async (req, res) => {
   try {
     const owner_id = req.user.id;
     const { clientId } = req.body;
 
     const query = `
-        DELETE FROM clients WHERE id=$1 AND admin_id=$2; 
+      DELETE FROM clients WHERE id=$1 AND admin_id=$2;
     `;
 
     const values = [clientId, owner_id];
     const result = await pool.query(query, values);
-    res.status(200).json({ message: 'Заявка успешно удалена!' });
+    res.status(200).json({ message: 'Request successfully deleted!' });
   } catch (error) {
-    console.error("❌ Ошибка при изменении статуса:", error);
-    res.status(500).json({error: 'Внутренняя ошибка сервера'});
+    console.error("❌ Error changing status:", error);
+    res.status(500).json({error: 'Internal server error'});
   }
 });
 
-// Маршрут для удаления компании по её ID
+// Route to delete a company by its ID
 app.delete('/api/companies/:id', async (req, res) => {
   try {
-    // Достаем тот самый ID из адреса ссылки
-    const companyId = req.params.id; 
+    // Extract the ID from the URL path
+    const companyId = req.params.id;
 
-    // SQL-запрос: удали из таблицы companies строку, где id равен нашему значению
+    // SQL query: delete row from companies table where id equals our value
     const query = 'DELETE FROM companies WHERE id = $1 RETURNING *;';
     const result = await pool.query(query, [companyId]);
 
-    // Если база данных ничего не удалила (такого ID нет), сообщаем об ошибке
+    // If the database didn't delete anything (ID doesn't exist), return error
     if (result.rows.length === 0) {
-      return res.status(404).json({ error: 'Компания не найдена' });
+      return res.status(404).json({ error: 'Company not found' });
     }
 
-    // Если всё прошло успешно, отправляем ответ фронтенду
-    res.status(200).json({ message: 'Компания успешно удалена' });
+    // If everything is successful, send response to frontend
+    res.status(200).json({ message: 'Company successfully deleted' });
 
   } catch (error) {
-    console.error("❌ Ошибка при удалении:", error);
-    res.status(500).json({ error: 'Внутренняя ошибка сервера' });
+    console.error("❌ Error deleting company:", error);
+    res.status(500).json({ error: 'Internal server error' });
   }
 });
 
-//Загрузка профиля
+// Load profile
 app.get('/api/admins/', async (req, res) => {
   try {
     const owner_id = req.user.id;
 
     const query = 'SELECT name, surname FROM admins WHERE id = $1;';
-    
+
     const values = [owner_id]
     const result = await pool.query(query, values);
 
     if (result.rows.length === 0) {
-      return res.status(404).json({ error: 'Пользователь не найден' });
+      return res.status(404).json({ error: 'User not found' });
     }
-    
+
     res.status(200).json(result.rows[0]);
   } catch (error) {
-    console.error("Ошибка при загрузке профиля:", error);
-    res.status(500).json({ error: 'Внутрення ошибка сервера' });
+    console.error("Error loading profile:", error);
+    res.status(500).json({ error: 'Internal server error' });
   }
 });
 
-//Фильтрация
+// Filtering
 app.post('/api/companies/search/', async (req, res) => {
   try {
     const owner_id = req.user.id;
     const { finances, license, realactivity, priceMax, priceMin, region, taxMax, taxMin } = req.body;
     let query = 'SELECT * FROM companies WHERE owner_id=$1';
     const values = [owner_id];
-    
+
     if (priceMin) {
       values.push(priceMin)
       query += ` AND price >= $${values.length}`;
-    } 
+    }
 
     if (priceMax) {
       values.push(priceMax)
       query += ` AND price <= $${values.length}`;
     }
-    
+
     if (finances && finances.sgdMin) {
       values.push(finances.sgdMin);
       query += ` AND ((finances->>'sgd')::numeric >= $${values.length} OR (finances->>'sgd') IS NULL)`;
@@ -462,7 +462,7 @@ app.post('/api/companies/search/', async (req, res) => {
       values.push(finances.punMax);
       query += ` AND ((finances->>'pun')::numeric <= $${values.length} OR (finances->>'pun') IS NULL)`;
     }
- 
+
     if (finances && finances.punMin) {
       values.push(finances.punMin);
       query += ` AND ((finances->>'pun')::numeric >= $${values.length} OR (finances->>'pun') IS NULL)`;
@@ -492,11 +492,11 @@ app.post('/api/companies/search/', async (req, res) => {
       values.push(region);
       query += ` AND region = $${values.length}`;
     }
-    
+
     if (license === 'yes') {
       query += ` AND licenses is not NULL `
     }
-    
+
     if (license === 'no') {
       query += ` AND licenses is NULL `
     }
@@ -507,63 +507,63 @@ app.post('/api/companies/search/', async (req, res) => {
     }
 
     const result = await pool.query(query, values);
-    
+
     if (result.rows.length === 0) {
-      return res.status(201).json({ message: 'Компании не найдены' });
+      return res.status(201).json({ message: 'No companies found' });
     }
 
     res.status(200).json({
-      message: 'Фильтр успешно применен!',
+      message: 'Filter successfully applied!',
       companies: result.rows
     });
   } catch (error) {
-    console.error("❌ Ошибка при фильтрации:", error);
-    res.status(500).json({ error: 'Внутренняя ошибка сервера при поиске' });
+    console.error("❌ Error during filtering:", error);
+    res.status(500).json({ error: 'Internal server error during search' });
   }
 });
 
-//Находим компанию по клику на ее карточку
+// Find company on card click
 app.get('/api/companies/:id', async (req, res) => {
   try {
     const companyId = req.params.id;
-    
+
     const query = 'SELECT * FROM companies WHERE id = $1';
     const result = await pool.query(query, [companyId]);
 
     if (result.rows.length === 0) {
-      return res.status(404).json({ error: 'Компания не найдена' });
+      return res.status(404).json({ error: 'Company not found' });
     }
-     
-    // Если всё прошло успешно, отправляем ответ фронтенду
+
+    // If everything is successful, send response to frontend
     res.status(200).json(result.rows[0]);
   } catch (error) {
-    console.error("❌ Ошибка при изменении:", error);
-    res.status(500).json({ error: 'Внутренняя ошибка сервера при поиске' }); 
+    console.error("❌ Error during modification:", error);
+    res.status(500).json({ error: 'Internal server error during search' });
   }
 });
 
-//Изменяем данные
+// Modify data
 app.put('/api/companies/:id', async (req, res) => {
   try {
     const companyId = req.params.id;
     const { title, oked, region, realactivity, activity, licenses, price, taxes, finances } = req.body;
-  
+
     const query = `
-    UPDATE companies    
-    SET title=$1, oked=$2, region=$3, realactivity=$4, activity=$5, licenses=$6, price=$7, taxes=$8, finances=$9 
-    WHERE id = $10;
+      UPDATE companies
+      SET title=$1, oked=$2, region=$3, realactivity=$4, activity=$5, licenses=$6, price=$7, taxes=$8, finances=$9
+      WHERE id = $10;
     `;
-    
+
     const values = [title, oked, region, realactivity, activity, licenses, price, taxes, finances, companyId]
-    const result = await pool.query(query, values);        
-    
+    const result = await pool.query(query, values);
+
     res.status(200).json({
-      message: 'Данные были изменены',
+      message: 'Data has been modified',
       id: companyId
     });
   } catch (error) {
-    console.error("❌ Ошибка при изменении:", error);
-    res.status(500).json({ error: 'Внутренняя ошибка сервера при поиске' });
+    console.error("❌ Error during modification:", error);
+    res.status(500).json({ error: 'Internal server error during search' });
   }
 });
 
