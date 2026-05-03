@@ -1,11 +1,11 @@
 //DECLARATIONS
 const crmtable = document.getElementById('crm-table');
 const statusNames = {
-    'new': 'Новая заявка',
-    'negotiation': 'Переговоры',
-    'work': 'Взят в работу',
-    'success': 'Успешная сделка',
-    'denial': 'Отказ'
+    'new': 'New request',
+    'negotiation': 'Negotiation',
+    'work': 'In progress',
+    'success': 'Successful deal',
+    'denial': 'Denial'
 };
 
 //FORMATTING
@@ -22,7 +22,7 @@ function drawZeroClients() {
     crmtable.innerHTML = ''
     const zeroClients = document.createElement('div');
     zeroClients.className = 'zero-clients';
-    zeroClients.innerHTML = `<strong>Заявки отсутствуют</strong>`;
+    zeroClients.innerHTML = `<strong>No requests</strong>`;
     crmtable.appendChild(zeroClients);
     return;
 }
@@ -34,7 +34,7 @@ function formatPrice(price) {
 
 async function deleteClient(clientId, rowElement) {
     try {
-        // Твой fetch запрос:
+        // Your fetch request:
         const response = await fetch('/api/admin/clients/delete', {
             method: 'DELETE',
             headers: { 'Content-Type': 'application/json' },
@@ -43,15 +43,15 @@ async function deleteClient(clientId, rowElement) {
         });
 
         if (!response.ok) {
-            throw new Error('Ошибка сервера');
+            throw new Error('Server error');
         }
 
         const result = await response.json();
-        console.log('✅ Ответ сервера:', result);
+        console.log('✅ Server response:', result);
         rowElement.remove();
     } catch (error) {
-        console.error("❌ Ошибка:", error);
-        alert("Не удалось удалить заявку.");
+        console.error("❌ Error:", error);
+        alert("Failed to delete request.");
     }
 }
 
@@ -67,32 +67,32 @@ async function drawClients(clients) {
             <td>${formatDate(client.created_at)}</td>
             <td>${client.name}</td>
             <td class="contact-cell">${client.phone_number} <i class="fas fa-phone-alt text-gray"></i></td>
-            <td><a href="#" class="company-link">${client.title} (цена: ${price} тенге)</a></td>
+            <td><a href="#" class="company-link">${client.title} (price: ${price} KZT)</a></td>
             <td>
                 <div class="custom-status-select" data-id="${client.id}" data-value="${client.status}">
                     <div class="status-header status-${client.status}">
                         <div class="status-dot"></div>
-                        <span class="status-text">${statusNames[client.status] || 'Новая заявка'}</span>
+                        <span class="status-text">${statusNames[client.status] || 'New request'}</span>
                         <svg class="status-arrow" width="10" height="6" viewBox="0 0 10 6" fill="none" xmlns="http://www.w3.org/2000/svg">
                             <path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
                         </svg>
                     </div>
                     <div class="status-menu">
-                        <div class="status-option" data-value="new"><div class="status-dot dot-new"></div>Новая заявка</div>
-                        <div class="status-option" data-value="negotiation"><div class="status-dot dot-negotiation"></div>Переговоры</div>
-                        <div class="status-option" data-value="work"><div class="status-dot dot-work"></div>Взят в работу</div>
-                        <div class="status-option" data-value="success"><div class="status-dot dot-success"></div>Успешная сделка</div>
-                        <div class="status-option" data-value="denial"><div class="status-dot dot-denial"></div>Отказ</div>
+                        <div class="status-option" data-value="new"><div class="status-dot dot-new"></div>New request</div>
+                        <div class="status-option" data-value="negotiation"><div class="status-dot dot-negotiation"></div>Negotiation</div>
+                        <div class="status-option" data-value="work"><div class="status-dot dot-work"></div>In progress</div>
+                        <div class="status-option" data-value="success"><div class="status-dot dot-success"></div>Successful deal</div>
+                        <div class="status-option" data-value="denial"><div class="status-dot dot-denial"></div>Denial</div>
                     </div>
                 </div>
             </td>
             <td class="notes-cell">
                 <button class="open-notes-btn">
-                    Заметки <i class="far fa-file-alt"></i>
+                    Notes <i class="far fa-file-alt"></i>
                 </button>
                 <div class="notes-popover" data-id="${client.id}">
                         <div class="notes-header">
-                            <h3>Заметки по клиенту</h3>
+                            <h3>Client Notes</h3>
                             <button class="close-notes-btn">✖️</button> 
                         </div>
                         
@@ -100,12 +100,12 @@ async function drawClients(clients) {
                         </div>
                         
                         <div class="notes-input-area">
-                            <textarea class="textarea" placeholder="Введите текст заметки..."></textarea>
-                            <button class="save-note-btn">Сохранить</button>
+                            <textarea class="textarea" placeholder="Enter note text..."></textarea>
+                            <button class="save-note-btn">Save</button>
                         </div>
                     </div>
             </td>
-            <td><button class="btn-delete-row" title="Удалить заявку"><i class="fas fa-trash-alt"></i></button></td>
+            <td><button class="btn-delete-row" title="Delete request"><i class="fas fa-trash-alt"></i></button></td>
         `;
         crmtable.appendChild(row);
         setupRowStatusLogic(row, client);
@@ -113,7 +113,7 @@ async function drawClients(clients) {
 
         const deleteRowBtn = row.querySelector('.btn-delete-row');
         deleteRowBtn.addEventListener('click', () => {
-            if(confirm(`Вы действительно хотите удалить заявку?`)) {
+            if(confirm(`Are you sure you want to delete the request?`)) {
                 deleteClient(client.id, row);
             }
         });
@@ -135,7 +135,7 @@ function setupRowStatusLogic(row, client) {
     }
 
     let tempStatusValue = client.status;
-    let tempStatusText = statusNames[client.status] || 'Новая заявка';
+    let tempStatusText = statusNames[client.status] || 'New request';
     updateVisuals(tempStatusValue, tempStatusText);
 
     header.addEventListener('click', (e) => {
@@ -159,7 +159,7 @@ function setupRowStatusLogic(row, client) {
             updateVisuals(newValue, newText);
 
             try {
-                // Твой fetch запрос:
+                // Your fetch request:
                 const response = await fetch('/api/admin/clients/status', {
                     method: 'PUT',
                     headers: { 'Content-Type': 'application/json' },
@@ -169,15 +169,15 @@ function setupRowStatusLogic(row, client) {
 
                 if (!response.ok) {
                     updateVisuals(tempStatusValue, tempStatusText);
-                    throw new Error('Ошибка сервера');
+                    throw new Error('Server error');
                 }
 
                 tempStatusValue = newValue;
                 tempStatusText = newText;
             } catch (error) {
-                console.error("❌ Ошибка:", error);
+                console.error("❌ Error:", error);
                 updateVisuals(tempStatusValue, tempStatusText);
-                alert("Не удалось сохранить статус.");
+                alert("Failed to save status.");
             }
         });
     });
@@ -258,14 +258,14 @@ function setupRowNoteLogic(row, client) {
             });
 
             if (!response.ok) {
-                throw new Error('Ошибка при сохранении заметки');
+                throw new Error('Error saving note');
             }
 
             const result = await response.json();
-            console.log('✅ Ответ сервера:', result);
+            console.log('✅ Server response:', result);
         } catch (error) {
-            console.error("❌ Ошибка сети:", error);
-            alert("Не удалось связаться с сервером. Убедитесь, что Backend запущен.");
+            console.error("❌ Network error:", error);
+            alert("Failed to connect to the server. Ensure the Backend is running.");
         }
     });
 }
@@ -277,28 +277,28 @@ async function loadProfile() {
             credentials: 'include'
         });
 
-        //Проверка на токен
+        // Token check
         if (responseProfile.status === 401) {
             window.location.href = '../login/login.html';
             return;
         }
 
         if (!responseProfile.ok) {
-            throw new Error('Ошибка при загрузке профиля');
+            throw new Error('Error loading profile');
         }
 
         const admin = await responseProfile.json();
-        console.log("👤Авторизованный пользователь:", admin.name, admin.surname);
+        console.log("👤Authorized user:", admin.name, admin.surname);
         const profileCard = document.createElement('div')
         profileCard.style = 'cursor: pointer';
-        profileCard.innerHTML = `<strong>${admin.name} ${admin.surname}</strong> - Система брокера ТОО`;
+        profileCard.innerHTML = `<strong>${admin.name} ${admin.surname}</strong> - LLC Broker System`;
 
         const headerElement = document.querySelector('.user-profile');
         if (headerElement) {
             headerElement.appendChild(profileCard);
         }
     } catch (error) {
-        console.error('Возникла ошибка авторизации:', error);
+        console.error('Authorization error occurred:', error);
     }
 }
 
@@ -307,23 +307,22 @@ async function loadClients() {
         const response = await fetch('/api/admin/crm/clients', { credentials: 'include' });
 
         if (!response.ok) {
-            throw new Error('Ошибка при загрузке данных');
+            throw new Error('Error loading data');
         }
         const clients = await response.json();
         if (response.status === 204) {
             return undefined;
         }
-        console.log("📥 Полученные клиенты:", clients);
+        console.log("📥 Received clients:", clients);
         return clients;
     } catch (error) {
-        console.error("❌ Не удалось загрузить клиентов:", error);
+        console.error("❌ Failed to load clients:", error);
     }
 }
 
 async function loadContent() {
     const clients = await loadClients();
     if (clients) {
-        const clients = await loadClients();
         drawClients(clients);
     } else {
         drawZeroClients();

@@ -17,7 +17,7 @@ app.use(cors({
 }));
 app.use(express.json());
 app.use(cookieParser());
-app.use(express.static('/your/path/to/project')); //YOUR PATH TO PROJECT
+app.use(express.static('../frontend'));
 
 const pool = new Pool({
   user: process.env.DB_USER,
@@ -208,10 +208,10 @@ app.post('/api/admins', loginLimiter, async (req, res) => {
       //Выдаем токен
       const token = jwt.sign(
         { 
-	  email: result.rows[0].email,
+	      email: result.rows[0].email,
           id: result.rows[0].id
-	},
-	jwt_token,
+	    },
+        jwt_token,
         { expiresIn: '2h' }
       );
      
@@ -567,7 +567,7 @@ app.put('/api/companies/:id', async (req, res) => {
   }
 });
 
-const PORT = process.env.PORT || 5001;
+const PORT = process.env.PORT;
 app.listen(PORT, () => {
   console.log(`🚀 Server is started on PORT ${PORT}`);
 });

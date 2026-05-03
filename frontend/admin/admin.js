@@ -1,14 +1,31 @@
+// Dictionaries for mapping
+const regionNames = {
+    almaty: "Almaty", astana: "Astana", shymkent: "Shymkent", abai_region: "Abai region",
+    akmola_region: "Akmola region", aktobe_region: "Aktobe region", almaty_region: "Almaty region",
+    atyrau_region: "Atyrau region", east_kazakhstan_region: "East Kazakhstan region",
+    zhambyl_region: "Zhambyl region", zhetysu_region: "Zhetysu region", west_kazakhstan_region: "West Kazakhstan region",
+    karaganda_region: "Karaganda region", kostanay_region: "Kostanay region", kyzylorda_region: "Kyzylorda region",
+    mangystau_region: "Mangystau region", pavlodar_region: "Pavlodar region", north_kazakhstan_region: "North Kazakhstan region",
+    turkistan_region: "Turkistan region", ulytau_region: "Ulytau region"
+};
+
+const activityNames = {
+    trade: "Trade", services_and_business: "Services and business", production: "Production",
+    professional_activity: "Professional activity", construction: "Construction",
+    agriculture: "Agriculture", project_activity: "Project activity"
+};
+
 const container = document.getElementById('companiesContainer');
 function drawZeroCompanies() {
     container.innerHTML = ''
     const zeroComp = document.createElement('div');
     zeroComp.className = 'zero-comp';
-    zeroComp.innerHTML = `<strong>Компании отсутствуют</strong>`;
+    zeroComp.innerHTML = `<strong>No companies found</strong>`;
     container.appendChild(zeroComp);
     return;
 }
 
-//Авторизованный пользователь
+// Authorized user
 async function loadProfile() {
     try {
         const responseProfile = await fetch('/api/admins', {
@@ -16,46 +33,46 @@ async function loadProfile() {
             credentials: 'include'
         });
 
-        //Проверка на токен
+        // Token check
         if (responseProfile.status === 401) {
             window.location.href = '../login/login.html';
             return;
         }
 
         if (!responseProfile.ok) {
-            throw new Error('Ошибка при загрузке профиля');
+            throw new Error('Error loading profile');
         }
 
         const admin = await responseProfile.json();
-        console.log("👤Авторизованный пользователь:", admin.name, admin.surname);
+        console.log("👤Authorized user:", admin.name, admin.surname);
         const profileCard = document.createElement('div')
         profileCard.style = 'cursor: pointer';
-        profileCard.innerHTML = `<strong>${admin.name} ${admin.surname}</strong> - Система брокера ТОО`;
+        profileCard.innerHTML = `<strong>${admin.name} ${admin.surname}</strong> - LLC Broker System`;
 
         const headerElement = document.querySelector('.user-profile');
         if (headerElement) {
             headerElement.appendChild(profileCard);
         }
     } catch (error) {
-        console.error('Возникла ошибка авторизации:', error);
+        console.error('Authorization error occurred:', error);
     }
 }
-// Функция для загрузки и отрисовки карточек
+// Function to load and render cards
 async function loadCompanies() {
     try {
         const response = await fetch('/api/companies', { credentials: 'include' });
 
         if (!response.ok) {
-            throw new Error('Ошибка при загрузке данных');
+            throw new Error('Error loading data');
         }
         const companies = await response.json();
         if (response.status === 204) {
             return undefined;
         }
-        console.log("📥 Полученные компании:", companies);
+        console.log("📥 Received companies:", companies);
         return companies;
     } catch (error) {
-        console.error("❌ Не удалось загрузить компании:", error);
+        console.error("❌ Failed to load companies:", error);
     }
 }
 
@@ -64,13 +81,13 @@ async function loadClients() {
         const response = await fetch('/api/admin/clients', { credentials: 'include' });
 
         if (!response.ok) {
-            throw new Error('Ошибка при загрузке данных');
+            throw new Error('Error loading data');
         }
         const clients = await response.json();
-        console.log("📥 Полученные клиенты:", clients);
+        console.log("📥 Received clients:", clients);
         return clients;
     } catch (error) {
-        console.error("❌ Не удалось загрузить клиентов:", error);
+        console.error("❌ Failed to load clients:", error);
     }
 }
 
@@ -84,7 +101,7 @@ async function loadContent() {
     }
 }
 
-// Запускаем загрузку карточек сразу при открытии страницы
+// Start loading cards immediately when the page opens
 document.addEventListener('DOMContentLoaded', async () => {
     loadProfile();
     loadContent();
@@ -92,49 +109,49 @@ document.addEventListener('DOMContentLoaded', async () => {
 
 function drawCompanies(companies, clients) {
     if (!container) return;
-    // Очищаем контейнер перед загрузкой (чтобы не дублировать)
+    // Clear container before loading (to prevent duplication)
     container.innerHTML = '';
 
-    // Перебираем каждую компанию из базы
+    // Loop through each company from the database
     companies.forEach(company => {
-        // 1. Форматируем цену (1200000 -> 1 200 000)
-        const formattedPrice = Number(company.price).toLocaleString('ru-RU') + ' тенге';
+        // 1. Format the price (1200000 -> 1 200 000)
+        const formattedPrice = Number(company.price).toLocaleString('ru-RU') + ' KZT';
 
         let licensesHtml = '';
         if (company.licenses) {
-            licensesHtml = `<b>Лицензии:</b> ${company.licenses}`;
+            licensesHtml = `<b>Licenses:</b> ${company.licenses}`;
         }
 
-        // 2. Собираем список налогов из объекта (taxes)
+        // 2. Collect the list of taxes from the object
         let taxesHtml = '';
         if (company.taxes && Object.keys(company.taxes).length > 0) {
             for (const [year, amount] of Object.entries(company.taxes)) {
-                // Если это число, форматируем с пробелами
+                // If it's a number, format it with spaces
                 const val = !isNaN(amount) && amount !== "" ? Number(amount).toLocaleString('ru-RU') : amount;
-                taxesHtml += `<li>${year} - ${val} тг</li>`;
+                taxesHtml += `<li>${year} - ${val} KZT</li>`;
             }
         } else {
-            taxesHtml = '<li>Нет данных</li>';
+            taxesHtml = '<li>No data</li>';
         }
-        // 3. Собираем список финансов из объекта (finances)
+        // 3. Collect the list of finances from the object
         let financesHtml = '';
         if (company.finances && Object.keys(company.finances).length > 0) {
             const financeLabels = {
-                sgd: 'СГД',
-                pun: 'ПУН',
-                os: 'ОС',
-                fot: 'ФОТ'
+                sgd: 'SGD',
+                pun: 'PUN',
+                os: 'OS',
+                fot: 'FOT'
             };
             for (const [key, amount] of Object.entries(company.finances)) {
                 if (key in financeLabels) {
                     const val = !isNaN(amount) && amount !== "" ? Number(amount).toLocaleString('ru-RU') : amount;
-                    // Проверяем, нужно ли добавить "тг" или это проценты (ПУН)
-                    const suffix = (key.includes('pun') || String(amount).includes('%')) ? '%' : 'тг';
+                    // Check whether to add "KZT" or if it's a percentage (PUN)
+                    const suffix = (key.includes('pun') || String(amount).includes('%')) ? '%' : ' KZT';
                     financesHtml += `<li>${financeLabels[key]} - ${val} ${suffix}</li>`;
                 }
             }
         } else {
-            financesHtml = '<li>Нет данных</li>';
+            financesHtml = '<li>No data</li>';
         }
 
         const companyClients = clients.filter(client => client.company_id === company.id);
@@ -142,34 +159,37 @@ function drawCompanies(companies, clients) {
         const wrapper = document.createElement('div');
         wrapper.className = 'company-wrapper';
 
-        // 4. Создаем саму карточку и вставляем в нее наши собранные данные
+        const displayRegion = regionNames[company.region] || company.region || '—';
+        const displayActivity = activityNames[company.realactivity] || company.realactivity;
+
+        // 4. Create the card itself and insert our collected data
         const card = document.createElement('div');
         card.className = 'company-card';
         card.dataset.id = company.id;
         card.innerHTML = `
             <div class="card-title">${company.title}</div>
             <div class="card-meta">
-                <b>ОКЭД</b> ${company.oked || '—'}<br>
-                <b>Регистрация:</b> ${company.region || '—'}<br>
-                <b>Вид деятельности:</b> ${company.realactivity}<br>
-                <b>Описание:</b> ${company.activity}<br>
+                <b>OKED:</b> ${company.oked || '—'}<br>
+                <b>Registration:</b> ${displayRegion}<br>
+                <b>Activity type:</b> ${displayActivity}<br>
+                <b>Description:</b> ${company.activity}<br>
                 ${licensesHtml}
             </div>
     
-            <div class="card-section-title">Налоги:</div>
+            <div class="card-section-title">Taxes:</div>
             <ul class="card-list">${taxesHtml}</ul>
     
-            <div class="card-section-title">Финансовая устойчивость:</div>
+            <div class="card-section-title">Financial stability:</div>
             <ul class="card-list">${financesHtml}</ul>
     
-            <div class="card-price">Цена ${formattedPrice}</div>
+            <div class="card-price">Price ${formattedPrice}</div>
         `;
 
         //BADGE
         const badge = document.createElement('div');
         badge.className = 'requests-badge';
         badge.innerHTML = `
-            <span>Заявки: ${companyClients.length}</span>
+            <span>Requests: ${companyClients.length}</span>
             <span class="badge-arrow">▲</span>
         `;
 
@@ -201,15 +221,15 @@ function drawCompanies(companies, clients) {
         popover.className = 'clients-popover';
 
         const statusNames = {
-            'new': 'Новая заявка',
-            'negotiation': 'Переговоры',
-            'work': 'Взят в работу',
-            'success': 'Успешная сделка',
-            'denial': 'Отказ'
+            'new': 'New request',
+            'negotiation': 'Negotiation',
+            'work': 'In progress',
+            'success': 'Successful deal',
+            'denial': 'Denial'
         };
 
         if (companyClients.length === 0) {
-            popover.innerHTML = `<div class="popover-empty">Пока нет заявок</div>`;
+            popover.innerHTML = `<div class="popover-empty">No requests yet</div>`;
         } else {
             let clientsHtml = companyClients.map(client => `
                 <div class="popover-client-item" data-id="${client.id}">
@@ -220,35 +240,35 @@ function drawCompanies(companies, clients) {
                     <div class="custom-status-select" data-id="${client.id}" data-value="${client.status}">
                         <div class="status-header status-${client.status}">
                             <div class="status-dot"></div>
-                            <span class="status-text">${statusNames[client.status] || 'Новая заявка'}</span>
+                            <span class="status-text">${statusNames[client.status] || 'New request'}</span>
                             <svg class="status-arrow" width="10" height="6" viewBox="0 0 10 6" fill="none" xmlns="http://www.w3.org/2000/svg">
                                 <path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
                             </svg>
                         </div>
                         <div class="status-menu">
                             <div class="status-option" data-value="new">
-                                <div class="status-dot dot-new"></div>Новая заявка
+                                <div class="status-dot dot-new"></div>New request
                             </div>
                             <div class="status-option" data-value="negotiation">
-                                <div class="status-dot dot-negotiation"></div>Переговоры
+                                <div class="status-dot dot-negotiation"></div>Negotiation
                             </div>
                             <div class="status-option" data-value="work">
-                                <div class="status-dot dot-work"></div>Взят в работу
+                                <div class="status-dot dot-work"></div>In progress
                             </div>
                             <div class="status-option" data-value="success">
-                                <div class="status-dot dot-success"></div>Успешная сделка
+                                <div class="status-dot dot-success"></div>Successful deal
                             </div>
                             <div class="status-option" data-value="denial">
-                                <div class="status-dot dot-denial"></div>Отказ
+                                <div class="status-dot dot-denial"></div>Denial
                             </div>
                         </div>
                     </div>
                     <button class="open-notes-btn" id="openNotesBtn">
-                    Заметки <i class="far fa-file-alt"></i>
+                    Notes <i class="far fa-file-alt"></i>
                     </button>
                     <div class="notes-popover" data-id="${client.id}">
                         <div class="notes-header">
-                            <h3>Заметки по клиенту</h3>
+                            <h3>Client Notes</h3>
                             <button class="close-notes-btn">✖️</button> 
                         </div>
                         
@@ -256,8 +276,8 @@ function drawCompanies(companies, clients) {
                         </div>
                         
                         <div class="notes-input-area">
-                            <textarea class="textarea" placeholder="Введите текст заметки..."></textarea>
-                            <button class="save-note-btn">Сохранить</button>
+                            <textarea class="textarea" placeholder="Enter note text..."></textarea>
+                            <button class="save-note-btn">Save</button>
                         </div>
                     </div>
                 </div>
@@ -277,7 +297,7 @@ function drawCompanies(companies, clients) {
                     currentClient.notes = [];
                 }
 
-                //STATUS (Кастомный)
+                //STATUS (Custom)
                 const customDropdowns = block.querySelectorAll('.custom-status-select');
 
                 customDropdowns.forEach((dropdown) => {
@@ -285,23 +305,23 @@ function drawCompanies(companies, clients) {
                     const headerText = dropdown.querySelector('.status-text');
                     const options = dropdown.querySelectorAll('.status-option');
 
-                    // Функция для мгновенного изменения цвета и текста
+                    // Function for immediate color and text change
                     function updateVisuals(value, text) {
                         header.className = `status-header status-${value}`;
                         headerText.textContent = text;
                         dropdown.dataset.value = value;
                     }
 
-                    // 1. Устанавливаем начальное значение из базы данных
+                    // 1. Set initial value from the database
                     let tempStatusValue = currentClient.status;
                     let tempStatusText = statusNames[currentClient.status];
-                    updateVisuals(tempStatusValue, tempStatusText); // Красим при загрузке
+                    updateVisuals(tempStatusValue, tempStatusText); // Color upon load
 
-                    // 2. Логика открытия/закрытия по клику на плашку
+                    // 2. Logic for opening/closing on badge click
                     header.addEventListener('click', (e) => {
-                        e.stopPropagation(); // Останавливаем клик, чтобы не сработал document.click
+                        e.stopPropagation(); // Stop click to prevent document.click from firing
 
-                        // Закрываем другие селекты, если они открыты
+                        // Close other selects if they are open
                         document.querySelectorAll('.custom-status-select.active').forEach(d => {
                             if (d !== dropdown) d.classList.remove('active');
                         });
@@ -309,19 +329,19 @@ function drawCompanies(companies, clients) {
                         dropdown.classList.toggle('active');
                     });
 
-                    // 3. Выбор нового статуса из выпадающего списка
+                    // 3. Choosing a new status from the dropdown list
                     options.forEach(option => {
                         option.addEventListener('click', async (e) => {
                             e.stopPropagation();
-                            dropdown.classList.remove('active'); // Прячем меню
+                            dropdown.classList.remove('active'); // Hide the menu
 
                             const newValue = option.dataset.value;
                             const newText = option.textContent.trim();
 
-                            // Если кликнули на тот же самый статус — ничего не делаем
+                            // If clicked on the same status — do nothing
                             if (newValue === tempStatusValue) return;
 
-                            // Оптимистичный UI: мгновенно меняем дизайн
+                            // Optimistic UI: instantly change design
                             updateVisuals(newValue, newText);
 
                             const statusBody = {
@@ -340,26 +360,26 @@ function drawCompanies(companies, clients) {
                                 });
 
                                 if (!response.ok) {
-                                    // Откат при ошибке сервера
+                                    // Rollback on server error
                                     updateVisuals(tempStatusValue, tempStatusText);
-                                    throw new Error('Ошибка при изменении статуса');
+                                    throw new Error('Error changing status');
                                 }
 
                                 const result = await response.json();
-                                console.log('✅ Ответ сервера:', result);
+                                console.log('✅ Server response:', result);
 
-                                // Сохраняем новые данные как "успешные" для будущих кликов
+                                // Save new data as "successful" for future clicks
                                 tempStatusValue = newValue;
                                 tempStatusText = newText;
                             } catch (error) {
-                                console.error("❌ Ошибка сети:", error);
-                                // Откат при падении сети
+                                console.error("❌ Network error:", error);
+                                // Rollback on network failure
                                 updateVisuals(tempStatusValue, tempStatusText);
-                                alert("Не удалось связаться с сервером. Убедитесь, что Backend запущен.");
+                                alert("Failed to connect to the server. Ensure the Backend is running.");
                             }
                         });
                     });
-                    // Закрытие всех кастомных селектов при клике вне их области
+                    // Close all custom selects on click outside of their area
                     document.addEventListener('click', () => {
                         document.querySelectorAll('.custom-status-select.active').forEach(dropdown => {
                             dropdown.classList.remove('active');
@@ -441,14 +461,14 @@ function drawCompanies(companies, clients) {
                         });
 
                         if (!response.ok) {
-                            throw new Error('Ошибка при сохранении заметки');
+                            throw new Error('Error saving note');
                         }
 
                         const result = await response.json();
-                        console.log('✅ Ответ сервера:', result);
+                        console.log('✅ Server response:', result);
                     } catch (error) {
-                        console.error("❌ Ошибка сети:", error);
-                        alert("Не удалось связаться с сервером. Убедитесь, что Backend запущен.");
+                        console.error("❌ Network error:", error);
+                        alert("Failed to connect to the server. Ensure the Backend is running.");
                     }
                 });
             });
@@ -457,26 +477,26 @@ function drawCompanies(companies, clients) {
         wrapper.appendChild(card);
         wrapper.appendChild(badge);
         wrapper.appendChild(popover);
-        // Добавляем готовую карточку в сетку
+        // Add the finished card to the grid
         container.appendChild(wrapper);
     });
 }
 
-// --- БЕЗОПАСНАЯ ЛОГИКА БОКОВОЙ ПАНЕЛИ ---
+// --- SAFE SIDEBAR LOGIC ---
 const toggleBtn = document.getElementById('toggle-btn');
 const sidebar = document.getElementById('sidebar');
 if (toggleBtn && sidebar) {
     toggleBtn.addEventListener('click', () => sidebar.classList.toggle('collapsed'));
 }
 
-// --- ЛОГИКА ФОРМАТИРОВАНИЯ ---
+// --- FORMATTING LOGIC ---
 function formatKZT(value) {
     let numbers = value.replace(/\D/g, '');
     return numbers.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 }
 
-// Делегирование событий для маски ввода
-// Работает для статических элементов И для элементов, добавленных динамически (через JS)
+// Event delegation for input mask
+// Works for static elements AND elements added dynamically (via JS)
 document.addEventListener('input', function(e) {
     if (e.target.classList.contains('format-kzt')) {
         e.target.value = formatKZT(e.target.value);
@@ -486,33 +506,33 @@ document.addEventListener('input', function(e) {
     }
 });
 
-// --- ЛОГИКА NOUISLIDER (ДВОЙНОЙ ПОЛЗУНОК) ---
+// --- NOUISLIDER LOGIC (DOUBLE SLIDER) ---
 const priceSlider = document.getElementById('filter-price-slider');
 const priceMinInput = document.getElementById('filter-price-min');
 const priceMaxInput = document.getElementById('filter-price-max');
 
-// 1. Создаем двойной слайдер
+// 1. Create double slider
 noUiSlider.create(priceSlider, {
-    start: [0, 200000000], // Начальные позиции (От и До)
-    connect: true,         // Закрашивать область между ползунками
-    step: 1000000,          // Шаг прокрутки
+    start: [0, 200000000], // Starting positions (From and To)
+    connect: true,         // Fill the area between sliders
+    step: 1000000,          // Scroll step
     range: {
         'min': 0,
         'max': 200000000
     }
 });
 
-let isTyping = false; // Наш флаг
+let isTyping = false; // Our flag
 
-// 1. Управляем флагом при фокусе (курсор внутри) и потере фокуса (курсор снаружи)
+// 1. Control the flag on focus (cursor inside) and blur (cursor outside)
 priceMinInput.addEventListener('focus', () => isTyping = true);
 priceMinInput.addEventListener('blur', () => isTyping = false);
 priceMaxInput.addEventListener('focus', () => isTyping = true);
 priceMaxInput.addEventListener('blur', () => isTyping = false);
 
-// 2. Слайдер обновляет текст ТОЛЬКО если мы не печатаем
+// 2. Slider updates text ONLY if we are not typing
 priceSlider.noUiSlider.on('update', function (values, handle) {
-    // values - это массив [min, max], handle - индекс ползунка (0 или 1)
+    // values - is an array [min, max], handle - index of the slider (0 or 1)
     if (!isTyping) {
         let value = Math.round(values[handle]);
 
@@ -524,7 +544,7 @@ priceSlider.noUiSlider.on('update', function (values, handle) {
     }
 });
 
-// 3. Вводим текст ручками -> двигаются ползунки
+// 3. Enter text manually -> sliders move
 function setSliderHandle(i, value) {
     let r = [null, null];
     r[i] = value;
@@ -539,96 +559,96 @@ priceMaxInput.addEventListener('input', function () {
     setSliderHandle(1, this.value.replace(/\s/g, ''));
 });
 
-// Функция для очистки пробелов в целых числах (тенге): 33 000 -> 33000
+// Function to clean spaces in integers (KZT): 33 000 -> 33000
 function getCleanNumber(inputId) {
     const inputElement = document.getElementById(inputId);
     if (!inputElement || !inputElement.value) return null;
     return parseInt(inputElement.value.replace(/\s/g, ''));
 }
 
-// Новая функция для дробных чисел (проценты ПУН): "5,3" -> 5.3
+// New function for floats (PUN percentages): "5,3" -> 5.3
 function getCleanFloat(inputId) {
     const inputElement = document.getElementById(inputId);
     if (!inputElement || !inputElement.value) return null;
-    // Заменяем запятую на точку на случай, если пользователь ввел дробь через запятую
+    // Replace comma with dot in case user entered fraction with a comma
     return parseFloat(inputElement.value.replace(',', '.'));
 }
 
-// Кнопка: ПРИМЕНИТЬ ФИЛЬТРЫ
+// Button: APPLY FILTERS
 document.getElementById('applyFiltersBtn').addEventListener('click', async () => {
-    // 1. Собираем чекбоксы и радио-кнопки
+    // 1. Collect checkboxes and radio buttons
     const selectedRegion = document.getElementById('regionSelect').value;
     const selectedRealActivity = Array.from(document.querySelectorAll('#realActivitySelect input:checked')).map(cb => cb.value);
     const licenseFilter = document.querySelector('.radio-group input:checked').value;
 
-    // 2. Формируем итоговый объект со всеми данными
+    // 2. Form the final object with all data
     const filterData = {
         region: selectedRegion,
         license: licenseFilter,
         realactivity: selectedRealActivity,
 
-        // Основные финансовые фильтры (Тенге)
+        // Main financial filters (KZT)
         priceMin: getCleanNumber('filter-price-min'),
         priceMax: getCleanNumber('filter-price-max'),
-        // Финансовая устойчивость
+        // Financial stability
         finances: {
-            sgdMin: getCleanNumber('filter-sgd-min'), // Тенге
+            sgdMin: getCleanNumber('filter-sgd-min'), // KZT
             sgdMax: getCleanNumber('filter-sgd-max'),
 
-            punMin: getCleanFloat('filter-pun-min'),  // Проценты (дробные)
+            punMin: getCleanFloat('filter-pun-min'),  // Percentages (floats)
             punMax: getCleanFloat('filter-pun-max'),
 
-            osMin: getCleanNumber('filter-os-min'),   // Тенге
+            osMin: getCleanNumber('filter-os-min'),   // KZT
             osMax: getCleanNumber('filter-os-max'),
 
-            fotMin: getCleanNumber('filter-fot-min'), // Тенге
+            fotMin: getCleanNumber('filter-fot-min'), // KZT
             fotMax: getCleanNumber('filter-fot-max')
         }
     };
 
     try {
         const response = await fetch('/api/companies/search', {
-            method: 'POST', // Метод для отправки новых данных
+            method: 'POST', // Method to send new data
             headers: {
-                'Content-Type': 'application/json' // Говорим серверу, что отправляем JSON
+                'Content-Type': 'application/json' // Telling the server we are sending JSON
             },
             credentials: 'include',
-            body: JSON.stringify(filterData) // Превращаем наш объект в текст для пересылки
+            body: JSON.stringify(filterData) // Transforming our object into text to send
         });
 
         if (!response.ok) {
-            throw new Error('Ошибка при фильтрации');
+            throw new Error('Error filtering data');
         }
         const result = await response.json();
-        console.log("✅ Ответ сервера:", result);
+        console.log("✅ Server response:", result);
         if (response.status === 201) {
             return drawZeroCompanies();
         }
-        // Обновляем страницу
+        // Update the page
         const clients = await loadClients();
         drawCompanies(result.companies, clients);
     } catch (error) {
-        console.error("❌ Ошибка сети:", error);
-        alert("Не удалось связаться с сервером. Убедитесь, что Backend запущен.");
+        console.error("❌ Network error:", error);
+        alert("Failed to connect to the server. Ensure the Backend is running.");
     }
 });
 
-// Кнопка: СБРОСИТЬ ФИЛЬТРЫ
+// Button: RESET FILTERS
 document.getElementById('resetFiltersBtn').addEventListener('click', () => {
-    // Очищаем все текстовые инпуты
+    // Clear all text inputs
     document.querySelectorAll('.sidebar-filters input[type="text"]').forEach(input => input.value = '');
-    //Возвращаем город
+    // Reset city
     document.querySelector('#regionSelect').value = '';
-    // Сбрасываем чекбоксы
+    // Reset checkboxes
     document.querySelectorAll('#realActivitySelect input').forEach(cb => cb.checked = false);
-    // Возвращаем радио-кнопку по умолчанию
+    // Return radio button to default
     document.querySelector('.radio-group input[value="all"]').checked = true;
-    // Сбрасываем ползунок
+    // Reset slider
     priceSlider.noUiSlider.reset();
     loadContent();
 });
 
-// --- МОДАЛЬНОЕ ОКНО ДОБАВЛЕНИЯ ---
+// --- ADD MODAL WINDOW ---
 const modal = document.getElementById('addCompanyModal');
 const form = document.getElementById('addCompanyForm');
 
@@ -637,7 +657,7 @@ if (openModalBtn && modal) {
     openModalBtn.addEventListener('click', () => modal.classList.add('active'));
 }
 
-//Закрытие модального окна
+// Closing the modal window
 function closeModal() {
     if(modal) modal.classList.remove('active');
     if(form) {
@@ -656,7 +676,7 @@ if (closeModalIcon) closeModalIcon.addEventListener('click', closeModal);
 const cancelModalBtn = document.getElementById('cancelModalBtn');
 if (cancelModalBtn) cancelModalBtn.addEventListener('click', closeModal);
 
-// --- ДИНАМИЧЕСКИЕ ПОЛЯ (НАЛОГИ) ---
+// --- DYNAMIC FIELDS (TAXES) ---
 const addTaxBtn = document.getElementById('add-tax-btn');
 if (addTaxBtn) {
     addTaxBtn.addEventListener('click', () => {
@@ -665,8 +685,8 @@ if (addTaxBtn) {
         row.style.display = 'flex'; row.style.gap = '10px'; row.style.marginBottom = '10px';
 
         row.innerHTML = `
-          <input type="text" inputmode="numeric" class="dyn-key form-control" placeholder="Год (напр. 2022)" style="width: 30%;">
-          <input type="text" inputmode="numeric" class="dyn-value form-control format-kzt" placeholder="Сумма в тг" style="flex-grow: 1;">
+          <input type="text" inputmode="numeric" class="dyn-key form-control" placeholder="Year (e.g., 2022)" style="width: 30%;">
+          <input type="text" inputmode="numeric" class="dyn-value form-control format-kzt" placeholder="Amount in KZT" style="flex-grow: 1;">
           <button type="button" class="btn btn-red remove-row-btn" style="padding: 8px 12px;"><i class="fas fa-trash"></i></button>
         `;
         row.querySelector('.remove-row-btn').addEventListener('click', () => row.remove());
@@ -674,7 +694,7 @@ if (addTaxBtn) {
     });
 }
 
-// --- ДИНАМИЧЕСКИЕ ПОЛЯ (ФИНАНСЫ С УМНЫМ ФОРМАТИРОВАНИЕМ) ---
+// --- DYNAMIC FIELDS (FINANCES WITH SMART FORMATTING) ---
 const addFinanceBtn = document.getElementById('add-finance-btn');
 if (addFinanceBtn) {
     addFinanceBtn.addEventListener('click', () => {
@@ -684,34 +704,34 @@ if (addFinanceBtn) {
 
         row.innerHTML = `
           <select class="dyn-key form-control" style="width: 30%;">
-            <option value="" disabled selected>Показатель</option>
-            <option value="sgd">СГД</option>
-            <option value="pun">ПУН</option>
-            <option value="os">ОС</option>
-            <option value="fot">ФОТ</option>
+            <option value="" disabled selected>Indicator</option>
+            <option value="sgd">SGD</option>
+            <option value="pun">PUN</option>
+            <option value="os">OS</option>
+            <option value="fot">FOT</option>
           </select>
-          <input type="text" inputmode="numeric" class="dyn-value form-control format-kzt" placeholder="Сумма в тг" style="flex-grow: 1;" disabled>
+          <input type="text" inputmode="numeric" class="dyn-value form-control format-kzt" placeholder="Amount in KZT" style="flex-grow: 1;" disabled>
           <button type="button" class="btn btn-red remove-row-btn" style="padding: 8px 12px;"><i class="fas fa-trash"></i></button>
         `;
 
         const selectEl = row.querySelector('.dyn-key');
         const inputEl = row.querySelector('.dyn-value');
 
-        // Логика изменения поля в зависимости от выбранного показателя
+        // Logic to change field based on selected indicator
         selectEl.addEventListener('change', function() {
-            inputEl.disabled = false; // Разблокируем поле после выбора показателя
-            inputEl.value = ''; // Очищаем поле при смене
+            inputEl.disabled = false; // Unlock field after selecting indicator
+            inputEl.value = ''; // Clear field on change
 
             if (this.value === 'pun') {
                 inputEl.classList.remove('format-kzt');
                 inputEl.classList.add('format-percent');
                 inputEl.setAttribute('inputmode', 'decimal');
-                inputEl.placeholder = 'Напр. 5.3 (%)';
+                inputEl.placeholder = 'E.g., 5.3 (%)';
             } else {
                 inputEl.classList.remove('format-percent');
                 inputEl.classList.add('format-kzt');
                 inputEl.setAttribute('inputmode', 'numeric');
-                inputEl.placeholder = 'Сумма в тг';
+                inputEl.placeholder = 'Amount in KZT';
             }
         });
 
@@ -720,18 +740,18 @@ if (addFinanceBtn) {
     });
 }
 
-// ВАЖНО: добавили слово async перед () =>
+// IMPORTANT: added async keyword before () =>
 const saveCompanyBtn = document.getElementById('saveCompanyBtn');
 if (saveCompanyBtn) {
     saveCompanyBtn.addEventListener('click', async () => {
         let requestUrl;
         let requestMethod;
         if (form.dataset.editingId) {
-            console.log('Режим изменения: ' + form.dataset.editingId);
+            console.log('Edit mode: ' + form.dataset.editingId);
             requestUrl = `/api/companies/${form.dataset.editingId}`;
             requestMethod = 'PUT';
         } else {
-            console.log('Режим добавления компании');
+            console.log('Add company mode');
             requestUrl = '/api/companies';
             requestMethod = 'POST';
         }
@@ -773,58 +793,58 @@ if (saveCompanyBtn) {
             finances: collectDynamicData('finances-container')
         };
 
-        console.log("Отправляем данные на сервер:", newCompanyData);
+        console.log("Sending data to server:", newCompanyData);
 
-        // --- НОВЫЙ БЛОК ОТПРАВКИ ДАННЫХ (FETCH) ---
+        // --- NEW DATA SUBMISSION BLOCK (FETCH) ---
         try {
-            // Стучимся на наш локальный бэкенд (порт 5000)
+            // Hit our local backend (port 5000)
             const response = await fetch(requestUrl, {
-                method: requestMethod, // Метод для отправки новых данных
+                method: requestMethod, // Method to send new data
                 headers: {
-                    'Content-Type': 'application/json' // Говорим серверу, что отправляем JSON
+                    'Content-Type': 'application/json' // Telling the server we are sending JSON
                 },
                 credentials: 'include',
-                body: JSON.stringify(newCompanyData) // Превращаем наш объект в текст для пересылки
+                body: JSON.stringify(newCompanyData) // Transforming our object into text to send
             });
 
-            // Проверяем, успешно ли сервер принял данные (статус 200-299)
+            // Check if server successfully accepted data (status 200-299)
             if (response.ok) {
                 const result = await response.json();
-                console.log("✅ Ответ сервера:", result);
-                alert("Данные изменены!");
+                console.log("✅ Server response:", result);
+                alert("Data updated!");
 
                 document.getElementById('compTitle').value = '';
                 document.getElementById('compPrice').value = '';
-                // Закрываем форму
+                // Close the form
                 closeModal();
-                // Обновляем страницу
+                // Update the page
                 loadContent();
             } else {
                 const errorData = await response.json();
-                console.error("❌ Ошибка сервера:", errorData);
-                alert("Сервер вернул ошибку. Проверьте консоль.");
+                console.error("❌ Server error:", errorData);
+                alert("Server returned an error. Check console.");
             }
         } catch (error) {
-            console.error("❌ Ошибка сети:", error);
-            alert("Не удалось связаться с сервером. Убедитесь, что Backend запущен.");
+            console.error("❌ Network error:", error);
+            alert("Failed to connect to the server. Ensure the Backend is running.");
         }
     });
 }
-//Кнопка УДАЛЕНИЯ КОМПАНИИ
+// DELETE COMPANY BUTTON
 let isDeleteMode = false;
 const deleteCompanyBtn = document.querySelector('.page-header-buttons .btn-red');
 if (deleteCompanyBtn) {
     deleteCompanyBtn.addEventListener('click', () => {
         if (!isDeleteMode) {
             isDeleteMode = true;
-            deleteCompanyBtn.textContent = 'Отменить удаление';
+            deleteCompanyBtn.textContent = 'Cancel deletion';
             deleteCompanyBtn.classList.remove('btn-red');
             deleteCompanyBtn.classList.add('btn-gray-deleteCompany');
         } else {
             isDeleteMode = false;
             deleteCompanyBtn.classList.remove('btn-gray-deleteCompany');
             deleteCompanyBtn.classList.add('btn-red');
-            deleteCompanyBtn.textContent = 'Удалить компанию';
+            deleteCompanyBtn.textContent = 'Delete company';
         }
     });
 }
@@ -833,7 +853,7 @@ if (container) {
         const clickedCard = event.target.closest('.company-card');
         if (clickedCard) {
             const companyId = clickedCard.dataset.id;
-            //Изменение компаний
+            // Editing companies
             if (!isDeleteMode) {
                 try {
                     const response = await fetch(`/api/companies/${companyId}`, {
@@ -843,12 +863,14 @@ if (container) {
                     if (response.ok) {
                         const companyData = await response.json();
                         modal.classList.add('active');
-                        //Заполняем данные
+
+                        // Populate data
                         document.getElementById('compTitle').value = `${companyData.title}`;
                         document.getElementById('compOked').value = `${companyData.oked}`;
-                        document.getElementById('compRegion').value = `${companyData.region}`;
-                        document.getElementById('compRealActivity').value = `${companyData.realactivity}`
+                        document.getElementById('compRegion').value = companyData.region;
+                        document.getElementById('compRealActivity').value = companyData.realactivity;
                         document.getElementById('compActivity').value = `${companyData.activity}`;
+
                         if (companyData.licenses === null) {
                             document.getElementById('compLicenses').value = ``;
                         } else {
@@ -872,50 +894,50 @@ if (container) {
                                 financeValue.classList.remove('format-kzt');
                                 financeValue.classList.add('format-percent');
                                 financeValue.setAttribute('inputmode', 'decimal');
-                                financeValue.placeholder = 'Напр. 5.3 (%)';
+                                financeValue.placeholder = 'E.g., 5.3 (%)';
                             }
                             financeValue.disabled = false;
                             financeValue.value = Number(companyData.finances[companyFinance]);
                         }
                         document.getElementById('compPrice').value = `${Number(companyData.price).toLocaleString('ru-RU')}`;
 
-                        //Сохраняем ID
+                        // Save ID
                         form.dataset.editingId = companyId;
                         loadContent();
                     } else {
                         const errorData = await response.json();
-                        console.error("❌ Ошибка сервера:", errorData);
-                        alert("Сервер вернул ошибку. Проверьте консоль.");
+                        console.error("❌ Server error:", errorData);
+                        alert("Server returned an error. Check console.");
                     }
                 } catch (error) {
-                    console.error("❌ Ошибка сети:", error);
-                    alert("Не удалось связаться с сервером. Убедитесь, что Backend запущен.");
+                    console.error("❌ Network error:", error);
+                    alert("Failed to connect to the server. Ensure the Backend is running.");
                 }
             } else {
-                //Удаление компании
-                const isConfirmed = confirm('Вы уверены что хотите удалить эту компанию?');
+                // Delete company
+                const isConfirmed = confirm('Are you sure you want to delete this company?');
                 if (isConfirmed) {
-                    console.log('Удаляю компанию с ID: ', companyId)
+                    console.log('Deleting company with ID: ', companyId)
                     try {
-                        // Стучимся на наш локальный бэкенд (порт 5000)
+                        // Hit our local backend (port 5000)
                         const response = await fetch(`/api/companies/${companyId}`, {
-                            method: 'DELETE', // Метод для отправки новых данных
+                            method: 'DELETE', // Method to send new data
                             credentials: 'include',
                         });
-                        // Проверяем, успешно ли сервер принял данные (статус 200-299)
+                        // Check if server successfully accepted data (status 200-299)
                         if (response.ok) {
-                            alert("ТОО успешно удалено!");
-                            // Обновляем страницу
+                            alert("LLC successfully deleted!");
+                            // Update the page
                             loadContent();
                             deleteCompanyBtn.click();
                         } else {
                             const errorData = await response.json();
-                            console.error("❌ Ошибка сервера:", errorData);
-                            alert("Сервер вернул ошибку. Проверьте консоль.");
+                            console.error("❌ Server error:", errorData);
+                            alert("Server returned an error. Check console.");
                         }
                     } catch (error) {
-                        console.error("❌ Ошибка сети:", error);
-                        alert("Не удалось связаться с сервером. Убедитесь, что Backend запущен.");
+                        console.error("❌ Network error:", error);
+                        alert("Failed to connect to the server. Ensure the Backend is running.");
                     }
                 }
             }

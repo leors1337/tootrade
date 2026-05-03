@@ -1,0 +1,150 @@
+--Create tables
+CREATE TABLE admins (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(15) NOT NULL,
+    surname VARCHAR(15) NOT NULL,
+    phone_number VARCHAR(20) NOT NULL,
+    email VARCHAR(100) NOT NULL UNIQUE,
+    password VARCHAR(255) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE companies (
+    id SERIAL PRIMARY KEY,
+    owner_id INT REFERENCES admins(id) ON DELETE CASCADE,
+    title VARCHAR(200) NOT NULL,
+    region VARCHAR(100) NOT NULL,
+    oked VARCHAR(10) NOT NULL,
+    activity TEXT NOT NULL,
+    price NUMERIC(15) NOT NULL,
+    taxes JSONB NOT NULL,
+    finances JSONB NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    licenses TEXT,
+    realactivity VARCHAR(100)
+);
+CREATE TABLE clients (
+    id SERIAL PRIMARY KEY,
+    admin_id INT NOT NULL REFERENCES admins(id) ON DELETE CASCADE,
+    company_id INT NOT NULL REFERENCES companies(id) ON DELETE CASCADE,
+    name VARCHAR(20) NOT NULL,
+    phone_number VARCHAR(17) NOT NULL,
+    status VARCHAR(20) NOT NULL DEFAULT 'new',
+    notes JSONB,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+--Test data
+--passwords are hashed by bcrypt
+
+--Administrators, 
+INSERT INTO admins (name, surname, phone_number, email, password) VALUES 
+('Aisultan', 'Altayev', '+7(701)111-22-33', 'ice@tootrade.kz', '$2b$10$EixZaYVK1fsbw1ZfbX3OXePaWxn96p36WQoeG6Lruj3vjPGga31lW'),
+('John', 'Smith', '+7(702)444-55-66', 'john@tootrade.kz', '$2b$10$EixZaYVK1fsbw1ZfbX3OXePaWxn96p36WQoeG6Lruj3vjPGga31lW');
+
+--Companies
+INSERT INTO companies (owner_id, title, region, oked, activity, price, taxes, finances, licenses, realactivity) VALUES 
+(
+    1, 
+    'LLC Mega Company', 
+    'astana',
+    '46909', 
+    'Wholesale trade of a wide range of goods',
+    30000000, 
+    '{"2021": 1500000, "2022": 2100000}'::jsonb, 
+    '{"sgd": 15000000, "pun": 500000, "os": 2000000, "fot": 3000000}'::jsonb, 
+    'Some license',
+    'construction'
+),
+(
+    1, 
+    'LLC Almaty IT solutions', 
+    'almaty',
+    '62011', 
+    'Developing SW',
+    15500000, 
+    '{"2021": 800000, "2022": 1200000}'::jsonb, 
+    '{"sgd": 8000000, "pun": 100000, "os": 500000, "fot": 4000000}'::jsonb, 
+    NULL, 
+    'professional_activity'
+);
+
+--Clients
+INSERT INTO clients (admin_id, company_id, name, phone_number, status, notes) VALUES 
+(
+    1, 
+    1, 
+    'Petr', 
+    '+7(777)123-45-67', 
+    'negotiation', 
+    '[{"time": "03.05.2024, 14:30", "note": "Some notes about negotiations..."}]'::jsonb
+),
+(
+    1, 
+    2, 
+    'Karl', 
+    '+7(707)987-65-43', 
+    'work', 
+    '[{"time": "02.05.2024, 10:15", "note": "Another notes about negotiations..."}]'::jsonb
+),
+(
+    1, 
+    1, 
+    'Nintendo', 
+    '+7(705)111-22-33', 
+    'new', 
+    NULL
+);
+
+--Companies for John
+INSERT INTO companies (owner_id, title, region, oked, activity, price, taxes, finances, licenses, realactivity) VALUES
+(
+    2,
+    'LLC Shymkent Trade',
+    'shymkent',
+    '47111',
+    'Retail sales in non-specialized stores',
+    45000000,
+    '{"2022": 3200000, "2023": 4500000}'::jsonb,
+    '{"sgd": 25000000, "pun": 8.5, "os": 5000000, "fot": 6000000}'::jsonb,
+    'Alcohol retail license',
+    'trade'
+),
+(
+    2,
+    'LLC Agro Farms',
+    'north_kazakhstan_region',
+    '01111',
+    'Growing of cereals and leguminous crops',
+    120000000,
+    '{"2022": 5000000, "2023": 6100000}'::jsonb,
+    '{"sgd": 40000000, "pun": 12.0, "os": 15000000, "fot": 8000000}'::jsonb,
+    NULL,
+    'agriculture'
+);
+
+--Clients for John
+INSERT INTO clients (admin_id, company_id, name, phone_number, status, notes) VALUES
+(
+    2,
+    3,
+    'Michael',
+    '+7(701)555-12-12',
+    'success',
+    '[{"time": "05.05.2024, 09:00", "note": "Deal closed successfully. Preparing documents for re-registration."}]'::jsonb
+),
+(
+    2,
+    4,
+    'Sarah',
+    '+7(775)333-88-99',
+    'negotiation',
+    '[{"time": "06.05.2024, 11:30", "note": "Client asked for detailed financial reports for 2023."}]'::jsonb
+),
+(
+    2,
+    3,
+    'David',
+    '+7(708)111-22-44',
+    'denial',
+    NULL
+);

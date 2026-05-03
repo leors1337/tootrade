@@ -50,10 +50,10 @@ class BasicLoginForm {
                 body: JSON.stringify(sendData)
             })
             if (!response.ok) {
-                throw new Error('Ошибка при авторизации');
+                throw new Error('Authorization error');
             }
             const result = await response.json();
-            console.log("✅ Ответ сервера:", result);
+            console.log("✅ Server response:", result);
             // Show success state
             this.showSuccess();
             //Redirect...
@@ -62,8 +62,8 @@ class BasicLoginForm {
             }, 2000);
         } catch (error) {
             // Show error notification
-            console.error("Ошибка", error);
-            alert("Данные введены неверно");
+            console.error("Error", error);
+            alert("Invalid credentials entered");
             emailRow.value = '';
             emailRow.classList.remove('has-value');
             pswRow.value = '';
@@ -83,7 +83,7 @@ class BasicLoginForm {
     }
 }
 
-// Инициализируем форму ТОЛЬКО если она есть на странице
+// Initialize the form ONLY if it exists on the page
 document.addEventListener('DOMContentLoaded', () => {
     const loginFormElement = document.getElementById('loginForm');
     if (loginFormElement) {
@@ -91,7 +91,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 });
 
-// Has.value controller (Безопасный вариант)
+// Has.value controller (Safe approach)
 const emailRow = document.getElementById('email');
 if (emailRow) {
     emailRow.addEventListener('input', () => {

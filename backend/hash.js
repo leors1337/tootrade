@@ -1,7 +1,7 @@
 const bcrypt = require('bcrypt');
 
 async function generateHash() {
-  const plainPassword = 'your_password_to_hash';
+  const plainPassword = '1234';
 
   // salting
   const saltRounds = 10;

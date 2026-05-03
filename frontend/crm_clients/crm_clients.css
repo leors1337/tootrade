@@ -22,17 +22,17 @@ body { background-color: var(--bg-light); color: var(--text-dark); display: flex
 .sidebar-brand-logo { color: var(--color-black); }
 .sidebar-brand-accent { color: var(--bg-light); }
 
-/* --- ОСНОВНАЯ ЧАСТЬ (MAIN CONTENT) --- */
+/* --- MAIN CONTENT --- */
 .main-content { flex-grow: 1; display: flex; flex-direction: column; overflow: hidden; }
 .topbar { height: 60px; background-color: var(--primary-yellow); display: flex; justify-content: space-between; align-items: center; padding: 0 20px; flex-shrink: 0; }
 .topbar-left { font-size: 20px; cursor: pointer; margin-right: 10px; }
 .topbar-right { display: flex; align-items: center; gap: 15px; font-size: 14px; margin-left: auto; min-width: 0}
 .user-profile { display: flex; align-items: center; gap: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-/* --- СТИЛИ НАВИГАЦИИ В TOPBAR --- */
+/* --- TOPBAR NAVIGATION STYLES --- */
 .topbar-nav {
     display: flex;
-    height: 100%; /* Табы занимают всю высоту желтой панели (60px) */
-    align-items: stretch; /* Растягиваем ссылки по высоте */
+    height: 100%; /* Tabs take the full height of the yellow panel (60px) */
+    align-items: stretch; /* Stretch links by height */
 }
 
 .nav-tab {
@@ -41,24 +41,24 @@ body { background-color: var(--bg-light); color: var(--text-dark); display: flex
     gap: 6px;
     padding: 0 14px;
     color: #333;
-    text-decoration: none; /* Убираем подчеркивание у ссылок */
+    text-decoration: none; /* Remove underline from links */
     font-weight: 500;
     font-size: 14px;
     transition: background-color 0.2s ease;
-    border-bottom: 3px solid transparent; /* Подготовка для линии активного таба */
+    border-bottom: 3px solid transparent; /* Preparation for active tab line */
     white-space: nowrap;
 }
 
-/* Эффект при наведении курсора */
+/* Hover effect */
 .nav-tab:hover {
     background-color: rgba(0, 0, 0, 0.05);
 }
 
-/* Активная (текущая) вкладка как на референсе */
+/* Active (current) tab as in reference */
 .nav-tab.active {
-    background-color: rgba(0, 0, 0, 0.1); /* Слегка затемненный фон */
-    border-bottom: 3px solid #333; /* Темная полоска снизу для акцента */
-    cursor: default; /* Показываем, что мы уже здесь */
+    background-color: rgba(0, 0, 0, 0.1); /* Slightly darkened background */
+    border-bottom: 3px solid #333; /* Dark bottom line for accent */
+    cursor: default; /* Show that we are already here */
 }
 
 /* === BUTTONS === */
@@ -67,23 +67,23 @@ body { background-color: var(--bg-light); color: var(--text-dark); display: flex
 .open-notes-btn {
     display: inline-flex;
     align-items: center;
-    gap: 6px; /* отступ между текстом и иконкой */
+    gap: 6px; /* spacing between text and icon */
     padding: 6px 14px;
-    background-color: var(--btn-gray-dark); /* Серый фон */
+    background-color: var(--btn-gray-dark); /* Gray background */
     border: 1px solid #657b87;
-    border-radius: 6px; /* Скругленные углы */
+    border-radius: 6px; /* Rounded corners */
     color: #fff;
     font-size: 14px;
     font-family: inherit;
     cursor: pointer;
-    transition: all 0.2s; /* плавная анимация при наведении */
+    transition: all 0.2s; /* smooth hover animation */
 }
 
 .open-notes-btn:hover {
     background-color: var(--btn-gray-dark-hover);
 }
 
-/* Кнопка удаления с корзиной */
+/* Delete button with trash icon */
 .btn-delete-row {
     background: none;
     border: none;
@@ -96,12 +96,12 @@ body { background-color: var(--bg-light); color: var(--text-dark); display: flex
     color: var(--btn-red);
 }
 
-/* --- СТИЛИ КОНТЕНТА И ШАПКИ СТРАНИЦЫ --- */
+/* --- CONTENT AND PAGE HEADER STYLES --- */
 .page-content {
     padding: 30px;
     flex-grow: 1;
     overflow-y: auto;
-    background-color: #ffffff; /* Белый фон страницы под топбаром */
+    background-color: #ffffff; /* White page background under topbar */
 }
 
 .page-header {
@@ -116,7 +116,7 @@ body { background-color: var(--bg-light); color: var(--text-dark); display: flex
     font-weight: 600;
 }
 
-/* --- ПАНЕЛЬ ИНСТРУМЕНТОВ (ПОИСК И ФИЛЬТРЫ) --- */
+/* --- TOOLBAR (SEARCH AND FILTERS) --- */
 .toolbar {
     display: flex;
     justify-content: space-between;
@@ -124,16 +124,16 @@ body { background-color: var(--bg-light); color: var(--text-dark); display: flex
     margin-bottom: 20px;
 }
 
-/* Новая группа, чтобы поиск и фильтр стояли рядом */
+/* New group to put search and filter side by side */
 .search-filter-group {
     display: flex;
-    gap: 12px; /* Аккуратный отступ между поиском и селектом */
+    gap: 12px; /* Neat spacing between search and select */
     align-items: center;
 }
 
 .search-box {
     position: relative;
-    width: 450px; /* Сильно увеличили размер поисковика (было 300px) */
+    width: 450px; /* Significantly increased search box size (was 300px) */
 }
 
 .search-icon {
@@ -166,11 +166,11 @@ body { background-color: var(--bg-light); color: var(--text-dark); display: flex
     outline: none;
     cursor: pointer;
     background-color: #fff;
-    /* Если хочешь, чтобы они были точно одной высоты с input, можно задать жесткую высоту */
+    /* If you want them to be exactly the same height as input, you can set a fixed height */
     height: 41px;
 }
 
-/* --- ТАБЛИЦА ЗАЯВОК --- */
+/* --- REQUESTS TABLE --- */
 .zero-clients { position: absolute; left: 40%; top: 50%; font-size: 40px; font-weight: bold; }
 .table-wrapper {
     border: 1px solid var(--border-color);
@@ -211,7 +211,7 @@ body { background-color: var(--bg-light); color: var(--text-dark); display: flex
     background-color: #f9fafb;
 }
 
-/* Специфичные колонки */
+/* Specific columns */
 .company-link {
     color: #0066cc;
     text-decoration: underline;
@@ -220,7 +220,7 @@ body { background-color: var(--bg-light); color: var(--text-dark); display: flex
 
 .text-gray { color: #888; margin-left: 5px; }
 
-/* --- КАСТОМНЫЙ СЕЛЕКТ СТАТУСОВ --- */
+/* --- CUSTOM STATUS SELECT --- */
 .custom-status-select {
     position: relative;
     width: 170px;
@@ -231,29 +231,29 @@ body { background-color: var(--bg-light); color: var(--text-dark); display: flex
     cursor: pointer;
 }
 
-/* 1. БАЗОВОЕ СОСТОЯНИЕ: Плашка без цветного фона, только цвет текста и точки */
+/* 1. BASE STATE: Badge without colored background, only text color and dot */
 .status-header {
     display: flex;
     align-items: center;
     gap: 8px;
     padding: 6px 12px;
     border-radius: 8px;
-    border: 1px solid #ddd; /* Тонкая серая рамка по умолчанию */
-    background-color: transparent; /* Без фона */
-    color: #333; /* Темный текст по умолчанию */
+    border: 1px solid #ddd; /* Thin gray border by default */
+    background-color: transparent; /* No background */
+    color: #333; /* Dark text by default */
     cursor: pointer;
     transition: all 0.2s ease;
 }
 
-/* Скрываем стрелочку и делаем прозрачной по умолчанию, как на GIF */
+/* Hide arrow and make transparent by default, like in GIF */
 .status-arrow {
     visibility: hidden;
     opacity: 0;
-    color: #ddd; /* Светло-серая стрелочка */
+    color: #ddd; /* Light gray arrow */
     transition: all 0.2s ease;
 }
 
-/* Кружочки точек */
+/* Dot circles */
 .status-dot {
     width: 8px;
     height: 8px;
@@ -261,7 +261,7 @@ body { background-color: var(--bg-light); color: var(--text-dark); display: flex
     flex-shrink: 0;
 }
 
-/* 2. СОСТОЯНИЕ НАВЕДЕНИЯ (:hover): Плашка становится белой, а стрелочка появляется */
+/* 2. HOVER STATE: Badge becomes white, and arrow appears */
 .custom-status-select:hover .status-header,
 .custom-status-select.active .status-header {
     background-color: #ffffff;
@@ -269,42 +269,42 @@ body { background-color: var(--bg-light); color: var(--text-dark); display: flex
     box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
 }
 
-/* При наведении делаем стрелочку видимой и непрозрачной */
+/* Make arrow visible and opaque on hover */
 .custom-status-select:hover .status-arrow {
     visibility: visible;
     opacity: 1;
 }
 
-/* 3. АКТИВНОЕ СОСТОЯНИЕ (Меню открыто): Стрелочка поворачивается */
+/* 3. ACTIVE STATE (Menu open): Arrow rotates */
 .custom-status-select.active .status-arrow {
     transform: rotate(180deg);
     visibility: visible;
     opacity: 1;
 }
 
-/* 4. ЦВЕТА СТАТУСОВ (Только для точки и текста в базовом состоянии) */
+/* 4. STATUS COLORS (Only for dot and text in base state) */
 .dot-new { background-color: #4fc3f7; }
-.status-header.status-new { background-color: rgba(79, 195, 247, 0.15); color: #0288d1; } /* Синий текст */
+.status-header.status-new { background-color: rgba(79, 195, 247, 0.15); color: #0288d1; } /* Blue text */
 .status-header.status-new .status-dot { background-color: #4fc3f7; }
 
 .dot-negotiation { background-color: #ffb74d; }
-.status-header.status-negotiation { background-color: rgba(255, 183, 77, 0.15); color: #f57c00; } /* Оранжевый текст */
+.status-header.status-negotiation { background-color: rgba(255, 183, 77, 0.15); color: #f57c00; } /* Orange text */
 .status-header.status-negotiation .status-dot { background-color: #ffb74d; }
 
 .dot-work { background-color: #e4bf46; }
-.status-header.status-work { background-color: rgba(255, 240, 79, 0.15); color: #d1ce23; } /* Желтый текст */
+.status-header.status-work { background-color: rgba(255, 240, 79, 0.15); color: #d1ce23; } /* Yellow text */
 .status-header.status-work .status-dot { background-color: #e4cf46; }
 
 .dot-success { background-color: #6ee473; }
-.status-header.status-success { background-color: rgba(110, 228, 115, 0.15); color: #388e3c; } /* Зеленый текст */
+.status-header.status-success { background-color: rgba(110, 228, 115, 0.15); color: #388e3c; } /* Green text */
 .status-header.status-success .status-dot { background-color: #6ee473; }
 
 .dot-denial { background-color: #ff4949; }
-.status-header.status-denial { background-color: rgba(255, 73, 73, 0.15); color: #d32f2f; } /* Красный текст */
+.status-header.status-denial { background-color: rgba(255, 73, 73, 0.15); color: #d32f2f; } /* Red text */
 .status-header.status-denial .status-dot { background-color: #ff4949; }
 
 
-/* Остальные стили меню остаются без изменений */
+/* Other menu styles remain unchanged */
 .status-menu {
     position: absolute;
     top: calc(100% + 6px);
@@ -356,42 +356,42 @@ body { background-color: var(--bg-light); color: var(--text-dark); display: flex
 .notes-popover {
     position: absolute;
 
-    /* Самая важная магия: ставит окно НАД кнопкой */
-    top: 100%; /* Нижний край окна = верхний край родителя */
+    /* The most important magic: puts the window ABOVE the button */
+    top: 100%; /* Bottom edge of window = top edge of parent */
     right: 0;
-    margin-top: 10px; /* небольшой отступ вниз */
+    margin-top: 10px; /* small top margin */
 
     width: 320px;
     background: #fff;
     border: 1px solid #d1d1d1;
     border-radius: 8px;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.15); /* тень */
-    z-index: 10; /* поверх всего */
+    box-shadow: 0 4px 15px rgba(0,0,0,0.15); /* shadow */
+    z-index: 10; /* above everything */
     opacity: 0;
     visibility: hidden;
     transition: all 0.3s ease;
 }
 
-/* Переключение видимости в JS */
+/* Toggle visibility in JS */
 .notes-popover.active {
     opacity: 1;
     visibility: visible;
     flex-direction: column;
 }
 
-/* Треугольничек снизу окна (как на референсе) */
+/* Triangle at the bottom of the window (like in reference) */
 .notes-popover::after {
     content: '';
     position: absolute;
-    bottom: 100%; /* снизу */
+    bottom: 100%; /* bottom */
     right: 70px;
     width: 0;
     height: 0;
     border-left: 8px solid transparent;
     border-right: 8px solid transparent;
-    border-bottom: 8px solid #fafafa; /* белый треугольник */
+    border-bottom: 8px solid #fafafa; /* white triangle */
 }
-/* Обводка для треугольника */
+/* Border for the triangle */
 .notes-popover::before {
     content: '';
     position: absolute;
@@ -404,9 +404,9 @@ body { background-color: var(--bg-light); color: var(--text-dark); display: flex
     border-bottom: 9px solid #d1d1d1;
 }
 
-/* --- Внутренности окна (по твоему HTML) --- */
+/* --- Inside the window (based on your HTML) --- */
 
-/* Шапка с крестиком */
+/* Header with close icon */
 .notes-header {
     display: flex;
     justify-content: space-between;
@@ -422,7 +422,7 @@ body { background-color: var(--bg-light); color: var(--text-dark); display: flex
     color: #444;
 }
 
-/* Кнопка закрытия */
+/* Close button */
 .close-notes-btn {
     background: none;
     border: none;
@@ -436,12 +436,12 @@ body { background-color: var(--bg-light); color: var(--text-dark); display: flex
     color: #555;
 }
 
-/* Зона ввода (внизу) */
+/* Input area (bottom) */
 .notes-input-area {
     padding: 12px 15px;
     border-top: 1px solid #eee;
     background-color: #fafafa;
-    border-radius: 0 0 8px 8px; /* скругляем только нижние углы */
+    border-radius: 0 0 8px 8px; /* round only bottom corners */
 }
 
 .notes-input-area .textarea {
@@ -452,16 +452,16 @@ body { background-color: var(--bg-light); color: var(--text-dark); display: flex
     border: 1px solid #ddd;
     border-radius: 4px;
     font-size: 13px;
-    resize: none; /* запретить растягивание */
+    resize: none; /* prevent resizing */
     margin-bottom: 8px;
-    box-sizing: border-box; /* чтобы padding не увеличивал ширину */
+    box-sizing: border-box; /* so padding doesn't increase width */
 }
 
-/* Зеленая кнопка "Сохранить" по референсу */
+/* Green "Save" button like in reference */
 .save-note-btn {
-    width: 100%; /* на всю ширину */
+    width: 100%; /* full width */
     padding: 8px 0;
-    background-color: #5cb85c; /* Зеленый по референсу */
+    background-color: #5cb85c; /* Green like in reference */
     color: white;
     border: none;
     border-radius: 4px;
@@ -474,16 +474,16 @@ body { background-color: var(--bg-light); color: var(--text-dark); display: flex
     background-color: #4cae4c;
 }
 
-/* --- Стилизация ТАЙМЛАЙНА --- */
+/* --- TIMELINE Styling --- */
 .timeline-container {
-    max-height: 200px; /* ограничить высоту списка заметок */
+    max-height: 200px; /* limit notes list height */
     max-width: 100%;
-    overflow-y: auto; /* добавить прокрутку */
+    overflow-y: auto; /* add scrolling */
 }
 
 .timeline-dot { position: absolute; left: -14px; top: 5px; width: 10px; height: 10px; background-color: var(--btn-green); border-radius: 50%; z-index: 2; margin-top: 10px;}
 
-/* Общий контейнер одной заметки */
+/* General container for a single note */
 .timeline-item {
     position: relative;
     display: flex;
@@ -501,12 +501,12 @@ body { background-color: var(--bg-light); color: var(--text-dark); display: flex
 
 .timeline-item:last-child::before { display: none }
 
-/* Текст заметки (по референсу) */
+/* Note text (like in reference) */
 .timeline-content {
-    flex: 1; /* занять все место */
+    flex: 1; /* take all available space */
 }
 
-/* Дата и время (заголовок заметки) */
+/* Date and time (note header) */
 .timeline-content h3 {
     font-size: 12px;
     color: #777;
@@ -515,7 +515,7 @@ body { background-color: var(--bg-light); color: var(--text-dark); display: flex
 }
 
 
-/* Текст заметки */
+/* Note text */
 .timeline-content p {
     font-size: 13px;
     line-height: 1.4;
