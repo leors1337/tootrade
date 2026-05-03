@@ -1,0 +1,526 @@
+:root {
+    --primary-yellow: #fdd835;
+    --sidebar-bg: #2f3e45;
+    --sidebar-hover: #37474f;
+    --bg-light: #f9f9f9;
+    --color-black: #000;
+    --text-dark: #222;
+    --text-gray: #555;
+    --border-color: #eee;
+    --btn-green: #4ab73a;
+    --btn-green-hover: #3e9e31;
+    --btn-red: #e74c3c;
+    --btn-red-hover: #ca4234;
+    --btn-gray-dark: #455a64;
+    --btn-gray-dark-hover: #546e7a;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+body { background-color: var(--bg-light); color: var(--text-dark); display: flex; height: 100vh; overflow: hidden; }
+
+.sidebar-brand { background-color: var(--primary-yellow); height: 60px; display: flex; align-items: center; padding-left: 70px; font-size: 32px; font-weight: bold; flex-shrink: 0; margin-right: 30px; }
+.sidebar-brand-logo { color: var(--color-black); }
+.sidebar-brand-accent { color: var(--bg-light); }
+
+/* --- ОСНОВНАЯ ЧАСТЬ (MAIN CONTENT) --- */
+.main-content { flex-grow: 1; display: flex; flex-direction: column; overflow: hidden; }
+.topbar { height: 60px; background-color: var(--primary-yellow); display: flex; justify-content: space-between; align-items: center; padding: 0 20px; flex-shrink: 0; }
+.topbar-left { font-size: 20px; cursor: pointer; margin-right: 10px; }
+.topbar-right { display: flex; align-items: center; gap: 15px; font-size: 14px; margin-left: auto; min-width: 0}
+.user-profile { display: flex; align-items: center; gap: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* --- СТИЛИ НАВИГАЦИИ В TOPBAR --- */
+.topbar-nav {
+    display: flex;
+    height: 100%; /* Табы занимают всю высоту желтой панели (60px) */
+    align-items: stretch; /* Растягиваем ссылки по высоте */
+}
+
+.nav-tab {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 14px;
+    color: #333;
+    text-decoration: none; /* Убираем подчеркивание у ссылок */
+    font-weight: 500;
+    font-size: 14px;
+    transition: background-color 0.2s ease;
+    border-bottom: 3px solid transparent; /* Подготовка для линии активного таба */
+    white-space: nowrap;
+}
+
+/* Эффект при наведении курсора */
+.nav-tab:hover {
+    background-color: rgba(0, 0, 0, 0.05);
+}
+
+/* Активная (текущая) вкладка как на референсе */
+.nav-tab.active {
+    background-color: rgba(0, 0, 0, 0.1); /* Слегка затемненный фон */
+    border-bottom: 3px solid #333; /* Темная полоска снизу для акцента */
+    cursor: default; /* Показываем, что мы уже здесь */
+}
+
+/* === BUTTONS === */
+.btn-gray-dark { background-color: var(--btn-gray-dark); color: #fff; border: none; padding: 10px 15px; border-radius: 5px; font-weight: 600; cursor: pointer; }
+.btn-gray-dark:hover { background-color: var(--btn-gray-dark-hover); }
+.open-notes-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px; /* отступ между текстом и иконкой */
+    padding: 6px 14px;
+    background-color: var(--btn-gray-dark); /* Серый фон */
+    border: 1px solid #657b87;
+    border-radius: 6px; /* Скругленные углы */
+    color: #fff;
+    font-size: 14px;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.2s; /* плавная анимация при наведении */
+}
+
+.open-notes-btn:hover {
+    background-color: var(--btn-gray-dark-hover);
+}
+
+/* Кнопка удаления с корзиной */
+.btn-delete-row {
+    background: none;
+    border: none;
+    color: #bbb;
+    cursor: pointer;
+    font-size: 16px;
+    transition: color 0.2s;
+}
+.btn-delete-row:hover {
+    color: var(--btn-red);
+}
+
+/* --- СТИЛИ КОНТЕНТА И ШАПКИ СТРАНИЦЫ --- */
+.page-content {
+    padding: 30px;
+    flex-grow: 1;
+    overflow-y: auto;
+    background-color: #ffffff; /* Белый фон страницы под топбаром */
+}
+
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.page-header h1 {
+    font-size: 24px;
+    font-weight: 600;
+}
+
+/* --- ПАНЕЛЬ ИНСТРУМЕНТОВ (ПОИСК И ФИЛЬТРЫ) --- */
+.toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+/* Новая группа, чтобы поиск и фильтр стояли рядом */
+.search-filter-group {
+    display: flex;
+    gap: 12px; /* Аккуратный отступ между поиском и селектом */
+    align-items: center;
+}
+
+.search-box {
+    position: relative;
+    width: 450px; /* Сильно увеличили размер поисковика (было 300px) */
+}
+
+.search-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #999;
+}
+
+.search-box input {
+    width: 100%;
+    padding: 10px 10px 10px 35px;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+.search-box input:focus {
+    border-color: #aaa;
+}
+
+.status-filter {
+    padding: 10px 15px;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    font-size: 14px;
+    outline: none;
+    cursor: pointer;
+    background-color: #fff;
+    /* Если хочешь, чтобы они были точно одной высоты с input, можно задать жесткую высоту */
+    height: 41px;
+}
+
+/* --- ТАБЛИЦА ЗАЯВОК --- */
+.zero-clients { position: absolute; left: 40%; top: 50%; font-size: 40px; font-weight: bold; }
+.table-wrapper {
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+}
+
+.crm-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 14px;
+}
+
+.crm-table th, .crm-table td {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.crm-table th {
+    background-color: #f4f6f8;
+    color: #555;
+    font-weight: 600;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.crm-table th i {
+    margin-left: 5px;
+    color: #aaa;
+    font-size: 12px;
+}
+
+.crm-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.crm-table tbody tr:hover {
+    background-color: #f9fafb;
+}
+
+/* Специфичные колонки */
+.company-link {
+    color: #0066cc;
+    text-decoration: underline;
+}
+.company-link:hover { text-decoration: none; }
+
+.text-gray { color: #888; margin-left: 5px; }
+
+/* --- КАСТОМНЫЙ СЕЛЕКТ СТАТУСОВ --- */
+.custom-status-select {
+    position: relative;
+    width: 170px;
+    font-size: 13px;
+    font-weight: 500;
+    user-select: none;
+    z-index: 4;
+    cursor: pointer;
+}
+
+/* 1. БАЗОВОЕ СОСТОЯНИЕ: Плашка без цветного фона, только цвет текста и точки */
+.status-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: 1px solid #ddd; /* Тонкая серая рамка по умолчанию */
+    background-color: transparent; /* Без фона */
+    color: #333; /* Темный текст по умолчанию */
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+/* Скрываем стрелочку и делаем прозрачной по умолчанию, как на GIF */
+.status-arrow {
+    visibility: hidden;
+    opacity: 0;
+    color: #ddd; /* Светло-серая стрелочка */
+    transition: all 0.2s ease;
+}
+
+/* Кружочки точек */
+.status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+/* 2. СОСТОЯНИЕ НАВЕДЕНИЯ (:hover): Плашка становится белой, а стрелочка появляется */
+.custom-status-select:hover .status-header,
+.custom-status-select.active .status-header {
+    background-color: #ffffff;
+    border-color: #eee;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+}
+
+/* При наведении делаем стрелочку видимой и непрозрачной */
+.custom-status-select:hover .status-arrow {
+    visibility: visible;
+    opacity: 1;
+}
+
+/* 3. АКТИВНОЕ СОСТОЯНИЕ (Меню открыто): Стрелочка поворачивается */
+.custom-status-select.active .status-arrow {
+    transform: rotate(180deg);
+    visibility: visible;
+    opacity: 1;
+}
+
+/* 4. ЦВЕТА СТАТУСОВ (Только для точки и текста в базовом состоянии) */
+.dot-new { background-color: #4fc3f7; }
+.status-header.status-new { background-color: rgba(79, 195, 247, 0.15); color: #0288d1; } /* Синий текст */
+.status-header.status-new .status-dot { background-color: #4fc3f7; }
+
+.dot-negotiation { background-color: #ffb74d; }
+.status-header.status-negotiation { background-color: rgba(255, 183, 77, 0.15); color: #f57c00; } /* Оранжевый текст */
+.status-header.status-negotiation .status-dot { background-color: #ffb74d; }
+
+.dot-work { background-color: #e4bf46; }
+.status-header.status-work { background-color: rgba(255, 240, 79, 0.15); color: #d1ce23; } /* Желтый текст */
+.status-header.status-work .status-dot { background-color: #e4cf46; }
+
+.dot-success { background-color: #6ee473; }
+.status-header.status-success { background-color: rgba(110, 228, 115, 0.15); color: #388e3c; } /* Зеленый текст */
+.status-header.status-success .status-dot { background-color: #6ee473; }
+
+.dot-denial { background-color: #ff4949; }
+.status-header.status-denial { background-color: rgba(255, 73, 73, 0.15); color: #d32f2f; } /* Красный текст */
+.status-header.status-denial .status-dot { background-color: #ff4949; }
+
+
+/* Остальные стили меню остаются без изменений */
+.status-menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    width: 100%;
+    background-color: #fff;
+    border-radius: 8px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+    border: 1px solid #f0f0f0;
+    overflow: hidden;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-10px);
+    transition: all 0.3s ease;
+    z-index: 5;
+}
+.custom-status-select.active .status-menu {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+.status-option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    cursor: pointer;
+    color: #333;
+    transition: background 0.2s;
+}
+.status-option:hover {
+    background: #f8f9fa;
+}
+
+.custom-status-select.active {
+    z-index: 10;
+}
+
+.badge-new { background-color: rgba(79, 195, 247, 0.2); color: #0288d1; }
+.badge-negotiation { background-color: rgba(255, 183, 77, 0.2); color: #e65100; }
+.badge-work { background-color: rgba(255, 213, 79, 0.3); color: #f57f17; }
+.badge-success { background-color: rgba(110, 228, 115, 0.2); color: #2e7d32; }
+.badge-denial { background-color: rgba(255, 73, 73, 0.2); color: #c62828; }
+
+/* NOTES */
+.notes-cell {
+    position: relative;
+}
+.notes-popover {
+    position: absolute;
+
+    /* Самая важная магия: ставит окно НАД кнопкой */
+    top: 100%; /* Нижний край окна = верхний край родителя */
+    right: 0;
+    margin-top: 10px; /* небольшой отступ вниз */
+
+    width: 320px;
+    background: #fff;
+    border: 1px solid #d1d1d1;
+    border-radius: 8px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.15); /* тень */
+    z-index: 10; /* поверх всего */
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
+}
+
+/* Переключение видимости в JS */
+.notes-popover.active {
+    opacity: 1;
+    visibility: visible;
+    flex-direction: column;
+}
+
+/* Треугольничек снизу окна (как на референсе) */
+.notes-popover::after {
+    content: '';
+    position: absolute;
+    bottom: 100%; /* снизу */
+    right: 70px;
+    width: 0;
+    height: 0;
+    border-left: 8px solid transparent;
+    border-right: 8px solid transparent;
+    border-bottom: 8px solid #fafafa; /* белый треугольник */
+}
+/* Обводка для треугольника */
+.notes-popover::before {
+    content: '';
+    position: absolute;
+    bottom: 100%;
+    right: 69px;
+    width: 0;
+    height: 0;
+    border-left: 9px solid transparent;
+    border-right: 9px solid transparent;
+    border-bottom: 9px solid #d1d1d1;
+}
+
+/* --- Внутренности окна (по твоему HTML) --- */
+
+/* Шапка с крестиком */
+.notes-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 15px;
+    border-bottom: 1px solid #eee;
+}
+
+.notes-header h3 {
+    font-size: 14px;
+    font-weight: 500;
+    margin: 0;
+    color: #444;
+}
+
+/* Кнопка закрытия */
+.close-notes-btn {
+    background: none;
+    border: none;
+    font-size: 18px;
+    color: #999;
+    cursor: pointer;
+    padding: 0;
+    transition: color 0.2s;
+}
+.close-notes-btn:hover {
+    color: #555;
+}
+
+/* Зона ввода (внизу) */
+.notes-input-area {
+    padding: 12px 15px;
+    border-top: 1px solid #eee;
+    background-color: #fafafa;
+    border-radius: 0 0 8px 8px; /* скругляем только нижние углы */
+}
+
+.notes-input-area .textarea {
+    width: 100%;
+    height: 60px;
+    padding: 8px;
+    background-color: #f6f6f6;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 13px;
+    resize: none; /* запретить растягивание */
+    margin-bottom: 8px;
+    box-sizing: border-box; /* чтобы padding не увеличивал ширину */
+}
+
+/* Зеленая кнопка "Сохранить" по референсу */
+.save-note-btn {
+    width: 100%; /* на всю ширину */
+    padding: 8px 0;
+    background-color: #5cb85c; /* Зеленый по референсу */
+    color: white;
+    border: none;
+    border-radius: 4px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+.save-note-btn:hover {
+    background-color: #4cae4c;
+}
+
+/* --- Стилизация ТАЙМЛАЙНА --- */
+.timeline-container {
+    max-height: 200px; /* ограничить высоту списка заметок */
+    max-width: 100%;
+    overflow-y: auto; /* добавить прокрутку */
+}
+
+.timeline-dot { position: absolute; left: -14px; top: 5px; width: 10px; height: 10px; background-color: var(--btn-green); border-radius: 50%; z-index: 2; margin-top: 10px;}
+
+/* Общий контейнер одной заметки */
+.timeline-item {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-left: 30px;
+    padding-bottom: 6px;
+    padding-top: 6px;
+}
+
+.timeline-item:last-child {
+    margin-bottom: 0;
+}
+.timeline-item::before { content: ''; position: absolute; top: 15px; left: -10px; width: 2px; height: 100%; background-color: #e0e0e0; z-index: 1; }
+
+.timeline-item:last-child::before { display: none }
+
+/* Текст заметки (по референсу) */
+.timeline-content {
+    flex: 1; /* занять все место */
+}
+
+/* Дата и время (заголовок заметки) */
+.timeline-content h3 {
+    font-size: 12px;
+    color: #777;
+    margin: 0 0 3px 0;
+    font-weight: 400;
+}
+
+
+/* Текст заметки */
+.timeline-content p {
+    font-size: 13px;
+    line-height: 1.4;
+    color: #444;
+    margin: 0;
+    word-break: break-word;
+    max-width: 90%;
+}

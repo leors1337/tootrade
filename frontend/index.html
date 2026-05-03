@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>tootrade.kz</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/noUiSlider/15.7.1/nouislider.min.css">
+  <link rel="stylesheet" href="client.css">
+</head>
+<body>
+
+<header class="header">
+  <div class="container header-inner">
+    <div class="logo">
+      <a href="#hero" style="text-decoration: none;">
+        <span class="logo-accent">too</span><span class="logo-text">trade</span>
+      </a>
+    </div>
+    <nav class="nav">
+      <a href="#advantages">Преимущества</a>
+      <a href="#catalog">Каталог</a>
+      <a href="#how-it-works">Как мы работаем</a>
+      <a href="login/login.html">Для администраторов</a>
+    </nav>
+    <div class="header-contacts">
+      <a href="https://api.whatsapp.com/send/?phone=77059900010" class="btn btn-black btn-small">Подобрать ТОО</a>
+    </div>
+  </div>
+</header>
+
+<section class="hero" id="hero">
+  <div class="container hero-inner">
+    <div class="hero-content">
+      <div class="hero-text">
+        <h1>Надежные ТОО с историей и оборотами</h1>
+        <p>Единая база проверенных компаний для вашего бизнеса. Переоформление под ключ с полным юридическим сопровождением.</p>
+      </div>
+      <div class="hero-actions">
+        <a href="#catalog" class="btn btn-yellow">Смотреть каталог</a>
+        <a href="https://api.whatsapp.com/send/?phone=77059900010" class="btn btn-black">Заказать звонок</a>
+      </div>
+    </div>
+    <div class="hero-image">
+      <img src="https://optim.tildacdn.pro/tild3931-3364-4366-b530-343232316130/-/format/webp/f21a98546f339cac8590.png.webp" alt="Покупка готового ТОО">
+    </div>
+  </div>
+</section>
+
+<section class="advantages" id="advantages">
+  <div class="container">
+    <h2 class="section-title">Почему выбирают нас</h2>
+    <div class="advantages-grid">
+      <div class="adv-card">
+        <div class="adv-icon">🛡️</div>
+        <h3>100% Чистота</h3>
+        <p>Все компании проходят строгий аудит. Отсутствие долгов и скрытых обременений гарантировано.</p>
+      </div>
+      <div class="adv-card">
+        <div class="adv-icon">⚡</div>
+        <h3>Быстрая сделка</h3>
+        <p>Полное переоформление учредительных документов занимает от 1 до 3 рабочих дней.</p>
+      </div>
+      <div class="adv-card">
+        <div class="adv-icon">💼</div>
+        <h3>Под ключ</h3>
+        <p>Сопровождаем на всех этапах у нотариуса и в регистрирующих органах. Вы получаете готовый бизнес.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<main class="catalog-section" id="catalog">
+  <div class="container-fluid">
+    <div class="page-header">
+      <button id="toggleFiltersBtn" class="filter-btn"><i class="fas fa-filter"></i><span class="filtersBtnTitle">Фильтры</span></button>
+      <h2 class="section-title" style="margin-bottom: 0;">Компании на продажу</h2>
+    </div>
+
+    <div class="catalog-layout">
+      <aside class="sidebar-filters-client" id="sidebar">
+        <button id="closeFiltersBtn" class="close-filters-btn">&times;</button>
+        <div class="sidebar-filters">
+          <div class="filter-header">
+            <i class="fas fa-filter"></i>
+            <span class="filterBtnTitle">Фильтры</span>
+          </div>
+          <div class="filter-group">
+            <label class="filter-label">Регион</label>
+            <select id="regionSelect" class="filter-input">
+              <option value="" disabled selected>Выберите регион</option>
+              <option value="Алматы">Алматы</option>
+              <option value="Астана">Астана</option>
+              <option value="Шымкент">Шымкент</option>
+              <option value="Абайская область">Абайская область</option>
+              <option value="Акмолинская область">Акмолинская область</option>
+              <option value="Актюбинская область">Актюбинская область</option>
+              <option value="Алматинская область">Алматинская область</option>
+              <option value="Атырауская область">Атырауская область</option>
+              <option value="Восточно-Казахстанская область">Восточно-Казахстанская область</option>
+              <option value="Жамбылская область">Жамбылская область</option>
+              <option value="Жетысуская область">Жетысуская область</option>
+              <option value="Западно-Казахстанская область">Западно-Казахстанская область</option>
+              <option value="Карагандинская область">Карагандинская область</option>
+              <option value="Костанайская область">Костанайская область</option>
+              <option value="Кызылординская область">Кызылординская область</option>
+              <option value="Мангистауская область">Мангистауская область</option>
+              <option value="Павлодарская область">Павлодарская область</option>
+              <option value="Северо-Казахстанская область">Северо-Казахстанская область</option>
+              <option value="Туркестанская область">Туркестанская область</option>
+              <option value="Улытауская область">Улытауская область</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label class="filter-label">Вид деятельности</label>
+            <div class="checkbox-group" id="realActivitySelect">
+              <label><input type="checkbox" value="Торговля"> Торговля</label>
+              <label><input type="checkbox" value="Услуги и бизнес"> Услуги и бизнес</label>
+              <label><input type="checkbox" value="Производство"> Производство</label>
+              <label><input type="checkbox" value="Профессиональная деятельность"> Профессиональная деятельность</label>
+              <label><input type="checkbox" value="Строительство"> Строительство</label>
+              <label><input type="checkbox" value="Сельское хозяйство"> Сельское хозяйство</label>
+              <label><input type="checkbox" value="Проектная деятельность"> Проектная деятельность</label>
+            </div>
+          </div>
+          <div class="filter-group">
+            <label class="filter-label">Цена (₸)</label>
+            <div class="range-inputs">
+              <input type="text" inputmode="numeric" id="filter-price-min" class="filter-input format-kzt" placeholder="От">
+              <span style="color: #78909c;">-</span>
+              <input type="text" inputmode="numeric" id="filter-price-max" class="filter-input format-kzt" placeholder="До">
+            </div>
+            <div id="filter-price-slider" style="margin-top: 20px; margin-bottom: 10px;"></div>
+          </div>
+          <div class="filter-group">
+            <label class="filter-label">Наличие лицензии</label>
+            <div class="radio-group">
+              <label><input type="radio" name="license" value="all" checked> Все компании</label>
+              <label><input type="radio" name="license" value="yes"> Только с лицензией</label>
+              <label><input type="radio" name="license" value="no"> Без лицензии</label>
+            </div>
+          </div>
+          <div class="filter-group">
+            <label class="filter-label">Фин. устойчивость</label>
+            <div class="finance-subgroup">
+              <span class="mini-label">СГД (₸)</span>
+              <div class="range-inputs">
+                <input type="text" inputmode="numeric" id="filter-sgd-min" class="filter-input format-kzt" placeholder="От">
+                <span style="color: #78909c;">-</span>
+                <input type="text" inputmode="numeric" id="filter-sgd-max" class="filter-input format-kzt" placeholder="До">
+              </div>
+            </div>
+            <div class="finance-subgroup">
+              <span class="mini-label">ПУН (%)</span>
+              <div class="range-inputs">
+                <input type="text" inputmode="decimal" id="filter-pun-min" class="filter-input format-percent" placeholder="От (напр. 5.3)">
+                <span style="color: #78909c;">-</span>
+                <input type="text" inputmode="decimal" id="filter-pun-max" class="filter-input format-percent" placeholder="До">
+              </div>
+            </div>
+            <div class="finance-subgroup">
+              <span class="mini-label">ОС (₸)</span>
+              <div class="range-inputs">
+                <input type="text" inputmode="numeric" id="filter-os-min" class="filter-input format-kzt" placeholder="От">
+                <span style="color: #78909c;">-</span>
+                <input type="text" inputmode="numeric" id="filter-os-max" class="filter-input format-kzt" placeholder="До">
+              </div>
+            </div>
+            <div class="finance-subgroup">
+              <span class="mini-label">ФОТ (₸)</span>
+              <div class="range-inputs">
+                <input type="text" inputmode="numeric" id="filter-fot-min" class="filter-input format-kzt" placeholder="От">
+                <span style="color: #78909c;">-</span>
+                <input type="text" inputmode="numeric" id="filter-fot-max" class="filter-input format-kzt" placeholder="До">
+              </div>
+            </div>
+          </div>
+          <div class="filter-actions">
+            <button class="filter-btn-yellow" id="applyFiltersBtn"><i class="fas fa-search"></i> Показать результаты</button>
+            <button class="filter-btn-gray-dark" id="resetFiltersBtn">Сбросить</button>
+          </div>
+        </div>
+      </aside>
+
+      <div class="cards-grid" id="companies-grid">
+      </div>
+
+    </div>
+  </div>
+</main>
+
+<div id="keepRequestModal" class="modal-overlay">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2>Введите данные</h2>
+      <button id="closeRequestModal" class="close-modal-btn">&times;</button>
+    </div>
+    <div class="modal-body">
+      <form id="keepRequestForm">
+        <div class="form-group">
+          <label class="form-label">Имя</label>
+          <input type="text" id="clientName" class="form-control" placeholder="Ваше имя" maxlength="20" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Телефон</label>
+          <input type="tel" inputmode="numeric" id="clientPhone" class="form-control" placeholder="+7(___)-___-__-__" required>
+        </div>
+        <div id='modalFooter' class="modal-footer">
+          <button type="button" class="btn btn-gray" id="cancelModalBtn">Отменить</button>
+          <button type="button" class="btn btn-green" id="keepRequestBtn">Оставить заявку</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="success-message" id="successMessage">
+  <div class="success-message-content">
+    <button id="closeSuccessMessage" class="success-message-close-btn">&times;</button>
+    <div class="success-icon">✓</div>
+    <h3>Заявка успешно отправлена!</h3>
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+</div>
+
+<section class="how-it-works" id="how-it-works">
+  <div class="container">
+    <h2 class="section-title">Как мы работаем</h2>
+
+    <div class="timeline">
+      <div class="timeline-item left">
+        <div class="timeline-dot"></div>
+        <div class="timeline-content">
+          <h3>Заявка</h3>
+          <p>Свяжитесь с нами оставив заявку, либо можете написать нам на WhatsApp или позвонить</p>
+        </div>
+      </div>
+
+      <div class="timeline-item right">
+        <div class="timeline-dot"></div>
+        <div class="timeline-content">
+          <h3>Консультации и анализ</h3>
+          <p>Наш специалист перезванивает, консультирует и оценивает ТОО</p>
+        </div>
+      </div>
+
+      <div class="timeline-item left">
+        <div class="timeline-dot"></div>
+        <div class="timeline-content">
+          <h3>Договор</h3>
+          <p>Подписываем договор о сотрудничестве</p>
+        </div>
+      </div>
+
+      <div class="timeline-item right">
+        <div class="timeline-dot"></div>
+        <div class="timeline-content">
+          <h3>Поиск покупателя</h3>
+          <p>Индивидуально подбираем проверенного покупателя</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="timeline-item left">
+      <div class="timeline-dot"></div>
+      <div class="timeline-content">
+        <h3>Сделка</h3>
+        <p>Подписываем договор купли-продажи у нотариуса</p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<footer class="footer" id="contacts">
+  <div class="container footer-inner">
+    <div class="logo">
+      <span class="logo-accent">too</span><span class="logo-text">trade</span>
+    </div>
+    <div class="footer-contacts">
+      <p>&copy; 2024 tootrade. Все права защищены.</p>
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/noUiSlider/15.7.1/nouislider.min.js"></script>
+<script src="client.js"></script>
+</body>
+</html>

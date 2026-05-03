@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Авторизация tootrade.kz</title>
+  <link rel="stylesheet" href="login.css">
+</head>
+<body>
+<div class="login-container">
+  <div class="login-card">
+    <div class="login-header">
+      <h2>tootrade.kz</h2>
+      <p>Авторизация в систему брокера ТОО</p>
+    </div>
+
+    <form class="login-form" id="loginForm" novalidate>
+      <div class="form-group">
+        <div class="input-wrapper">
+          <input type="email" id="email" name="email" required autocomplete="email">
+          <label for="email">Электронная почта</label>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <div class="input-wrapper password-wrapper">
+          <input type="password" id="password" name="password" required autocomplete="current-password">
+          <label for="password">Пароль</label>
+          <button type="button" class="password-toggle" id="passwordToggle" aria-label="Toggle password visibility">
+            <span class="eye-icon"></span>
+          </button>
+        </div>
+      </div>
+
+      <button type="submit" class="login-btn">
+        <span class="btn-text">Войти</span>
+        <span class="btn-loader"></span>
+      </button>
+    </form>
+
+    <div class="success-message" id="successMessage">
+      <div class="success-icon">✓</div>
+      <h3>Авторизация прошла успешно!</h3>
+      <p>Переходим к системе управления...</p>
+    </div>
+  </div>
+</div>
+<script type="module" src="login.js"></script>
+</body>
+</html>

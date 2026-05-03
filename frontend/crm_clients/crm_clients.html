@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Все заявки</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="crm_clients.css">
+</head>
+<body>
+<div class="main-content">
+    <header class="topbar">
+        <div class="sidebar-brand">
+            <span class="sidebar-brand-accent">too</span><span class="sidebar-brand-logo">trade</span>
+        </div>
+
+        <div class="topbar-nav">
+            <a href="../admin/admin.html" class="nav-tab">
+                <i class="fas fa-folder"></i> Каталог компаний
+            </a>
+            <a href="../crm_clients/crm_clients.html" class="nav-tab active">
+                <i class="fas fa-address-book"></i> Заявки
+            </a>
+            <a href="../crm_clients/crm_clients.html" class="nav-tab">
+                <i class="fas fa-users"></i> Покупатели
+            </a>
+            <a href="../crm_clients/crm_clients.html" class="nav-tab">
+                <i class="fas fa-line-chart"></i> Статистика
+            </a>
+            <a href="../crm_clients/crm_clients.html" class="nav-tab">
+                <i class="fas fa-archive"></i> Архив
+            </a>
+        </div>
+
+        <div class="topbar-right">
+            <div class="user-profile"></div>
+            <form action="../index.html">
+                <button class="btn-gray-dark">Выйти</button>
+            </form>
+        </div>
+    </header>
+    <div class="page-content">
+        <div class="page-header">
+            <h1>Заявки (CRM)</h1>
+        </div>
+
+        <div class="toolbar">
+            <div class="search-filter-group">
+                <div class="search-box">
+                    <i class="fas fa-search search-icon"></i>
+                    <input type="text" placeholder="Поиск по заявкам...">
+                </div>
+                <select class="status-filter">
+                    <option value="all">Все статусы</option>
+                    <option value="new">Новые заявки</option>
+                    <option value="negotiation">Переговоры</option>
+                    <option value="work">Взят в работу</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="table-wrapper">
+            <table class="crm-table">
+                <thead>
+                <tr>
+                    <th>Дата поступления</th>
+                    <th>Имя клиента</th>
+                    <th>Контакты</th>
+                    <th>Целевая компания</th>
+                    <th>Текущий статус</th>
+                    <th>Заметки</th> <th class="col-actions"></th>
+                </tr>
+                </thead>
+                <tbody id="crm-table">
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+<script type="module" src="crm_clients.js"></script>
+</body>
+</html>
