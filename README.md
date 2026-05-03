@@ -46,8 +46,8 @@ This repository contains both the frontend and backend of the application:
 
 **1. Clone the repository**
 ```bash
-git clone https://github.com/YOUR_USERNAME/YOUR_REPOSITORY.git
-cd YOUR_REPOSITORY
+git clone https://github.com/leors1337/tootrade.git
+cd tootrade
 ```
 
 **2. Database Configuration**
