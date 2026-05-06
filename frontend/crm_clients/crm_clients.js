@@ -1,5 +1,9 @@
 //DECLARATIONS
 const crmtable = document.getElementById('crm-table');
+let allClients = [];
+const searchInput = document.querySelector('.search-box input');
+const statusFilter = document.querySelector('.status-filter');
+
 const statusNames = {
     'new': 'New request',
     'negotiation': 'Negotiation',
@@ -32,6 +36,45 @@ function formatPrice(price) {
     return Number(price).toLocaleString('ru-RU');
 }
 
+function applyFilters() {
+    if (!allClients || allClients.length === 0) return;
+
+    const searchTerm = searchInput.value.toLowerCase().trim();
+    const statusValue = statusFilter.value;
+
+    const filteredClients = allClients.filter(client => {
+        const matchesStatus = (statusValue === 'all') || (client.status === statusValue);
+
+        const clientData = client.created_at ? formatDate(client.created_at) : '';
+        const clientName = client.name ? client.name.toLowerCase() : '';
+        const clientPhone = client.phone_number ? client.phone_number.toLowerCase(): '';
+        const clientTitle = client.title ? client.title.toLowerCase() : '';
+        const clientPrice = client.price ? client.price.toLowerCase() : '';
+
+
+        const matchesSearch = clientData.includes(searchTerm) ||
+                                clientName.includes(searchTerm) ||
+                                clientPhone.includes(searchTerm) ||
+                                clientTitle.includes(searchTerm) ||
+                                clientPrice.includes(searchTerm);
+
+        return matchesStatus && matchesSearch;
+    });
+
+    if (filteredClients.length > 0) {
+        drawClients(filteredClients);
+    } else {
+        drawZeroClients("No matching requests found");
+    }
+}
+
+if (searchInput) {
+    searchInput.addEventListener('input', applyFilters);
+}
+if (statusFilter) {
+    statusFilter.addEventListener('change', applyFilters);
+}
+
 async function deleteClient(clientId, rowElement) {
     try {
         // Your fetch request:
@@ -49,6 +92,9 @@ async function deleteClient(clientId, rowElement) {
         const result = await response.json();
         console.log('✅ Server response:', result);
         rowElement.remove();
+
+        allClients = allClients.filter(client => client.id !== clientId);
+        if (allClients.length === 0) drawZeroClients();
     } catch (error) {
         console.error("❌ Error:", error);
         alert("Failed to delete request.");
@@ -174,6 +220,11 @@ function setupRowStatusLogic(row, client) {
 
                 tempStatusValue = newValue;
                 tempStatusText = newText;
+
+                const clientIndex = allClients.findIndex(c => c.id === client.id);
+                if (clientIndex !== -1) {
+                    allClients[clientIndex].status = newValue;
+                }
             } catch (error) {
                 console.error("❌ Error:", error);
                 updateVisuals(tempStatusValue, tempStatusText);
@@ -263,6 +314,11 @@ function setupRowNoteLogic(row, client) {
 
             const result = await response.json();
             console.log('✅ Server response:', result);
+
+            const clientIndex = allClients.findIndex(c => c.id === clientId);
+            if (clientIndex !== -1) {
+                allClients[clientIndex].notes = client.notes;
+            }
         } catch (error) {
             console.error("❌ Network error:", error);
             alert("Failed to connect to the server. Ensure the Backend is running.");
@@ -311,7 +367,7 @@ async function loadClients() {
         }
         const clients = await response.json();
         if (response.status === 204) {
-            return undefined;
+            return [];
         }
         console.log("📥 Received clients:", clients);
         return clients;
@@ -322,9 +378,11 @@ async function loadClients() {
 
 async function loadContent() {
     const clients = await loadClients();
-    if (clients) {
+    if (clients && clients.length > 0) {
+        allClients = clients;
         drawClients(clients);
     } else {
+        allClients = [];
         drawZeroClients();
     }
 }

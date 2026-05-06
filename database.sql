@@ -37,9 +37,9 @@ CREATE TABLE clients (
 --passwords are hashed by bcrypt
 
 --Administrators, 
-INSERT INTO admins (name, surname, phone_number, email, password) VALUES 
-('Aisultan', 'Altayev', '+7(701)111-22-33', 'ice@tootrade.kz', '$2b$10$EixZaYVK1fsbw1ZfbX3OXePaWxn96p36WQoeG6Lruj3vjPGga31lW'),
-('John', 'Smith', '+7(702)444-55-66', 'john@tootrade.kz', '$2b$10$EixZaYVK1fsbw1ZfbX3OXePaWxn96p36WQoeG6Lruj3vjPGga31lW');
+INSERT INTO admins (name, surname, phone_number, email, password_hash) VALUES
+('Aisultan', 'Altayev', '+7(701)111-22-33', 'ice@tootrade.kz', '$2b$10$6rUt7nwrDgtCwqn1MtjXne3LN6lSQjDPtPVbcdxc80eZ/XiYNKETO'),
+('John', 'Smith', '+7(702)444-55-66', 'john@tootrade.kz', '$2b$10$6rUt7nwrDgtCwqn1MtjXne3LN6lSQjDPtPVbcdxc80eZ/XiYNKETO');
 
 --Companies
 INSERT INTO companies (owner_id, title, region, oked, activity, price, taxes, finances, licenses, realactivity) VALUES 
