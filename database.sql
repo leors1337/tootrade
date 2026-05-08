@@ -33,6 +33,18 @@ CREATE TABLE clients (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
+CREATE TABLE sellers (
+    id SERIAL PRIMARY KEY,
+    admin_id INT NOT NULL REFERENCES admins(id) ON DELETE CASCADE,
+    company_id INT NOT NULL REFERENCES companies(id) ON DELETE CASCADE,
+    name VARCHAR(225) NOT NULL,
+    surname VARCHAR(225) NOT NULL,
+    phone_number VARCHAR(17) NOT NULL,
+    status VARCHAR(20) NOT NULL DEFAULT 'sale',
+    notes JSONB,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
 --Test data
 --passwords are hashed by bcrypt
 
@@ -148,3 +160,33 @@ INSERT INTO clients (admin_id, company_id, name, phone_number, status, notes) VA
     'denial',
     NULL
 );
+
+INSERT INTO sellers (admin_id, company_id, name, surname, phone_number) VALUES
+(
+    1,
+    1,
+    'John',
+    'Johnson',
+    '+7(771)888-77-12'
+),
+(
+    2,
+    3,
+    'Megan',
+    'Fox',
+    '+(707)123-12-12'
+),
+(
+    2,
+    4,
+    'Peter',
+    'Diego',
+    '+7(111)222-33-44'
+),
+(
+    1,
+    6,
+    'Don',
+    'Carleone',
+    '+7(090)999-11-44'
+)

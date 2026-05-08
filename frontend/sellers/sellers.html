@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>All requests</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="sellers.css">
+    <link rel="icon" href="../favicon.ico" type="image/x-icon">
+</head>
+<body>
+<div class="main-content">
+    <header class="topbar">
+        <div class="sidebar-brand">
+            <span class="sidebar-brand-accent">too</span><span class="sidebar-brand-logo">trade</span>
+        </div>
+
+        <div class="topbar-nav">
+            <a href="../admin/admin.html" class="nav-tab">
+                <i class="fas fa-folder"></i> Company catalog
+            </a>
+            <a href="../crm_clients/crm_clients.html" class="nav-tab">
+                <i class="fas fa-address-book"></i> Requests
+            </a>
+            <a href="sellers.html" class="nav-tab active">
+                <i class="fas fa-users"></i> Sellers
+            </a>
+            <a href="../crm_clients/crm_clients.html" class="nav-tab">
+                <i class="fas fa-line-chart"></i> Statistics
+            </a>
+            <a href="../crm_clients/crm_clients.html" class="nav-tab">
+                <i class="fas fa-archive"></i> Archive
+            </a>
+        </div>
+
+        <div class="topbar-right">
+            <div class="user-profile"></div>
+            <form action="../index.html">
+                <button class="btn-gray-dark">Log out</button>
+            </form>
+        </div>
+    </header>
+    <div class="page-content">
+        <div class="page-header">
+            <h1>Sellers</h1>
+        </div>
+
+        <div class="toolbar">
+            <div class="search-filter-group">
+                <div class="search-box">
+                    <i class="fas fa-search search-icon"></i>
+                    <input type="text" placeholder="Search requests...">
+                </div>
+                <select class="status-filter">
+                    <option value="sale">On sale</option>
+                    <option value="success">Success</option>
+                    <option value="denial">Denial</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="table-wrapper">
+            <table class="crm-table">
+                <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Seller name</th>
+                    <th>Contacts</th>
+                    <th>Seller's company</th>
+                    <th>Current status</th>
+                    <th>Notes</th> <th class="col-actions"></th>
+                </tr>
+                </thead>
+                <tbody id="crm-table">
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+<script type="module" src="sellers.js"></script>
+</body>
+</html>

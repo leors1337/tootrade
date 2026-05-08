@@ -1,0 +1,426 @@
+:root {
+    --primary-yellow: #fdd835;
+    --sidebar-bg: #2f3e45;
+    --sidebar-hover: #37474f;
+    --bg-light: #f9f9f9;
+    --color-black: #000;
+    --text-dark: #222;
+    --text-gray: #555;
+    --border-color: #eee;
+    --btn-green: #4ab73a;
+    --btn-green-hover: #3e9e31;
+    --btn-red: #e74c3c;
+    --btn-red-hover: #ca4234;
+    --btn-gray-dark: #455a64;
+    --btn-gray-dark-hover: #546e7a;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+body { background-color: var(--bg-light); color: var(--text-dark); display: flex; height: 100vh; overflow: hidden; }
+
+.sidebar-brand { background-color: var(--primary-yellow); height: 60px; display: flex; align-items: center; padding-left: 70px; font-size: 32px; font-weight: bold; flex-shrink: 0; margin-right: 30px; }
+.sidebar-brand-logo { color: var(--color-black); }
+.sidebar-brand-accent { color: var(--bg-light); }
+
+/* --- MAIN CONTENT --- */
+.main-content { flex-grow: 1; display: flex; flex-direction: column; overflow: hidden; }
+.topbar { height: 60px; background-color: var(--primary-yellow); display: flex; justify-content: space-between; align-items: center; padding: 0 20px; flex-shrink: 0; }
+.topbar-left { font-size: 20px; cursor: pointer; margin-right: 10px; }
+.topbar-right { display: flex; align-items: center; gap: 15px; font-size: 14px; margin-left: auto; min-width: 0}
+.user-profile { display: flex; align-items: center; gap: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* --- TOPBAR NAVIGATION STYLES --- */
+.topbar-nav {
+    display: flex;
+    height: 100%; /* Tabs take the full height of the yellow panel (60px) */
+    align-items: stretch; /* Stretch links by height */
+}
+
+.nav-tab {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 14px;
+    color: #333;
+    text-decoration: none; /* Remove underline from links */
+    font-weight: 500;
+    font-size: 14px;
+    transition: background-color 0.2s ease;
+    border-bottom: 3px solid transparent; /* Preparation for active tab line */
+    white-space: nowrap;
+}
+
+/* Hover effect */
+.nav-tab:hover {
+    background-color: rgba(0, 0, 0, 0.05);
+}
+
+/* Active (current) tab as in reference */
+.nav-tab.active {
+    background-color: rgba(0, 0, 0, 0.1); /* Slightly darkened background */
+    border-bottom: 3px solid #333; /* Dark bottom line for accent */
+    cursor: default; /* Show that we are already here */
+}
+
+/* === BUTTONS === */
+.btn-gray-dark { background-color: var(--btn-gray-dark); color: #fff; border: none; padding: 10px 15px; border-radius: 5px; font-weight: 600; cursor: pointer; }
+.btn-gray-dark:hover { background-color: var(--btn-gray-dark-hover); }
+.open-notes-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px; /* spacing between text and icon */
+    padding: 6px 14px;
+    background-color: var(--btn-gray-dark); /* Gray background */
+    border: 1px solid #657b87;
+    border-radius: 6px; /* Rounded corners */
+    color: #fff;
+    font-size: 14px;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.2s; /* smooth hover animation */
+}
+
+.open-notes-btn:hover {
+    background-color: var(--btn-gray-dark-hover);
+}
+
+/* --- CONTENT AND PAGE HEADER STYLES --- */
+.page-content {
+    padding: 30px;
+    flex-grow: 1;
+    overflow-y: auto;
+    background-color: #ffffff; /* White page background under topbar */
+}
+
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.page-header h1 {
+    font-size: 24px;
+    font-weight: 600;
+}
+
+/* --- TOOLBAR (SEARCH AND FILTERS) --- */
+.toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+/* New group to put search and filter side by side */
+.search-filter-group {
+    display: flex;
+    gap: 12px; /* Neat spacing between search and select */
+    align-items: center;
+}
+
+.search-box {
+    position: relative;
+    width: 450px; /* Significantly increased search box size (was 300px) */
+}
+
+.search-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #999;
+}
+
+.search-box input {
+    width: 100%;
+    padding: 10px 10px 10px 35px;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+.search-box input:focus {
+    border-color: #aaa;
+}
+
+.status-filter {
+    padding: 10px 15px;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    font-size: 14px;
+    outline: none;
+    cursor: pointer;
+    background-color: #fff;
+    /* If you want them to be exactly the same height as input, you can set a fixed height */
+    height: 41px;
+}
+
+/* --- SELLERS TABLE --- */
+.zero-sellers { position: absolute; left: 40%; top: 50%; font-size: 40px; font-weight: bold; }
+.table-wrapper {
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+}
+
+.crm-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 14px;
+}
+
+.crm-table th, .crm-table td {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.crm-table th {
+    background-color: #f4f6f8;
+    color: #555;
+    font-weight: 600;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.crm-table th i {
+    margin-left: 5px;
+    color: #aaa;
+    font-size: 12px;
+}
+
+.crm-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.crm-table tbody tr:hover {
+    background-color: #f9fafb;
+}
+
+/* Specific columns */
+.company-link {
+    color: #0066cc;
+    text-decoration: underline;
+}
+.company-link:hover { text-decoration: none; }
+
+.text-gray { color: #888; margin-left: 5px; }
+
+/* 1. BASE STATE: Badge without colored background, only text color and dot */
+.status-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: 1px solid #ddd; /* Thin gray border by default */
+    background-color: transparent; /* No background */
+    color: #333; /* Dark text by default */
+    transition: all 0.2s ease;
+}
+
+/* Hide arrow and make transparent by default */
+.status-arrow {
+    visibility: hidden;
+    opacity: 0;
+    color: #ddd; /* Light gray arrow */
+    transition: all 0.2s ease;
+}
+
+/* Dot circles */
+.status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+/* STATUS COLORS (Only for dot and text in base state) */
+.dot-sale { background-color: #e4bf46; }
+.status-header.status-sale { background-color: rgba(255, 240, 79, 0.15); color: #d1ce23; } /* Yellow text */
+.status-header.status-sale .status-dot { background-color: #e4cf46; }
+
+.dot-sold { background-color: #6ee473; }
+.status-header.status-sold { background-color: rgba(110, 228, 115, 0.15); color: #388e3c; } /* Green text */
+.status-header.status-sold .status-dot { background-color: #6ee473; }
+
+.dot-denial { background-color: #ff4949; }
+.status-header.status-denial { background-color: rgba(255, 73, 73, 0.15); color: #d32f2f; } /* Red text */
+.status-header.status-denial .status-dot { background-color: #ff4949; }
+
+/* NOTES */
+.notes-cell {
+    position: relative;
+}
+.notes-popover {
+    position: absolute;
+
+    /* The most important magic: puts the window ABOVE the button */
+    top: 100%; /* Bottom edge of window = top edge of parent */
+    right: 0;
+    margin-top: 10px; /* small top margin */
+
+    width: 320px;
+    background: #fff;
+    border: 1px solid #d1d1d1;
+    border-radius: 8px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.15); /* shadow */
+    z-index: 10; /* above everything */
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
+}
+
+/* Toggle visibility in JS */
+.notes-popover.active {
+    opacity: 1;
+    visibility: visible;
+    flex-direction: column;
+}
+
+/* Triangle at the bottom of the window (like in reference) */
+.notes-popover::after {
+    content: '';
+    position: absolute;
+    bottom: 100%; /* bottom */
+    right: 70px;
+    width: 0;
+    height: 0;
+    border-left: 8px solid transparent;
+    border-right: 8px solid transparent;
+    border-bottom: 8px solid #fafafa; /* white triangle */
+}
+/* Border for the triangle */
+.notes-popover::before {
+    content: '';
+    position: absolute;
+    bottom: 100%;
+    right: 69px;
+    width: 0;
+    height: 0;
+    border-left: 9px solid transparent;
+    border-right: 9px solid transparent;
+    border-bottom: 9px solid #d1d1d1;
+}
+
+/* --- Inside the window (based on your HTML) --- */
+
+/* Header with close icon */
+.notes-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 15px;
+    border-bottom: 1px solid #eee;
+}
+
+.notes-header h3 {
+    font-size: 14px;
+    font-weight: 500;
+    margin: 0;
+    color: #444;
+}
+
+/* Close button */
+.close-notes-btn {
+    background: none;
+    border: none;
+    font-size: 18px;
+    color: #999;
+    cursor: pointer;
+    padding: 0;
+    transition: color 0.2s;
+}
+.close-notes-btn:hover {
+    color: #555;
+}
+
+/* Input area (bottom) */
+.notes-input-area {
+    padding: 12px 15px;
+    border-top: 1px solid #eee;
+    background-color: #fafafa;
+    border-radius: 0 0 8px 8px; /* round only bottom corners */
+}
+
+.notes-input-area .textarea {
+    width: 100%;
+    height: 60px;
+    padding: 8px;
+    background-color: #f6f6f6;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 13px;
+    resize: none; /* prevent resizing */
+    margin-bottom: 8px;
+    box-sizing: border-box; /* so padding doesn't increase width */
+}
+
+/* Green "Save" button like in reference */
+.save-note-btn {
+    width: 100%; /* full width */
+    padding: 8px 0;
+    background-color: #5cb85c; /* Green like in reference */
+    color: white;
+    border: none;
+    border-radius: 4px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+.save-note-btn:hover {
+    background-color: #4cae4c;
+}
+
+/* --- TIMELINE Styling --- */
+.timeline-container {
+    max-height: 200px; /* limit notes list height */
+    max-width: 100%;
+    overflow-y: auto; /* add scrolling */
+}
+
+.timeline-dot { position: absolute; left: -14px; top: 5px; width: 10px; height: 10px; background-color: var(--btn-green); border-radius: 50%; z-index: 2; margin-top: 10px;}
+
+/* General container for a single note */
+.timeline-item {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-left: 30px;
+    padding-bottom: 6px;
+    padding-top: 6px;
+}
+
+.timeline-item:last-child {
+    margin-bottom: 0;
+}
+.timeline-item::before { content: ''; position: absolute; top: 15px; left: -10px; width: 2px; height: 100%; background-color: #e0e0e0; z-index: 1; }
+
+.timeline-item:last-child::before { display: none }
+
+/* Note text (like in reference) */
+.timeline-content {
+    flex: 1; /* take all available space */
+}
+
+/* Date and time (note header) */
+.timeline-content h3 {
+    font-size: 12px;
+    color: #777;
+    margin: 0 0 3px 0;
+    font-weight: 400;
+}
+
+
+/* Note text */
+.timeline-content p {
+    font-size: 13px;
+    line-height: 1.4;
+    color: #444;
+    margin: 0;
+    word-break: break-word;
+    max-width: 90%;
+}

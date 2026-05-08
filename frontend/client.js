@@ -256,14 +256,14 @@ if (keepRequestBtn) keepRequestBtn.addEventListener('click', async ()=> {
 // --- FORMATTING LOGIC ---
 //Phone number mask
 const phoneInput = document.getElementById('clientPhone');
-phoneInput.addEventListener('input', (e) => {
-    phoneInput.classList.remove('error');
-    let cleanedValue = phoneInput.value.replace(/\D/g, '').substring(1);
+function formatPhoneNumber(value) {
+    if (!value) return '';
+    let cleanedValue = value.replace(/\D/g, '').substring(1);
 
     let template = '+7(___)-___-__-__';
     let countTemp = 0;
 
-    let formattedNumber = template.replace(/_/g, (match) => {
+    return  template.replace(/_/g, (match) => {
         if (cleanedValue[countTemp]) {
             let currentDigit = countTemp;
             countTemp += 1;
@@ -272,15 +272,23 @@ phoneInput.addEventListener('input', (e) => {
             return match;
         }
     });
+}
+function handlePhoneInput(e) {
+    const input = e.target;
+    input.classList.remove('error');
+
+    let formattedNumber = formatPhoneNumber(input.value);
+
     let cursorPosition;
     if (e.inputType === 'insertText') {
         cursorPosition = formattedNumber.indexOf('_');
     } else {
-        cursorPosition = phoneInput.selectionStart;
+        cursorPosition = input.selectionStart;
     }
-    phoneInput.value = formattedNumber;
-    phoneInput.setSelectionRange(cursorPosition, cursorPosition);
-});
+    input.value = formattedNumber;
+    input.setSelectionRange(cursorPosition, cursorPosition);
+}
+phoneInput.addEventListener('input', handlePhoneInput);
 //Mask for prices
 function formatKZT(value) {
     let numbers = value.replace(/\D/g, '');

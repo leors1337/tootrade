@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/noUiSlider/15.7.1/nouislider.min.css">
   <link rel="stylesheet" href="admin.css">
+  <link rel="icon" href="../favicon.ico" type="image/x-icon">
 </head>
 <body>
 
@@ -118,14 +119,14 @@
     <div class="topbar-left" id="toggle-btn"><i class="fas fa-bars"></i></div>
 
     <div class="topbar-nav">
-      <a href="../admin/admin.html" class="nav-tab active">
+      <a href="admin.html" class="nav-tab active">
         <i class="fas fa-folder"></i> Company catalog
       </a>
       <a href="../crm_clients/crm_clients.html" class="nav-tab">
         <i class="fas fa-address-book"></i> Requests
       </a>
-      <a href="../crm_clients/crm_clients.html" class="nav-tab">
-        <i class="fas fa-users"></i> Buyers
+      <a href="../sellers/sellers.html" class="nav-tab">
+        <i class="fas fa-users"></i> Sellers
       </a>
       <a href="../crm_clients/crm_clients.html" class="nav-tab">
         <i class="fas fa-line-chart"></i> Statistics
@@ -179,26 +180,26 @@
             <label class="form-label">Region *</label>
             <select id="compRegion" class="form-control" required>
               <option value="" disabled selected>Select region</option>
-              <option value="Алматы">Almaty</option>
-              <option value="Астана">Astana</option>
-              <option value="Шымкент">Shymkent</option>
-              <option value="Абайская область">Abai region</option>
-              <option value="Акмолинская область">Akmola region</option>
-              <option value="Актюбинская область">Aktobe region</option>
-              <option value="Алматинская область">Almaty region</option>
-              <option value="Атырауская область">Atyrau region</option>
-              <option value="Восточно-Казахстанская область">East Kazakhstan region</option>
-              <option value="Жамбылская область">Zhambyl region</option>
-              <option value="Жетысуская область">Zhetysu region</option>
-              <option value="Западно-Казахстанская область">West Kazakhstan region</option>
-              <option value="Карагандинская область">Karaganda region</option>
-              <option value="Костанайская область">Kostanay region</option>
-              <option value="Кызылординская область">Kyzylorda region</option>
-              <option value="Мангистауская область">Mangystau region</option>
-              <option value="Павлодарская область">Pavlodar region</option>
-              <option value="Северо-Казахстанская область">North Kazakhstan region</option>
-              <option value="Туркестанская область">Turkistan region</option>
-              <option value="Улытауская область">Ulytau region</option>
+              <option value="almaty">Almaty</option>
+              <option value="astana">Astana</option>
+              <option value="shymkent">Shymkent</option>
+              <option value="abai_region">Abai region</option>
+              <option value="akmola_region">Akmola region</option>
+              <option value="aktobe_region">Aktobe region</option>
+              <option value="almaty_region">Almaty region</option>
+              <option value="atyrau_region">Atyrau region</option>
+              <option value="east_kazakhstan_region">East Kazakhstan region</option>
+              <option value="zhambyl_region">Zhambyl region</option>
+              <option value="zhetysu_region">Zhetysu region</option>
+              <option value="west_kazakhstan_region">West Kazakhstan region</option>
+              <option value="karaganda_region">Karaganda region</option>
+              <option value="kostanay_region">Kostanay region</option>
+              <option value="kyzylorda_region">Kyzylorda region</option>
+              <option value="mangystau_region">Mangystau region</option>
+              <option value="pavlodar_region">Pavlodar region</option>
+              <option value="north_kazakhstan_region">North Kazakhstan region</option>
+              <option value="turkistan_region">Turkistan region</option>
+              <option value="ulytau_region">Ulytau region</option>
             </select>
           </div>
         </div>
@@ -207,13 +208,12 @@
           <label class="form-label">Type of activity *</label>
           <select id="compRealActivity" class="form-control" required>
             <option value="" disabled selected>Select type of activity</option>
-            <option value="Торговля">Trade</option>
-            <option value="Услуги и бизнес">Services and business</option>
-            <option value="Производство">Production</option>
-            <option value="Профессиональная деятельность">Professional activity</option>
-            <option value="Строительство">Construction</option>
-            <option value="Сельское хозяйство">Agriculture</option>
-            <option value="Проектная деятельность">Project activity</option>
+            <option value="services_and_business"> Services and business</option>>
+            <option value="production"> Production</option>
+            <option value="professional_activity"> Professional activity</option>
+            <option value="construction"> Construction</option>
+            <option value="agriculture"> Agriculture</option>
+            <option value="project_activity"> Project activity</option>
           </select>
         </div>
 
@@ -246,6 +246,22 @@
         <div class="form-group">
           <label class="form-label">LLC price *</label>
           <input type="text" id="compPrice" inputmode="numeric" class="form-control format-kzt" placeholder="Amount in ₸" style="flex-grow: 1;" required>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">LLC seller's name *</label>
+            <input type="text" id="compSellerName" class="form-control" placeholder="Seller's name" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">LLC seller's surname *</label>
+            <input type="text" id="compSellerSurname" class="form-control" placeholder="Seller's surname" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">LLC seller's phone number *</label>
+          <input type="text" id="compSellerPhone" class="form-control" placeholder="Seller's phone number" required>
         </div>
       </form>
     </div>

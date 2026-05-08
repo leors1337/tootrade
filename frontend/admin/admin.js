@@ -16,6 +16,7 @@ const activityNames = {
 };
 
 const container = document.getElementById('companiesContainer');
+
 function drawZeroCompanies() {
     container.innerHTML = ''
     const zeroComp = document.createElement('div');
@@ -60,7 +61,7 @@ async function loadProfile() {
 // Function to load and render cards
 async function loadCompanies() {
     try {
-        const response = await fetch('/api/companies', { credentials: 'include' });
+        const response = await fetch('/api/admin/get/companies', { credentials: 'include' });
 
         if (!response.ok) {
             throw new Error('Error loading data');
@@ -96,6 +97,16 @@ async function loadContent() {
     if (companies) {
         const clients = await loadClients();
         drawCompanies(companies, clients);
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const openCompanyId = urlParams.get('openCompany');
+        if (openCompanyId) {
+            const targetCard = document.querySelector(`.company-card[data-id="${openCompanyId}"]`);
+            if (targetCard) {
+                targetCard.click();
+                window.history.replaceState({}, document.title, window.location.pathname);
+            }
+        }
     } else {
         drawZeroCompanies();
     }
@@ -289,7 +300,7 @@ function drawCompanies(companies, clients) {
             clientBlocks.forEach(block => {
                 const clientId = block.dataset.id;
 
-                const currentClient = companyClients.find(client => client.id == clientId);
+                const currentClient = companyClients.find(client => client.id === clientId);
 
                 if (!currentClient) return;
 
@@ -506,6 +517,42 @@ document.addEventListener('input', function(e) {
     }
 });
 
+//Phone number mask
+const phoneInput = document.getElementById('compSellerPhone');
+function formatPhoneNumber(value) {
+    if (!value) return '';
+    let cleanedValue = value.replace(/\D/g, '').substring(1);
+
+    let template = '+7(___)-___-__-__';
+    let countTemp = 0;
+
+    return  template.replace(/_/g, (match) => {
+        if (cleanedValue[countTemp]) {
+            let currentDigit = countTemp;
+            countTemp += 1;
+            return cleanedValue[currentDigit];
+        } else {
+            return match;
+        }
+    });
+}
+function handlePhoneInput(e) {
+    const input = e.target;
+    input.classList.remove('error');
+
+    let formattedNumber = formatPhoneNumber(input.value);
+
+    let cursorPosition;
+    if (e.inputType === 'insertText') {
+        cursorPosition = formattedNumber.indexOf('_');
+    } else {
+        cursorPosition = input.selectionStart;
+    }
+    input.value = formattedNumber;
+    input.setSelectionRange(cursorPosition, cursorPosition);
+}
+phoneInput.addEventListener('input', handlePhoneInput);
+
 // --- NOUISLIDER LOGIC (DOUBLE SLIDER) ---
 const priceSlider = document.getElementById('filter-price-slider');
 const priceMinInput = document.getElementById('filter-price-min');
@@ -607,7 +654,7 @@ document.getElementById('applyFiltersBtn').addEventListener('click', async () =>
     };
 
     try {
-        const response = await fetch('/api/companies/search', {
+        const response = await fetch('/api/admin/companies/search', {
             method: 'POST', // Method to send new data
             headers: {
                 'Content-Type': 'application/json' // Telling the server we are sending JSON
@@ -746,13 +793,16 @@ if (saveCompanyBtn) {
     saveCompanyBtn.addEventListener('click', async () => {
         let requestUrl;
         let requestMethod;
+        let requestSellerUrl;
         if (form.dataset.editingId) {
             console.log('Edit mode: ' + form.dataset.editingId);
-            requestUrl = `/api/companies/${form.dataset.editingId}`;
+            requestUrl = `/api/admin/update/companies/${form.dataset.editingId}`;
+            requestSellerUrl = `/api/admin/update/sellers`;
             requestMethod = 'PUT';
         } else {
             console.log('Add company mode');
-            requestUrl = '/api/companies';
+            requestUrl = '/api/admin/add/companies';
+            requestSellerUrl = `/api/admin/add/sellers`;
             requestMethod = 'POST';
         }
 
@@ -793,11 +843,16 @@ if (saveCompanyBtn) {
             finances: collectDynamicData('finances-container')
         };
 
+        const newSellerData = {
+            name: document.getElementById('compSellerName').value,
+            surname: document.getElementById('compSellerSurname').value,
+            phone_number: document.getElementById('compSellerPhone').value
+        }
+
         console.log("Sending data to server:", newCompanyData);
 
         // --- NEW DATA SUBMISSION BLOCK (FETCH) ---
         try {
-            // Hit our local backend (port 5000)
             const response = await fetch(requestUrl, {
                 method: requestMethod, // Method to send new data
                 headers: {
@@ -810,11 +865,27 @@ if (saveCompanyBtn) {
             // Check if server successfully accepted data (status 200-299)
             if (response.ok) {
                 const result = await response.json();
-                console.log("✅ Server response:", result);
-                alert("Data updated!");
+                const company_id = result.company.id;
 
                 document.getElementById('compTitle').value = '';
                 document.getElementById('compPrice').value = '';
+
+                const responseSeller = await fetch(requestSellerUrl, {
+                    method: requestMethod,
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify({ newSellerData, company_id })
+                });
+                if (responseSeller.ok) {
+                    console.log("✅ Server response:", result);
+                    alert("Data updated!");
+                } else {
+                    const errorData = await responseSeller.json();
+                    console.error("❌ Server error:", errorData);
+                    alert("Server returned an error. Check console.");
+                }
                 // Close the form
                 closeModal();
                 // Update the page
@@ -856,12 +927,21 @@ if (container) {
             // Editing companies
             if (!isDeleteMode) {
                 try {
-                    const response = await fetch(`/api/companies/${companyId}`, {
+                    const response = await fetch(`/api/admin/get/companies/${companyId}`, {
+                        method: 'GET',
+                        credentials: 'include',
+                    });
+
+                    const responseSellers = await fetch(`/api/admin/get/sellers/${companyId}`, {
                         method: 'GET',
                         credentials: 'include',
                     });
                     if (response.ok) {
                         const companyData = await response.json();
+                        let sellersData = { name: '', surname: '', phone_number: '' };
+                        if (responseSellers.ok) {
+                            sellersData = await responseSellers.json();
+                        }
                         modal.classList.add('active');
 
                         // Populate data
@@ -870,6 +950,9 @@ if (container) {
                         document.getElementById('compRegion').value = companyData.region;
                         document.getElementById('compRealActivity').value = companyData.realactivity;
                         document.getElementById('compActivity').value = `${companyData.activity}`;
+                        document.getElementById('compSellerName').value = sellersData.name || '';
+                        document.getElementById('compSellerSurname').value = sellersData.surname || '';
+                        document.getElementById('compSellerPhone').value = sellersData.phone_number || '';
 
                         if (companyData.licenses === null) {
                             document.getElementById('compLicenses').value = ``;
@@ -919,8 +1002,7 @@ if (container) {
                 if (isConfirmed) {
                     console.log('Deleting company with ID: ', companyId)
                     try {
-                        // Hit our local backend (port 5000)
-                        const response = await fetch(`/api/companies/${companyId}`, {
+                        const response = await fetch(`/api/admin/delete/companies/${companyId}`, {
                             method: 'DELETE', // Method to send new data
                             credentials: 'include',
                         });

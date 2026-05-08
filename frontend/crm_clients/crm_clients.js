@@ -113,7 +113,7 @@ async function drawClients(clients) {
             <td>${formatDate(client.created_at)}</td>
             <td>${client.name}</td>
             <td class="contact-cell">${client.phone_number} <i class="fas fa-phone-alt text-gray"></i></td>
-            <td><a href="#" class="company-link">${client.title} (price: ${price} KZT)</a></td>
+            <td><a href="../admin/admin.html?openCompany=${client.company_id}" class="company-link">${client.title} (price: ${price} KZT)</a></td>
             <td>
                 <div class="custom-status-select" data-id="${client.id}" data-value="${client.status}">
                     <div class="status-header status-${client.status}">
