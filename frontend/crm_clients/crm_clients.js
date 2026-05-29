@@ -36,6 +36,16 @@ function formatPrice(price) {
     return Number(price).toLocaleString('ru-RU');
 }
 
+function escapeHTML(str) {
+    if (!str) return '';
+    return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
 function applyFilters() {
     if (!allClients || allClients.length === 0) return;
 
@@ -109,11 +119,17 @@ async function drawClients(clients) {
         const row = document.createElement('tr');
         const price = formatPrice(client.price);
         row.dataset.id = client.id;
+
+        //Clearing potentially dangerous data
+        const safeName = escapeHTML(client.name);
+        const safePhone = escapeHTML(client.phone_number);
+        const safeTitle = escapeHTML(client.title);
+
         row.innerHTML = `
             <td>${formatDate(client.created_at)}</td>
-            <td>${client.name}</td>
-            <td class="contact-cell">${client.phone_number} <i class="fas fa-phone-alt text-gray"></i></td>
-            <td><a href="../admin/admin.html?openCompany=${client.company_id}" class="company-link">${client.title} (price: ${price} KZT)</a></td>
+            <td>${safeName}</td>
+            <td class="contact-cell">${safePhone} <i class="fas fa-phone-alt text-gray"></i></td>
+            <td><a href="../admin/admin.html?openCompany=${client.company_id}" class="company-link">${safeTitle} (price: ${price} KZT)</a></td>
             <td>
                 <div class="custom-status-select" data-id="${client.id}" data-value="${client.status}">
                     <div class="status-header status-${client.status}">

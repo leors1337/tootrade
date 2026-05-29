@@ -12,7 +12,7 @@ const jwt_token = process.env.JWT_SECRET;
 const app = express();
 
 app.use(cors({
-  origin: 'http://127.0.0.1:5173',
+  origin: process.env.ALLOWED_ORIGIN,
   credentials: true
 }));
 app.use(express.json());
@@ -75,7 +75,7 @@ app.get('/api/client/companies', async(req, res) => {
 // Filtering for client
 app.post('/api/client/companies/search/', async (req, res) => {
   try {
-    const { finances, license, realactivity, priceMax, priceMin, region, taxMax, taxMin } = req.body;
+    const { finances, license, realactivity, priceMax, priceMin, region } = req.body;
     let query = 'SELECT companies.*, admins.id AS admin_id, admins.name, admins.phone_number FROM companies JOIN admins ON admins.id=companies.owner_id WHERE 1=1';
     const values = [];
 
@@ -87,6 +87,10 @@ app.post('/api/client/companies/search/', async (req, res) => {
     if (priceMax) {
       values.push(priceMax)
       query += ` AND price <= $${values.length}`;
+    }
+
+    if (priceMin && priceMax && Number(priceMin) > Number(priceMax)) {
+      return res.status(400).json({ message: 'priceMin cannot be greater than priceMax' });
     }
 
     if (finances && finances.sgdMin) {
@@ -150,7 +154,7 @@ app.post('/api/client/companies/search/', async (req, res) => {
     const result = await pool.query(query, values);
 
     if (result.rows.length === 0) {
-      return res.status(201).json({ message: 'No companies found' });
+      return res.status(200).json({ message: 'No companies found' });
     }
 
     res.status(200).json({
@@ -165,7 +169,16 @@ app.post('/api/client/companies/search/', async (req, res) => {
 
 app.post('/api/client/request', async (req, res) => {
   try {
-    const { name, phone_number, company_id, admin_id} = req.body;
+    const { name, phone_number, company_id} = req.body;
+
+    const ownerQuery = 'SELECT owner_id FROM companies WHERE id = $1';
+    const ownerResult = await pool.query(ownerQuery, [company_id]);
+
+    if (ownerResult.rows.length === 0) {
+      return res.status(404).json({ message: 'Company not found' });
+    }
+
+    const admin_id = ownerResult.rows[0].owner_id;
 
     const query = `
       INSERT INTO clients (name, phone_number, company_id, admin_id)
@@ -190,6 +203,10 @@ app.post('/api/client/request', async (req, res) => {
 app.post('/api/admins', loginLimiter, async (req, res) => {
   try {
     const { email, password } = req.body;
+
+    if (!email || !password || typeof email !== 'string') {
+      return res.status(400).json({ message: 'Invalid input' });
+    }
 
     const query = `
       SELECT * FROM admins
@@ -217,7 +234,9 @@ app.post('/api/admins', loginLimiter, async (req, res) => {
 
       res.cookie('token', token, {
         httpOnly: true,
-        maxAge: 2*60*60*1000
+        maxAge: 2*60*60*1000,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'strict'
       });
 
       res.status(200).json({
@@ -283,7 +302,7 @@ app.get('/api/admin/get/companies', async (req, res) => {
     const result = await pool.query(query, values);
 
     if (result.rows.length === 0) {
-      return res.status(204).json({ message: 'No companies found' });
+      return res.status(200).json({ message: 'No companies found' });
     }
     // Send array with companies to frontend
     res.status(200).json(result.rows);
@@ -318,7 +337,7 @@ app.get('/api/admin/crm/clients', async (req, res) => {
     const result = await pool.query(query, values);
 
     if (result.rows.length === 0) {
-      return res.status(204).json({ message: 'No clients found' });
+      return res.status(200).json({ message: 'No clients found' });
     }
 
     res.status(200).json(result.rows);
@@ -337,11 +356,6 @@ app.post('/api/admin/clients/note-add', async (req, res) => {
 
     const values = [noteBody, clientId, owner_id];
     const result = await pool.query(query, values);
-
-    if (result.rows.length === 0) {
-      return res.status(404).json({ message: 'No company found' });
-    }
-
     res.status(200).json({ message: 'Note added!'});
   } catch (error) {
     console.error("❌ Error adding note:", error);
@@ -364,11 +378,6 @@ app.put('/api/admin/clients/status', async (req, res) => {
 
     const values = [statusSelect, clientId, owner_id];
     const result = await pool.query(query, values);
-
-    if (result.rows.length === 0) {
-      return res.status(404).json({ message: 'No company found' });
-    }
-
     res.status(200).json({ message: 'Status successfully changed!' });
   } catch (error) {
     console.error("❌ Error changing status:", error);
@@ -496,7 +505,8 @@ app.put(`/api/admin/update/sellers`, async (req, res) => {
     const query = `
       UPDATE sellers
       SET name=$1, surname=$2, phone_number=$3
-      WHERE company_id=$4 AND admin_id=$5;
+      WHERE company_id=$4 AND admin_id=$5
+      RETURNING *;
     `;
 
     const values = [name, surname, phone_number, company_id, owner_id];
@@ -505,7 +515,7 @@ app.put(`/api/admin/update/sellers`, async (req, res) => {
       return res.status(404).json({ message: 'No sellers found' });
     }
 
-    res.status(200).json({ message: 'Seller successfully updated!', id: seller_id });
+    res.status(200).json({ message: 'Seller successfully updated!', id: result.rows[0].id });
   } catch (error) {
     console.error("❌ Error adding note:", error);
     res.status(500).json({ error: 'Internal server error' });
@@ -562,7 +572,7 @@ app.get('/api/admins/', async (req, res) => {
 app.post('/api/admin/companies/search/', async (req, res) => {
   try {
     const owner_id = req.user.id;
-    const { finances, license, realactivity, priceMax, priceMin, region, taxMax, taxMin } = req.body;
+    const { finances, license, realactivity, priceMax, priceMin, region } = req.body;
     let query = 'SELECT * FROM companies WHERE owner_id=$1';
     const values = [owner_id];
 
@@ -637,7 +647,7 @@ app.post('/api/admin/companies/search/', async (req, res) => {
     const result = await pool.query(query, values);
 
     if (result.rows.length === 0) {
-      return res.status(201).json({ message: 'No companies found' });
+      return res.status(200).json({ message: 'No companies found' });
     }
 
     res.status(200).json({
@@ -702,7 +712,7 @@ app.put('/api/admin/update/companies/:id', async (req, res) => {
   }
 });
 
-const PORT = process.env.PORT;
+const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {
   console.log(`🚀 Server is started on PORT ${PORT}`);
 });

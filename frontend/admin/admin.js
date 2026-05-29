@@ -17,6 +17,16 @@ const activityNames = {
 
 const container = document.getElementById('companiesContainer');
 
+function escapeHTML(str) {
+    if (!str) return '';
+    return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+}
+
 function drawZeroCompanies() {
     container.innerHTML = ''
     const zeroComp = document.createElement('div');
@@ -245,8 +255,8 @@ function drawCompanies(companies, clients) {
             let clientsHtml = companyClients.map(client => `
                 <div class="popover-client-item" data-id="${client.id}">
                     <div class="client-info">
-                        <b>${client.name}</b>
-                        <span>${client.phone_number}</span>
+                        <b>${escapeHTML(client.name)}</b>
+                        <span>${escapeHTML(client.phone_number)}</span>
                     </div>
                     <div class="custom-status-select" data-id="${client.id}" data-value="${client.status}">
                         <div class="status-header status-${client.status}">
@@ -300,7 +310,7 @@ function drawCompanies(companies, clients) {
             clientBlocks.forEach(block => {
                 const clientId = block.dataset.id;
 
-                const currentClient = companyClients.find(client => client.id === clientId);
+                const currentClient = companyClients.find(client => client.id == clientId);
 
                 if (!currentClient) return;
 
@@ -413,7 +423,7 @@ function drawCompanies(companies, clients) {
                             <div class="timeline-dot"></div>
                             <div class="timeline-content">
                                 <h3>${note.time}</h3>
-                                <p>${note.note}</p>
+                                <p>${escapeHTML(note.note)}</p>
                             </div>
                         </div>
                     `;

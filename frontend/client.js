@@ -228,8 +228,7 @@ if (keepRequestBtn) keepRequestBtn.addEventListener('click', async ()=> {
     const clientData = {
         name: client_name.value,
         phone_number: phoneInput.value,
-        company_id: selectedCompanyId,
-        admin_id: selectedCompanyOwnerId,
+        company_id: selectedCompanyId
     };
     try {
         const response = await fetch('/api/client/request', {

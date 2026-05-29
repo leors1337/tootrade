@@ -64,10 +64,10 @@ class BasicLoginForm {
             // Show error notification
             console.error("Error", error);
             alert("Invalid credentials entered");
-            emailRow.value = '';
-            emailRow.classList.remove('has-value');
-            pswRow.value = '';
-            pswRow.classList.remove('has-value');
+            this.emailInput.value = '';
+            this.emailInput.classList.remove('has-value');
+            this.passwordInput.value = '';
+            this.passwordInput.classList.remove('has-value');
         } finally {
             // Remove loading state
             submitBtn.classList.remove('loading');
