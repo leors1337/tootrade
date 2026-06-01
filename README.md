@@ -39,8 +39,8 @@ The application features a custom, interactive UI with advanced filtering capabi
 ## Project Structure
 This repository contains both the frontend and backend of the application:
 * `/frontend` - Contains all Vite, HTML, CSS, and client-side JavaScript files.
-* `/backend` - Contains the Express server, REST API routes, and database connection logic.
-* `database.sql` - SQL schema to easily initialize the PostgreSQL database tables.
+* `/backend` - Contains the Express server, REST API routes, password hashing script using bcrypt, and database connection logic.
+* `database.sql` - SQL schema to easily initialize the PostgreSQL database tables. **Passwords for admins are "1234"**
 
 ## Local Setup & Installation
 
