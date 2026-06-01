@@ -52,7 +52,7 @@ cd tootrade
 
 **2. Database Configuration**
 * Ensure PostgreSQL is installed and running.
-* Execute the SQL commands inside `database.sql` to create the required tables (`admins`, `companies`, `clients`).
+* Execute the SQL commands inside `database.sql` to create the required tables (`admins`, `companies`, `clients`, `sellers`).
 
 **3. Backend Setup**
 ```bash

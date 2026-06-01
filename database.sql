@@ -1,3 +1,8 @@
+DROP TABLE IF EXISTS sellers CASCADE;
+DROP TABLE IF EXISTS clients CASCADE;
+DROP TABLE IF EXISTS companies CASCADE;
+DROP TABLE IF EXISTS admins CASCADE;
+
 --Create tables
 CREATE TABLE admins (
     id SERIAL PRIMARY KEY,
@@ -185,7 +190,7 @@ INSERT INTO sellers (admin_id, company_id, name, surname, phone_number) VALUES
 ),
 (
     1,
-    6,
+    2,
     'Don',
     'Carleone',
     '+7(090)999-11-44'
