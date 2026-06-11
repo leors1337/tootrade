@@ -18,6 +18,12 @@
   <div class="sidebar-filters">
     <div class="filter-header"><i class="fas fa-filter"></i> Filters</div>
     <div class="filter-group">
+      <label class="filter-label">Seller</label>
+      <select id="filterSellerSelect" class="filter-input">
+        <option value="all">All sellers</option>
+      </select>
+    </div>
+    <div class="filter-group">
       <label class="filter-label">Region</label>
       <select id="regionSelect" class="filter-input">
         <option value="" disabled selected>Select region</option>
@@ -242,20 +248,30 @@
           <input type="text" id="compPrice" inputmode="numeric" class="form-control format-kzt" placeholder="Amount in ₸" style="flex-grow: 1;" required>
         </div>
 
-        <div class="form-row">
-          <div class="form-group">
-            <label class="form-label">LLC seller's name *</label>
-            <input type="text" id="compSellerName" class="form-control" placeholder="Seller's name" required>
-          </div>
-          <div class="form-group">
-            <label class="form-label">LLC seller's surname *</label>
-            <input type="text" id="compSellerSurname" class="form-control" placeholder="Seller's surname" required>
-          </div>
+        <div class="form-group">
+          <label class="form-label">Company seller</label>
+          <select id="modalSellerSelect" class="form-control">
+            <option value="" disabled selected>Choose a seller...</option>
+            <option value="new" style="font-weight: bold; color: var(--primary-color);">➕ Create a new seller</option>
+          </select>
         </div>
 
-        <div class="form-group">
-          <label class="form-label">LLC seller's phone number *</label>
-          <input type="text" id="compSellerPhone" class="form-control" placeholder="Seller's phone number" required>
+        <div id="newSellerFields">
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">LLC seller's name *</label>
+              <input type="text" id="compSellerName" class="form-control" placeholder="Seller's name" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">LLC seller's surname *</label>
+              <input type="text" id="compSellerSurname" class="form-control" placeholder="Seller's surname" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">LLC seller's phone number *</label>
+            <input type="text" id="compSellerPhone" class="form-control" placeholder="Seller's phone number" required>
+          </div>
         </div>
       </form>
     </div>

@@ -263,18 +263,36 @@ app.use('/api', authenticateToken);
 // Admin Routes
 // Route to add a new company
 app.post('/api/admin/add/companies', async (req, res) => {
+  const client = await pool.connect();
   try {
+    await client.query('BEGIN');
+
     const owner_id = req.user.id;
-    const { title, oked, region, realactivity, activity, licenses, price, taxes, finances } = req.body;
+    const { title, oked, region, realactivity, activity, licenses, price, taxes, finances, seller_id, new_seller } = req.body;
+
+    let finalSellerId = seller_id;
+
+    if (!finalSellerId && new_seller) {
+      const insertSellerQuery = `
+        INSERT INTO sellers (admin_id, name, surname, phone_number)
+        VALUES ($1, $2, $3, $4)
+        RETURNING id;
+      `;
+      const values = [owner_id, new_seller.name, new_seller.surname, new_seller.phone_number];
+      const sellerResult = await client.query(insertSellerQuery, values);
+      finalSellerId = sellerResult.rows[0].id;
+    }
 
     const query = `
-      INSERT INTO companies (owner_id, title, region, oked, realactivity, activity, licenses, price, taxes, finances)
-      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+      INSERT INTO companies (owner_id, title, region, oked, realactivity, activity, licenses, price, taxes, finances, seller_id)
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
       RETURNING *;
     `;
 
-    const values = [owner_id, title, region, oked, realactivity, activity, licenses, price, taxes, finances];
-    const result = await pool.query(query, values);
+    const companyValues = [owner_id, title, region, oked, realactivity, activity, licenses, price, taxes, finances, finalSellerId];
+    const result = await client.query(query, companyValues);
+
+    await client.query('COMMIT');
 
     res.status(201).json({
       message: 'Company successfully added!',
@@ -282,8 +300,11 @@ app.post('/api/admin/add/companies', async (req, res) => {
     });
 
   } catch (error) {
+    await client.query('ROLLBACK');
     console.error("❌ Error saving company:", error);
     res.status(500).json({ error: 'Internal server error' });
+  } finally {
+    client.release();
   }
 });
 
@@ -316,7 +337,7 @@ app.get('/api/admin/get/companies', async (req, res) => {
 });
 
 // Route to get all clients
-app.get('/api/admin/clients', async (req, res) => {
+app.get('/api/admin/get/clients', async (req, res) => {
   try {
     const owner_id = req.user.id;
     const query = `SELECT * FROM clients WHERE admin_id=$1 ORDER BY id DESC;`;
@@ -327,6 +348,22 @@ app.get('/api/admin/clients', async (req, res) => {
     res.status(200).json(result.rows);
   } catch (error) {
     console.error("❌ Error fetching clients:", error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// Route to get all sellers
+app.get('/api/admin/get/sellers', async (req, res) => {
+  try {
+    const owner_id = req.user.id;
+    const query = `SELECT * FROM sellers WHERE admin_id=$1 ORDER BY id DESC;`;
+
+    const values = [owner_id];
+    const result = await pool.query(query, values);
+
+    res.status(200).json(result.rows);
+  } catch (error) {
+    console.error("❌ Error fetching sellers:", error);
     res.status(500).json({ error: 'Internal server error' });
   }
 });
@@ -417,10 +454,10 @@ app.get('/api/admin/crm/sellers', async (req, res) => {
   try {
     const owner_id = req.user.id;
     const query = `
-      SELECT sl.*, com.title, com.price 
+      SELECT sl.*, com.title, com.price, com.id AS company_id
       FROM sellers sl 
       LEFT JOIN companies com ON sl.admin_id=com.owner_id 
-      AND sl.company_id=com.id 
+      AND sl.id=com.seller_id 
       WHERE sl.admin_id=$1 
       ORDER BY sl.id DESC;
     `;
@@ -459,36 +496,15 @@ app.post('/api/admin/sellers/note-add', async (req, res) => {
   }
 });
 
-app.post(`/api/admin/add/sellers`, async (req, res) => {
-  try {
-    const owner_id = req.user.id;
-    const { newSellerData, company_id } = req.body;
-    const { name, surname, phone_number } = newSellerData;
-    const query = `
-      INSERT INTO sellers (admin_id, company_id, name, surname, phone_number)
-      VALUES ($1, $2, $3, $4, $5)
-      RETURNING *;
-    `;
-    const values = [owner_id, company_id, name, surname, phone_number];
-    const result = await pool.query(query, values);
-    if (result.rows.length === 0) {
-      return res.status(404).json({ message: 'No companies found' });
-    }
-    res.status(200).json({ message: 'Seller successfully added!' });
-  } catch (error) {
-    console.error("❌ Error adding note:", error);
-    res.status(500).json({ error: 'Internal server error' });
-  }
-});
-
 app.get(`/api/admin/get/sellers/:id`, async (req, res) => {
   try {
     const owner_id = req.user.id;
     const company_id = req.params.id;
     const query = `
-      SELECT * FROM sellers WHERE admin_id=$1 AND company_id=$2;
+      SELECT s.* FROM sellers s LEFT JOIN companies c ON c.seller_id = s.id WHERE c.owner_id=$1 AND c.id=$2;
     `;
-    const result = await pool.query(query, [owner_id, company_id]);
+    const values = [owner_id, company_id];
+    const result = await pool.query(query, values);
     if (result.rows.length === 0) {
       return res.status(404).json({ message: 'No sellers found' });
     }
@@ -499,20 +515,21 @@ app.get(`/api/admin/get/sellers/:id`, async (req, res) => {
   }
 });
 
-app.put(`/api/admin/update/sellers`, async (req, res) => {
+app.put(`/api/admin/update/sellers/:id`, async (req, res) => {
   try {
     const owner_id = req.user.id;
-    const { newSellerData, company_id } = req.body;
+    const { newSellerData } = req.body;
+    const seller_id = req.params.id;
     const { name, surname, phone_number } = newSellerData;
 
     const query = `
-      UPDATE sellers
+      UPDATE sellers 
       SET name=$1, surname=$2, phone_number=$3
-      WHERE company_id=$4 AND admin_id=$5
+      WHERE admin_id=$4 AND id=$5
       RETURNING *;
     `;
 
-    const values = [name, surname, phone_number, company_id, owner_id];
+    const values = [name, surname, phone_number, owner_id, seller_id];
     const result = await pool.query(query, values);
     if (result.rows.length === 0) {
       return res.status(404).json({ message: 'No sellers found' });
@@ -689,32 +706,55 @@ app.get('/api/admin/get/companies/:id', async (req, res) => {
 
 // Modify data
 app.put('/api/admin/update/companies/:id', async (req, res) => {
+  const client = await pool.connect();
   try {
+    await client.query('BEGIN');
+
     const owner_id = req.user.id;
     const companyId = req.params.id;
-    const { title, oked, region, realactivity, activity, licenses, price, taxes, finances } = req.body;
 
-    const query = `
+    const { title, oked, region, realactivity, activity, licenses, price, taxes, finances, seller_id, new_seller } = req.body;
+
+    let finalSellerId = seller_id;
+
+    if (!finalSellerId && new_seller) {
+      const insertSellerQuery = `
+        INSERT INTO sellers (admin_id, name, surname, phone_number)
+        VALUES ($1, $2, $3, $4)
+        RETURNING id;
+      `;
+      const sellerValues = [owner_id, new_seller.name, new_seller.surname, new_seller.phone_number];
+      const sellerResult = await client.query(insertSellerQuery, sellerValues);
+
+      finalSellerId = sellerResult.rows[0].id;
+    }
+
+    const updateCompanyQuery = `
       UPDATE companies
-      SET title=$1, oked=$2, region=$3, realactivity=$4, activity=$5, licenses=$6, price=$7, taxes=$8, finances=$9
-      WHERE id=$10 AND owner_id=$11
+      SET title=$1, oked=$2, region=$3, realactivity=$4, activity=$5, licenses=$6, price=$7, taxes=$8, finances=$9, seller_id=$10
+      WHERE id=$11 AND owner_id=$12
       RETURNING *;
     `;
-
-    const values = [title, oked, region, realactivity, activity, licenses, price, taxes, finances, companyId, owner_id]
-    const result = await pool.query(query, values);
+    const companyValues = [title, oked, region, realactivity, activity, licenses, price, taxes, finances, finalSellerId, companyId, owner_id];
+    const result = await client.query(updateCompanyQuery, companyValues);
 
     if (result.rows.length === 0) {
+      await client.query('ROLLBACK');
       return res.status(404).json({ error: 'Company not found' });
     }
+
+    await client.query('COMMIT');
 
     res.status(200).json({
       message: 'Data has been modified',
       company: result.rows[0]
     });
   } catch (error) {
+    await client.query('ROLLBACK');
     console.error("❌ Error during modification:", error);
     res.status(500).json({ error: 'Internal server error during search' });
+  } finally {
+    client.release();
   }
 });
 

@@ -71,7 +71,10 @@ async function loadProfile() {
 // Function to load and render cards
 async function loadCompanies() {
     try {
-        const response = await fetch('/api/admin/get/companies', { credentials: 'include' });
+        const response = await fetch('/api/admin/get/companies', {
+            method: 'GET',
+            credentials: 'include'
+        });
 
         if (!response.ok) {
             throw new Error('Error loading data');
@@ -89,7 +92,10 @@ async function loadCompanies() {
 
 async function loadClients() {
     try {
-        const response = await fetch('/api/admin/clients', { credentials: 'include' });
+        const response = await fetch('/api/admin/get/clients', {
+            method: 'GET',
+            credentials: 'include'
+        });
 
         if (!response.ok) {
             throw new Error('Error loading data');
@@ -102,11 +108,66 @@ async function loadClients() {
     }
 }
 
+async function loadSellers() {
+    try {
+        const response = await fetch('/api/admin/get/sellers', {
+            method: 'GET',
+            credentials: 'include'
+        });
+
+        if (!response.ok) {
+            throw new Error('Error loading sellers');
+        }
+        const sellers = await response.json();
+        console.log("📥 Received sellers:", sellers);
+        return sellers;
+    } catch (error) {
+        console.error("❌ Failed to load sellers:", error);
+    }
+}
+
+async function populateSellersSelect(selectId, mode = "modal", selectedSellerId = null) {
+    const selectElement = document.getElementById(selectId);
+    if (!selectElement) return;
+
+    if (mode === "modal") {
+        selectElement.innerHTML = `
+            <option value="" disabled ${!selectedSellerId ? 'selected' : ''}>Choose a seller...</option>
+            <option value="new">➕ Create a new seller</option>
+        `;
+    } else if (mode === "filter") {
+        selectElement.innerHTML = `
+            <option value="all" ${!selectedSellerId || selectedSellerId === 'all' ? 'selected' : ''}>All sellers</option>
+        `;
+    }
+
+    try {
+        const sellers = await loadSellers();
+        if (sellers) {
+            sellers.forEach(seller => {
+                const option = document.createElement('option');
+                option.value = seller.id;
+                option.textContent = `${seller.name} ${seller.surname} ${seller.phone_number}`;
+
+                if (selectedSellerId && seller.id === selectedSellerId) {
+                    option.selected = true;
+                }
+
+                selectElement.appendChild(option);
+            });
+        }
+    } catch (error) {
+        console.error(`❌ Failed to populate sellers:`, error);
+    }
+}
+
 async function loadContent() {
     const companies = await loadCompanies();
     if (companies) {
         const clients = await loadClients();
-        drawCompanies(companies, clients);
+        const sellers = await loadSellers();
+        await populateSellersSelect('filterSellerSelect', 'filter', 'all');
+        drawCompanies(companies, clients, sellers);
 
         const urlParams = new URLSearchParams(window.location.search);
         const openCompanyId = urlParams.get('openCompany');
@@ -126,9 +187,32 @@ async function loadContent() {
 document.addEventListener('DOMContentLoaded', async () => {
     loadProfile();
     loadContent();
+
+    //DYNAMIC SELLER FIELDS
+    const modalSellerSelect = document.getElementById('modalSellerSelect');
+    if (modalSellerSelect) {
+        modalSellerSelect.addEventListener('change', async (e) => {
+            const sellerId = e.target.value;
+
+            if (sellerId === 'new' || !sellerId) {
+                document.getElementById('compSellerName').value = '';
+                document.getElementById('compSellerSurname').value = '';
+                document.getElementById('compSellerPhone').value = '';
+            } else {
+                const sellers = await loadSellers();
+                const selectedSeller = sellers.find(s => s.id == sellerId);
+
+                if (selectedSeller) {
+                    document.getElementById('compSellerName').value = selectedSeller.name;
+                    document.getElementById('compSellerSurname').value = selectedSeller.surname;
+                    document.getElementById('compSellerPhone').value = selectedSeller.phone_number;
+                }
+            }
+        });
+    }
 });
 
-function drawCompanies(companies, clients) {
+function drawCompanies(companies, clients, sellers) {
     if (!container) return;
     // Clear container before loading (to prevent duplication)
     container.innerHTML = '';
@@ -176,6 +260,7 @@ function drawCompanies(companies, clients) {
         }
 
         const companyClients = clients.filter(client => client.company_id === company.id);
+        const companySeller = sellers.find(seller => seller.id === company.seller_id);
 
         const wrapper = document.createElement('div');
         wrapper.className = 'company-wrapper';
@@ -202,6 +287,13 @@ function drawCompanies(companies, clients) {
     
             <div class="card-section-title">Financial stability:</div>
             <ul class="card-list">${financesHtml}</ul>
+            
+            <div class="card-section-title">Company's seller:</div>
+            <div class="card-meta">
+                <b>Seller's name:</b> ${companySeller.name}<br>
+                <b>Seller's surname:</b> ${companySeller.surname}<br>
+                <b>Seller's phone:</b> ${companySeller.phone_number} <br>
+            </div>
     
             <div class="card-price">Price ${formattedPrice}</div>
         `;
@@ -705,13 +797,16 @@ document.getElementById('resetFiltersBtn').addEventListener('click', () => {
     loadContent();
 });
 
-// --- ADD MODAL WINDOW ---
+// --- ADD COMPANY MODAL WINDOW ---
 const modal = document.getElementById('addCompanyModal');
 const form = document.getElementById('addCompanyForm');
 
 const openModalBtn = document.querySelector('.page-header-buttons .btn-green');
 if (openModalBtn && modal) {
-    openModalBtn.addEventListener('click', () => modal.classList.add('active'));
+    openModalBtn.addEventListener('click', () => {
+        modal.classList.add('active');
+        populateSellersSelect('modalSellerSelect', 'modal', null)
+    });
 }
 
 // Closing the modal window
@@ -720,6 +815,7 @@ function closeModal() {
     if(form) {
         form.reset();
         delete form.dataset.editingId;
+        delete form.dataset.editingSellerId;
     }
     const taxesContainer = document.getElementById('taxes-container');
     const financesContainer = document.getElementById('finances-container');
@@ -804,16 +900,21 @@ if (saveCompanyBtn) {
         let requestUrl;
         let requestMethod;
         let requestSellerUrl;
+        const selectedSellerOption = document.getElementById('modalSellerSelect').value;
         if (form.dataset.editingId) {
             console.log('Edit mode: ' + form.dataset.editingId);
             requestUrl = `/api/admin/update/companies/${form.dataset.editingId}`;
-            requestSellerUrl = `/api/admin/update/sellers`;
             requestMethod = 'PUT';
+            if (selectedSellerOption === 'new') {
+                requestSellerUrl = null;
+            } else {
+                requestSellerUrl = `/api/admin/update/sellers/${selectedSellerOption}`;
+            }
         } else {
             console.log('Add company mode');
             requestUrl = '/api/admin/add/companies';
-            requestSellerUrl = `/api/admin/add/sellers`;
             requestMethod = 'POST';
+            requestSellerUrl = null;
         }
 
         function collectDynamicData(containerId) {
@@ -850,13 +951,18 @@ if (saveCompanyBtn) {
             licenses: licensesValue,
             price: cleanPrice,
             taxes: collectDynamicData('taxes-container'),
-            finances: collectDynamicData('finances-container')
+            finances: collectDynamicData('finances-container'),
+            seller_id: selectedSellerOption === 'new' ? null : selectedSellerOption
         };
 
         const newSellerData = {
             name: document.getElementById('compSellerName').value,
             surname: document.getElementById('compSellerSurname').value,
             phone_number: document.getElementById('compSellerPhone').value
+        }
+
+        if (selectedSellerOption === 'new') {
+            newCompanyData.new_seller = newSellerData;
         }
 
         console.log("Sending data to server:", newCompanyData);
@@ -875,27 +981,26 @@ if (saveCompanyBtn) {
             // Check if server successfully accepted data (status 200-299)
             if (response.ok) {
                 const result = await response.json();
-                const company_id = result.company.id;
 
                 document.getElementById('compTitle').value = '';
                 document.getElementById('compPrice').value = '';
-
-                const responseSeller = await fetch(requestSellerUrl, {
-                    method: requestMethod,
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    credentials: 'include',
-                    body: JSON.stringify({ newSellerData, company_id })
-                });
-                if (responseSeller.ok) {
-                    console.log("✅ Server response:", result);
-                    alert("Data updated!");
-                } else {
-                    const errorData = await responseSeller.json();
-                    console.error("❌ Server error:", errorData);
-                    alert("Server returned an error. Check console.");
+                if (requestSellerUrl) {
+                    const responseSeller = await fetch(requestSellerUrl, {
+                        method: requestMethod,
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        credentials: 'include',
+                        body: JSON.stringify({newSellerData}),
+                    });
+                    if (!responseSeller.ok) {
+                        const errorData = await responseSeller.json();
+                        console.error("❌ Server error:", errorData);
+                        alert("Server returned an error. Check console.");
+                    }
                 }
+                console.log("✅ Server response:", result);
+                alert("Data updated!");
                 // Close the form
                 closeModal();
                 // Update the page
@@ -948,10 +1053,7 @@ if (container) {
                     });
                     if (response.ok) {
                         const companyData = await response.json();
-                        let sellersData = { name: '', surname: '', phone_number: '' };
-                        if (responseSellers.ok) {
-                            sellersData = await responseSellers.json();
-                        }
+                        let sellersData = await responseSellers.json();
                         modal.classList.add('active');
 
                         // Populate data
@@ -964,12 +1066,15 @@ if (container) {
                         document.getElementById('compSellerSurname').value = sellersData.surname || '';
                         document.getElementById('compSellerPhone').value = sellersData.phone_number || '';
 
+                        await populateSellersSelect('modalSellerSelect', 'modal', companyData.seller_id);
+
                         if (companyData.licenses === null) {
                             document.getElementById('compLicenses').value = ``;
                         } else {
                             document.getElementById('compLicenses').value = `${companyData.licenses}`;
                         }
                         const taxesContainer = document.getElementById('taxes-container');
+                        taxesContainer.innerHTML = '';
                         for (const companyTax in companyData.taxes) {
                             addTaxBtn.click();
                             const taxYear = taxesContainer.lastElementChild.querySelector('.dyn-key');
@@ -978,6 +1083,7 @@ if (container) {
                             taxValue.value = Number(companyData.taxes[companyTax]).toLocaleString('ru-RU');
                         }
                         const financeContainer = document.getElementById('finances-container');
+                        financeContainer.innerHTML = '';
                         for (const companyFinance in companyData.finances) {
                             addFinanceBtn.click();
                             const financeKey = financeContainer.lastElementChild.querySelector('.dyn-key');
@@ -996,6 +1102,7 @@ if (container) {
 
                         // Save ID
                         form.dataset.editingId = companyId;
+                        form.dataset.editingSellerId = sellersData.id;
                         loadContent();
                     } else {
                         const errorData = await response.json();
