@@ -23,6 +23,7 @@ const container = document.getElementById('companies-grid');
 function renderZeroCompanies() {
     container.innerHTML = ''
     const zeroComp = document.createElement('div');
+    zeroComp.className = 'zero-comp';
     zeroComp.innerHTML = `<strong>No companies found</strong>`;
     container.appendChild(zeroComp);
     return;
@@ -445,7 +446,7 @@ document.getElementById('applyFiltersBtn').addEventListener('click', async () =>
         }
         const result = await response.json();
         console.log("✅ Server response:", result);
-        if (response.status === 201) {
+        if (!result.companies || result.companies.length === 0) {
             alert('No companies found');
             return renderZeroCompanies();
         }

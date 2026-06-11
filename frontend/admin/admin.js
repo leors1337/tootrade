@@ -678,7 +678,7 @@ document.getElementById('applyFiltersBtn').addEventListener('click', async () =>
         }
         const result = await response.json();
         console.log("✅ Server response:", result);
-        if (response.status === 201) {
+        if (!result.companies || result.companies.length === 0) {
             return drawZeroCompanies();
         }
         // Update the page

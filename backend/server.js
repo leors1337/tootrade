@@ -154,7 +154,10 @@ app.post('/api/client/companies/search/', async (req, res) => {
     const result = await pool.query(query, values);
 
     if (result.rows.length === 0) {
-      return res.status(200).json({ message: 'No companies found' });
+      return res.status(200).json({
+        message: 'No companies found',
+        companies: []
+      });
     }
 
     res.status(200).json({
@@ -647,7 +650,10 @@ app.post('/api/admin/companies/search/', async (req, res) => {
     const result = await pool.query(query, values);
 
     if (result.rows.length === 0) {
-      return res.status(200).json({ message: 'No companies found' });
+      return res.status(200).json({
+        message: 'No companies found',
+        companies: []
+      });
     }
 
     res.status(200).json({
