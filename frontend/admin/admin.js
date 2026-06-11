@@ -742,7 +742,7 @@ if (addTaxBtn) {
         row.style.display = 'flex'; row.style.gap = '10px'; row.style.marginBottom = '10px';
 
         row.innerHTML = `
-          <input type="text" inputmode="numeric" class="dyn-key form-control" placeholder="Year (e.g., 2022)" style="width: 30%;">
+          <input type="number" inputmode="numeric" class="dyn-key form-control" placeholder="Year (e.g., 2022)" style="width: 30%;">
           <input type="text" inputmode="numeric" class="dyn-value form-control format-kzt" placeholder="Amount in KZT" style="flex-grow: 1;">
           <button type="button" class="btn btn-red remove-row-btn" style="padding: 8px 12px;"><i class="fas fa-trash"></i></button>
         `;
