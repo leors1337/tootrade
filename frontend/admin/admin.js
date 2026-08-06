@@ -726,12 +726,14 @@ function getCleanFloat(inputId) {
 // Button: APPLY FILTERS
 document.getElementById('applyFiltersBtn').addEventListener('click', async () => {
     // 1. Collect checkboxes and radio buttons
+    const selectedSeller = document.getElementById('filterSellerSelect').value;
     const selectedRegion = document.getElementById('regionSelect').value;
     const selectedRealActivity = Array.from(document.querySelectorAll('#realActivitySelect input:checked')).map(cb => cb.value);
     const licenseFilter = document.querySelector('.radio-group input:checked').value;
 
     // 2. Form the final object with all data
     const filterData = {
+        seller: selectedSeller,
         region: selectedRegion,
         license: licenseFilter,
         realactivity: selectedRealActivity,
@@ -775,7 +777,8 @@ document.getElementById('applyFiltersBtn').addEventListener('click', async () =>
         }
         // Update the page
         const clients = await loadClients();
-        drawCompanies(result.companies, clients);
+        const sellers = await loadSellers();
+        drawCompanies(result.companies, clients, sellers);
     } catch (error) {
         console.error("❌ Network error:", error);
         alert("Failed to connect to the server. Ensure the Backend is running.");

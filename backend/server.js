@@ -592,76 +592,86 @@ app.get('/api/admins/', async (req, res) => {
 app.post('/api/admin/companies/search/', async (req, res) => {
   try {
     const owner_id = req.user.id;
-    const { finances, license, realactivity, priceMax, priceMin, region } = req.body;
-    let query = 'SELECT * FROM companies WHERE owner_id=$1';
+    const { seller, finances, license, realactivity, priceMax, priceMin, region } = req.body;
+
+    let query = `
+      SELECT c.*, s.*
+      FROM companies c
+      LEFT JOIN sellers s ON c.seller_id = s.id
+      WHERE c.owner_id = $1
+    `;
+
     const values = [owner_id];
+    const conditions = [];
+
+    if (seller && seller !== "all") {
+      values.push(seller);
+      conditions.push(`s.id = $${values.length}`);
+    }
 
     if (priceMin) {
-      values.push(priceMin)
-      query += ` AND price >= $${values.length}`;
+      values.push(priceMin);
+      conditions.push(`c.price >= $${values.length}`);
     }
 
     if (priceMax) {
-      values.push(priceMax)
-      query += ` AND price <= $${values.length}`;
+      values.push(priceMax);
+      conditions.push(`c.price <= $${values.length}`);
     }
 
-    if (finances && finances.sgdMin) {
-      values.push(finances.sgdMin);
-      query += ` AND ((finances->>'sgd')::numeric >= $${values.length} OR (finances->>'sgd') IS NULL)`;
-    }
-
-    if (finances && finances.sgdMax) {
-      values.push(finances.sgdMax);
-      query += ` AND ((finances->>'sgd')::numeric <= $${values.length} OR (finances->>'sgd') IS NULL)`;
-    }
-
-    if (finances && finances.punMax) {
-      values.push(finances.punMax);
-      query += ` AND ((finances->>'pun')::numeric <= $${values.length} OR (finances->>'pun') IS NULL)`;
-    }
-
-    if (finances && finances.punMin) {
-      values.push(finances.punMin);
-      query += ` AND ((finances->>'pun')::numeric >= $${values.length} OR (finances->>'pun') IS NULL)`;
-    }
-
-    if (finances && finances.osMax) {
-      values.push(finances.osMax);
-      query += ` AND ((finances->>'os')::numeric <= $${values.length} OR (finances->>'os') IS NULL)`;
-    }
-
-    if (finances && finances.osMin) {
-      values.push(finances.osMin);
-      query += ` AND ((finances->>'os')::numeric >= $${values.length} OR (finances->>'os') IS NULL)`;
-    }
-
-    if (finances && finances.fotMax) {
-      values.push(finances.fotMax);
-      query += ` AND ((finances->>'fot')::numeric <= $${values.length} OR (finances->>'fot') IS NULL)`;
-    }
-
-    if (finances && finances.fotMin) {
-      values.push(finances.fotMin);
-      query += ` AND ((finances->>'fot')::numeric >= $${values.length} OR (finances->>'fot') IS NULL)`;
+    if (finances) {
+      if (finances.sgdMin) {
+        values.push(finances.sgdMin);
+        conditions.push(`((c.finances->>'sgd')::numeric >= $${values.length} OR (c.finances->>'sgd') IS NULL)`);
+      }
+      if (finances.sgdMax) {
+        values.push(finances.sgdMax);
+        conditions.push(`((c.finances->>'sgd')::numeric <= $${values.length} OR (c.finances->>'sgd') IS NULL)`);
+      }
+      if (finances.punMin) {
+        values.push(finances.punMin);
+        conditions.push(`((c.finances->>'pun')::numeric >= $${values.length} OR (c.finances->>'pun') IS NULL)`);
+      }
+      if (finances.punMax) {
+        values.push(finances.punMax);
+        conditions.push(`((c.finances->>'pun')::numeric <= $${values.length} OR (c.finances->>'pun') IS NULL)`);
+      }
+      if (finances.osMin) {
+        values.push(finances.osMin);
+        conditions.push(`((c.finances->>'os')::numeric >= $${values.length} OR (c.finances->>'os') IS NULL)`);
+      }
+      if (finances.osMax) {
+        values.push(finances.osMax);
+        conditions.push(`((c.finances->>'os')::numeric <= $${values.length} OR (c.finances->>'os') IS NULL)`);
+      }
+      if (finances.fotMin) {
+        values.push(finances.fotMin);
+        conditions.push(`((c.finances->>'fot')::numeric >= $${values.length} OR (c.finances->>'fot') IS NULL)`);
+      }
+      if (finances.fotMax) {
+        values.push(finances.fotMax);
+        conditions.push(`((c.finances->>'fot')::numeric <= $${values.length} OR (c.finances->>'fot') IS NULL)`);
+      }
     }
 
     if (region) {
       values.push(region);
-      query += ` AND region = $${values.length}`;
+      conditions.push(`c.region = $${values.length}`);
     }
 
     if (license === 'yes') {
-      query += ` AND licenses is not NULL `
-    }
-
-    if (license === 'no') {
-      query += ` AND licenses is NULL `
+      conditions.push(`c.licenses IS NOT NULL`);
+    } else if (license === 'no') {
+      conditions.push(`c.licenses IS NULL`);
     }
 
     if (realactivity && realactivity.length > 0) {
       values.push(realactivity);
-      query += ` AND realactivity = ANY($${values.length})`;
+      conditions.push(`c.realactivity = ANY($${values.length})`);
+    }
+
+    if (conditions.length > 0) {
+      query += ` AND ` + conditions.join(' AND ');
     }
 
     const result = await pool.query(query, values);
