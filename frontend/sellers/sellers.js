@@ -41,17 +41,19 @@ function applyFilters() {
     const statusValue = statusFilter.value;
 
     const filteredSellers = allSellers.filter(seller => {
-        const matchesStatus = (statusValue === 'all') || (seller.status === statusValue);
+        const matchesStatus = (statusValue === 'sale') || (seller.status === statusValue);
 
-        const sellerData = seller.created_at;
+        const sellerDate = seller.created_at ? formatDate(seller.created_at).toLowerCase() : '';
         const sellerName = seller.name ? seller.name.toLowerCase() : '';
-        const sellerPhone = seller.phone_number;
-        const sellerPrice = seller.price;
+        const sellerSurname = seller.surname ? seller.surname.toLowerCase() : '';
+        const sellerPhone = seller.phone_number ? String(seller.phone_number).toLowerCase() : '';
         const sellerTitle = seller.title ? seller.title.toLowerCase() : '';
+        const sellerPrice = seller.price ? String(seller.price) : '';
 
 
-        const matchesSearch = sellerData.includes(searchTerm) ||
+        const matchesSearch = sellerDate.includes(searchTerm) ||
                                 sellerName.includes(searchTerm) ||
+                                sellerSurname.includes(searchTerm) ||
                                 sellerPhone.includes(searchTerm) ||
                                 sellerTitle.includes(searchTerm) ||
                                 sellerPrice.includes(searchTerm);

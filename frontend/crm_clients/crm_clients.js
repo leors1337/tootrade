@@ -55,14 +55,14 @@ function applyFilters() {
     const filteredClients = allClients.filter(client => {
         const matchesStatus = (statusValue === 'all') || (client.status === statusValue);
 
-        const clientData = client.created_at ? formatDate(client.created_at) : '';
+        const clientDate = client.created_at ? formatDate(client.created_at) : '';
         const clientName = client.name ? client.name.toLowerCase() : '';
-        const clientPhone = client.phone_number ? client.phone_number.toLowerCase(): '';
+        const clientPhone = client.phone_number ? String(client.phone_number).toLowerCase(): '';
         const clientTitle = client.title ? client.title.toLowerCase() : '';
-        const clientPrice = client.price ? client.price.toLowerCase() : '';
+        const clientPrice = client.price ? String(client.price).toLowerCase() : '';
 
 
-        const matchesSearch = clientData.includes(searchTerm) ||
+        const matchesSearch = clientDate.includes(searchTerm) ||
                                 clientName.includes(searchTerm) ||
                                 clientPhone.includes(searchTerm) ||
                                 clientTitle.includes(searchTerm) ||

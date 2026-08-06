@@ -392,7 +392,7 @@ app.post('/api/admin/clients/note-add', async (req, res) => {
   try {
     const owner_id = req.user.id;
     const { noteBody, clientId} = req.body;
-    const query = `UPDATE clients SET notes = COALESCE(notes, '[]'::jsonb) || $1::jsonb WHERE id=$2 AND admin_id=$3`;
+    const query = `UPDATE clients SET notes = COALESCE(notes, '[]'::jsonb) || $1::jsonb WHERE id=$2 AND admin_id=$3 RETURNING *;`;
 
     const values = [noteBody, clientId, owner_id];
     const result = await pool.query(query, values);
@@ -480,14 +480,10 @@ app.post('/api/admin/sellers/note-add', async (req, res) => {
   try {
     const owner_id = req.user.id;
     const { noteBody, sellerId} = req.body;
-    const query = `UPDATE sellers SET notes = COALESCE(notes, '[]'::jsonb) || $1::jsonb WHERE id=$2 AND admin_id=$3`;
+    const query = `UPDATE sellers SET notes = COALESCE(notes, '[]'::jsonb) || $1::jsonb WHERE id=$2 AND admin_id=$3 RETURNING *;`;
 
     const values = [noteBody, sellerId, owner_id];
     const result = await pool.query(query, values);
-
-    if (result.rows.length === 0) {
-      return res.status(404).json({ message: 'No sellers found' });
-    }
 
     res.status(200).json({ message: 'Note added!'});
   } catch (error) {
