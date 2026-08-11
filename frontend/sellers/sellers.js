@@ -5,9 +5,9 @@ const searchInput = document.querySelector('.search-box input');
 const statusFilter = document.querySelector('.status-filter');
 
 const statusNames = {
-    'sale': 'On sale',
-    'sold': 'Sold',
-    'denial': 'Denial'
+    'active': 'On sale',
+    'sold': 'Successful deal',
+    'unsold': 'Denial',
 };
 
 //FORMATTING
@@ -83,6 +83,11 @@ async function drawSellers(sellers) {
         const row = document.createElement('tr');
         const price = formatPrice(seller.price);
         row.dataset.id = seller.id;
+
+        if (!seller.status) {
+            seller.status = 'unsold';
+        }
+
         row.innerHTML = `
             <td>${formatDate(seller.created_at)}</td>
             <td>${seller.name} ${seller.surname}</td>

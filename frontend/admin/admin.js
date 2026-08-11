@@ -90,9 +90,14 @@ async function loadCompanies() {
     }
 }
 
-async function loadClients() {
+async function loadClients(companyId = null) {
     try {
-        const response = await fetch('/api/admin/get/clients', {
+        let url = '/api/admin/get/clients';
+        if (companyId) {
+            url += `?company_id=${companyId}`;
+        }
+
+        const response = await fetch(url, {
             method: 'GET',
             credentials: 'include'
         });
@@ -161,6 +166,38 @@ async function populateSellersSelect(selectId, mode = "modal", selectedSellerId 
     }
 }
 
+async function populateClientsSelect(selectId, selectedCompanyId, selectedClientId) {
+    const selectElement = document.getElementById(selectId);
+    if (!selectElement) return;
+
+    selectElement.innerHTML = `<option value="" disabled selected>Choose a client...</option>`;
+
+    try {
+        const clients = await loadClients(selectedCompanyId);
+        if (clients) {
+            clients.forEach(client => {
+                const option = document.createElement('option');
+                option.value = client.id;
+                option.textContent = `${client.name} ${client.phone_number}`;
+
+                if (selectedClientId && client.id === selectedClientId) {
+                    option.selected = true;
+                }
+
+                selectElement.appendChild(option);
+            });
+        } else {
+            const option = document.createElement('option');
+            option.value = "";
+            option.disabled = true;
+            option.textContent = "No clients found for this company";
+            selectElement.appendChild(option);
+        }
+    } catch (error) {
+        console.error(`❌ Failed to populate clients:`, error);
+    }
+}
+
 async function loadContent() {
     const companies = await loadCompanies();
     if (companies) {
@@ -185,8 +222,8 @@ async function loadContent() {
 
 // Start loading cards immediately when the page opens
 document.addEventListener('DOMContentLoaded', async () => {
-    loadProfile();
-    loadContent();
+    await loadProfile();
+    await loadContent();
 
     //DYNAMIC SELLER FIELDS
     const modalSellerSelect = document.getElementById('modalSellerSelect');
@@ -809,6 +846,11 @@ if (openModalBtn && modal) {
     openModalBtn.addEventListener('click', () => {
         modal.classList.add('active');
         populateSellersSelect('modalSellerSelect', 'modal', null)
+
+        // Resetting the archive/delete company buttons
+        resetArchiveMode();
+        resetDeleteMode();
+
     });
 }
 
@@ -831,6 +873,39 @@ if (closeModalIcon) closeModalIcon.addEventListener('click', closeModal);
 
 const cancelModalBtn = document.getElementById('cancelModalBtn');
 if (cancelModalBtn) cancelModalBtn.addEventListener('click', closeModal);
+
+// --- ARCHIVE COMPANY MODAL WINDOW ---
+const archiveModal = document.getElementById('archiveCompanyModal');
+const archiveForm = document.getElementById('archiveCompanyForm');
+const closeArchiveModalIcon = document.getElementById('closeArchiveModalIcon');
+const cancelArchiveModalBtn = document.getElementById('cancelArchiveModalBtn');
+const archiveStatusRadios = document.getElementsByName('archiveStatus');
+const archiveSoldFields = document.getElementById('archiveSoldFields');
+const archiveUnsoldFields = document.getElementById('archiveUnsoldFields');
+
+// Closing archive modal window
+function closeArchiveModal() {
+    archiveModal.classList.remove('active');
+    document.getElementById('archiveCompanyForm').reset();
+
+    archiveSoldFields.style.display = 'block';
+    archiveUnsoldFields.style.display = 'none';
+}
+
+closeArchiveModalIcon.addEventListener('click', closeArchiveModal);
+cancelArchiveModalBtn.addEventListener('click', closeArchiveModal);
+
+archiveStatusRadios.forEach(radio => {
+    radio.addEventListener('change', (e) => {
+        if (e.target.value === 'sold') {
+            archiveSoldFields.style.display = 'block';
+            archiveUnsoldFields.style.display = 'none';
+        } else {
+            archiveSoldFields.style.display = 'none';
+            archiveUnsoldFields.style.display = 'block';
+        }
+    });
+});
 
 // --- DYNAMIC FIELDS (TAXES) ---
 const addTaxBtn = document.getElementById('add-tax-btn');
@@ -896,7 +971,7 @@ if (addFinanceBtn) {
     });
 }
 
-// IMPORTANT: added async keyword before () =>
+// Saving the changes of new company
 const saveCompanyBtn = document.getElementById('saveCompanyBtn');
 if (saveCompanyBtn) {
     saveCompanyBtn.addEventListener('click', async () => {
@@ -968,6 +1043,30 @@ if (saveCompanyBtn) {
             newCompanyData.new_seller = newSellerData;
         }
 
+        // Validation block
+        const errors = [];
+
+        if (!newCompanyData.title.trim()) errors.push("- LLC name");
+        if (!newCompanyData.oked.trim()) errors.push("- OKED");
+        if (!newCompanyData.region) errors.push("- Region");
+        if (!newCompanyData.realactivity) errors.push("- Type of activity");
+        if (!newCompanyData.activity.trim()) errors.push("-  Description");
+        if (!newCompanyData.price || isNaN(newCompanyData.price)) errors.push("- Price of company");
+
+        // Sellers validation block
+        if (!selectedSellerOption) {
+            errors.push("- Choose the seller or create new");
+        } else if (selectedSellerOption === 'new' || requestSellerUrl) {
+            if (!newSellerData.name.trim()) errors.push("- Name of seller");
+            if (!newSellerData.surname.trim()) errors.push("- Surname of seller");
+            if (!newSellerData.phone_number.trim()) errors.push("- Phone number of seller");
+        }
+
+        if (errors.length > 0) {
+            alert("Please, fill in the next fields:\n\n" + errors.join('\n'));
+            return;
+        }
+
         console.log("Sending data to server:", newCompanyData);
 
         // --- NEW DATA SUBMISSION BLOCK (FETCH) ---
@@ -1019,9 +1118,31 @@ if (saveCompanyBtn) {
         }
     });
 }
-// DELETE COMPANY BUTTON
+// DELETE/ARCHIVE COMPANY BUTTON
 let isDeleteMode = false;
+let isArchiveMode = false;
+
 const deleteCompanyBtn = document.querySelector('.page-header-buttons .btn-red');
+const archiveCompanyBtn = document.querySelector('.page-header-buttons .btn-blue');
+
+function resetDeleteMode() {
+    isDeleteMode = false;
+    if (deleteCompanyBtn) {
+        deleteCompanyBtn.classList.remove('btn-gray-deleteCompany');
+        deleteCompanyBtn.classList.add('btn-red');
+        deleteCompanyBtn.textContent = 'Delete company';
+    }
+}
+
+function resetArchiveMode() {
+    isArchiveMode = false;
+    if (archiveCompanyBtn) {
+        archiveCompanyBtn.classList.remove('btn-gray-archiveCompany');
+        archiveCompanyBtn.classList.add('btn-blue');
+        archiveCompanyBtn.textContent = 'Archive company';
+    }
+}
+
 if (deleteCompanyBtn) {
     deleteCompanyBtn.addEventListener('click', () => {
         if (!isDeleteMode) {
@@ -1029,21 +1150,127 @@ if (deleteCompanyBtn) {
             deleteCompanyBtn.textContent = 'Cancel deletion';
             deleteCompanyBtn.classList.remove('btn-red');
             deleteCompanyBtn.classList.add('btn-gray-deleteCompany');
+
+            resetArchiveMode();
         } else {
-            isDeleteMode = false;
-            deleteCompanyBtn.classList.remove('btn-gray-deleteCompany');
-            deleteCompanyBtn.classList.add('btn-red');
-            deleteCompanyBtn.textContent = 'Delete company';
+            resetDeleteMode();
         }
     });
 }
+
+if (archiveCompanyBtn) {
+    archiveCompanyBtn.addEventListener('click', () => {
+        if (!isArchiveMode) {
+            isArchiveMode = true;
+            archiveCompanyBtn.textContent = 'Cancel archiving';
+            archiveCompanyBtn.classList.remove('btn-blue');
+            archiveCompanyBtn.classList.add('btn-gray-archiveCompany');
+
+            resetDeleteMode();
+        } else {
+            resetArchiveMode();
+        }
+    });
+}
+
+const sendArchiveCompanyBtn = document.getElementById('saveArchiveBtn');
+if (sendArchiveCompanyBtn) {
+    sendArchiveCompanyBtn.addEventListener('click', async () => {
+        const statusElement = document.querySelector('input[name="archiveStatus"]:checked').value;
+        const clientElement = document.getElementById('modalClientSelect').value;
+        const rawPriceElement = document.getElementById('archiveFinalPrice').value;
+        const finalPriceElement = rawPriceElement ? parseInt(rawPriceElement.replace(/\s/g, '')) : null;
+        const archiveReasonElement = document.getElementById('archiveReason').value;
+
+        const archiveCompanyData = {
+            status: statusElement ? statusElement : null,
+            client_id: clientElement ? clientElement : null,
+            final_price: finalPriceElement,
+            archive_reason: archiveReasonElement ? archiveReasonElement : null,
+        }
+
+        //Validation
+        if (archiveCompanyData.status === 'sold' && (!archiveCompanyData.client_id || !archiveCompanyData.final_price)) {
+            alert("Please, fill in all the data.");
+            return;
+        }
+        if (archiveCompanyData.status === 'unsold' && !archiveCompanyData.archive_reason) {
+            alert("Please, fill in all the data.");
+            return;
+        }
+
+        console.log("Sending data to server:", archiveCompanyData);
+        try {
+            const response = await fetch(`/api/admin/companies/archive/${archiveForm.dataset.archivingCompanyId}`,  {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                credentials: 'include',
+                body: JSON.stringify(archiveCompanyData)
+            });
+
+            if (response.ok) {
+                const result = await response.json();
+                console.log(result);
+                alert("Company successfully added to archive");
+
+                closeArchiveModal();
+                await loadContent();
+                resetArchiveMode();
+            } else {
+                const errorData = await response.json();
+                console.error("❌ Server error:", errorData);
+                alert("Server returned an error. Check console.");
+            }
+        } catch (error) {
+            console.error("❌ Network error:", error);
+            alert("Failed to connect to the server. Ensure the Backend is running.");
+        }
+    });
+}
+
 if (container) {
     container.addEventListener('click', async (event) => {
         const clickedCard = event.target.closest('.company-card');
         if (clickedCard) {
             const companyId = clickedCard.dataset.id;
             // Editing companies
-            if (!isDeleteMode) {
+            if (isDeleteMode) {
+                // Delete company
+                const isConfirmed = confirm('Are you sure you want to delete this company?');
+                if (isConfirmed) {
+                    console.log('Deleting company with ID: ', companyId)
+                    try {
+                        const response = await fetch(`/api/admin/delete/companies/${companyId}`, {
+                            method: 'DELETE', // Method to send new data
+                            credentials: 'include',
+                        });
+                        // Check if server successfully accepted data (status 200-299)
+                        if (response.ok) {
+                            alert("LLC successfully deleted!");
+                            // Update the page
+                            await loadContent();
+                            deleteCompanyBtn.click();
+                        } else {
+                            const errorData = await response.json();
+                            console.error("❌ Server error:", errorData);
+                            alert("Server returned an error. Check console.");
+                        }
+                    } catch (error) {
+                        console.error("❌ Network error:", error);
+                        alert("Failed to connect to the server. Ensure the Backend is running.");
+                    }
+                }
+            }
+            else if (isArchiveMode) {
+                archiveModal.classList.add('active');
+                archiveForm.dataset.archivingCompanyId = companyId;
+
+                await populateClientsSelect('modalClientSelect', companyId);
+                await loadContent();
+            }
+            else {
                 try {
                     const response = await fetch(`/api/admin/get/companies/${companyId}`, {
                         method: 'GET',
@@ -1054,9 +1281,10 @@ if (container) {
                         method: 'GET',
                         credentials: 'include',
                     });
+
                     if (response.ok) {
                         const companyData = await response.json();
-                        let sellersData = await responseSellers.json();
+                        let sellersData = responseSellers.json();
                         modal.classList.add('active');
 
                         // Populate data
@@ -1106,7 +1334,7 @@ if (container) {
                         // Save ID
                         form.dataset.editingId = companyId;
                         form.dataset.editingSellerId = sellersData.id;
-                        loadContent();
+                        await loadContent();
                     } else {
                         const errorData = await response.json();
                         console.error("❌ Server error:", errorData);
@@ -1115,32 +1343,6 @@ if (container) {
                 } catch (error) {
                     console.error("❌ Network error:", error);
                     alert("Failed to connect to the server. Ensure the Backend is running.");
-                }
-            } else {
-                // Delete company
-                const isConfirmed = confirm('Are you sure you want to delete this company?');
-                if (isConfirmed) {
-                    console.log('Deleting company with ID: ', companyId)
-                    try {
-                        const response = await fetch(`/api/admin/delete/companies/${companyId}`, {
-                            method: 'DELETE', // Method to send new data
-                            credentials: 'include',
-                        });
-                        // Check if server successfully accepted data (status 200-299)
-                        if (response.ok) {
-                            alert("LLC successfully deleted!");
-                            // Update the page
-                            loadContent();
-                            deleteCompanyBtn.click();
-                        } else {
-                            const errorData = await response.json();
-                            console.error("❌ Server error:", errorData);
-                            alert("Server returned an error. Check console.");
-                        }
-                    } catch (error) {
-                        console.error("❌ Network error:", error);
-                        alert("Failed to connect to the server. Ensure the Backend is running.");
-                    }
                 }
             }
         }

@@ -62,7 +62,7 @@ const authenticateToken = (req, res, next) => {
 // Fetch all companies
 app.get('/api/client/companies', async(req, res) => {
   try {
-    const query = 'SELECT companies.*, admins.id AS admin_id, admins.name, admins.phone_number FROM companies JOIN admins ON admins.id=companies.owner_id;';
+    const query = `SELECT companies.*, admins.id AS admin_id, admins.name, admins.phone_number FROM companies JOIN admins ON admins.id=companies.owner_id WHERE companies.status = 'active';`;
 
     const result = await pool.query(query);
     res.status(200).json(result.rows);
@@ -317,7 +317,7 @@ app.get('/api/admin/get/companies', async (req, res) => {
     const query = `
       SELECT comp.* FROM companies comp
       LEFT JOIN clients cl ON cl.company_id = comp.id
-      WHERE comp.owner_id=$1
+      WHERE comp.owner_id=$1 AND comp.status = 'active'
       GROUP BY comp.id
       ORDER BY MAX(cl.created_at) DESC NULLS LAST, comp.id DESC;
     `;
@@ -340,9 +340,18 @@ app.get('/api/admin/get/companies', async (req, res) => {
 app.get('/api/admin/get/clients', async (req, res) => {
   try {
     const owner_id = req.user.id;
-    const query = `SELECT * FROM clients WHERE admin_id=$1 ORDER BY id DESC;`;
+    const company_id = req.query.company_id;
 
+    let query = `SELECT * FROM clients WHERE admin_id=$1`;
     const values = [owner_id];
+
+    if (company_id) {
+      values.push(company_id);
+      query += ` AND company_id=$2`;
+    }
+
+    query += ` ORDER BY id DESC;`;
+
     const result = await pool.query(query, values);
 
     res.status(200).json(result.rows);
@@ -454,7 +463,7 @@ app.get('/api/admin/crm/sellers', async (req, res) => {
   try {
     const owner_id = req.user.id;
     const query = `
-      SELECT sl.*, com.title, com.price, com.id AS company_id
+      SELECT sl.*, com.title, com.price, com.id AS company_id, com.status
       FROM sellers sl 
       LEFT JOIN companies com ON sl.admin_id=com.owner_id 
       AND sl.id=com.seller_id 
@@ -767,4 +776,89 @@ app.put('/api/admin/update/companies/:id', async (req, res) => {
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {
   console.log(`🚀 Server is started on PORT ${PORT}`);
+});
+
+app.put('/api/admin/companies/archive/:id', async (req, res) => {
+  const client = await pool.connect();
+
+  try {
+    await client.query('BEGIN');
+
+    const owner_id = req.user.id;
+    const companyId = req.params.id;
+    const { status, client_id, final_price, archive_reason } = req.body;
+
+    const checkCompany = await client.query(
+        'SELECT seller_id FROM companies WHERE owner_id=$1 AND id=$2',
+        [owner_id, companyId]
+    );
+
+    if (checkCompany.rows.length === 0) {
+      await client.query('ROLLBACK');
+      return res.status(404).json({ error: 'Company not found' });
+    }
+    const seller_id = checkCompany.rows[0].seller_id;
+
+    const companyQuery = `
+        UPDATE companies 
+        SET status=$1, client_id=$2, final_price=$3, archive_reason=$4, archived_at=CURRENT_TIMESTAMP
+        WHERE owner_id=$5 AND id=$6
+        RETURNING *;
+    `;
+    const companyValues = [status, client_id, final_price, archive_reason, owner_id, companyId];
+    const companyResult = await client.query(companyQuery, companyValues);
+
+    if (companyResult.rows.length === 0) {
+      await client.query('ROLLBACK');
+      return res.status(404).json({ error: 'Company not found' });
+    }
+
+    if (status === "sold") {
+      if (client_id) {
+        await client.query(
+            `UPDATE clients SET status='success' WHERE admin_id=$1 AND id=$2`,
+            [owner_id, client_id]
+        );
+
+        await client.query(
+            `UPDATE clients SET status='denial' WHERE admin_id=$1 AND company_id=$2 AND id != $3`,
+            [owner_id, companyId, client_id]
+        );
+      }
+
+      if (seller_id) {
+        await client.query(
+            `UPDATE sellers SET status='success' WHERE admin_id=$1 AND id=$2`,
+            [owner_id, seller_id]
+        );
+      }
+
+    } else {
+      if (seller_id) {
+        await client.query(
+            `UPDATE sellers SET status='denial' WHERE admin_id=$1 AND id=$2`,
+            [owner_id, seller_id]
+        );
+      }
+
+      await client.query(
+          `UPDATE clients SET status='denial' WHERE admin_id=$1 AND company_id=$2`,
+          [owner_id, companyId]
+      );
+    }
+
+    await client.query('COMMIT');
+
+    res.status(200).json({
+      message: 'Company successfully archived and statuses updated!',
+      company: companyResult.rows[0]
+    });
+
+  } catch (error) {
+    await client.query('ROLLBACK');
+    console.error("❌ Error during archivation:", error);
+    res.status(500).json({ error: 'Internal server error' });
+  } finally {
+    client.release();
+  }
 });

@@ -134,6 +134,9 @@
       <a href="../sellers/sellers.html" class="nav-tab">
         <i class="fas fa-users"></i> Sellers
       </a>
+      <a href="../archive/archive.html" class="nav-tab">
+        <i class="fa-solid fa-box-archive"></i> Archive
+      </a>
     </div>
 
     <div class="topbar-right">
@@ -149,6 +152,7 @@
       <h1>Companies for sale</h1>
       <div class="page-header-buttons">
         <button class="btn-red">Delete company</button>
+        <button class="btn-blue">Archive company</button>
         <button class="btn-green">Add company</button>
       </div>
     </div>
@@ -279,6 +283,61 @@
     <div class="modal-footer">
       <button type="button" class="btn-gray" id="cancelModalBtn">Cancel</button>
       <button type="button" class="btn btn-green" id="saveCompanyBtn" style="padding: 10px 20px;">Save changes</button>
+    </div>
+  </div>
+</div>
+
+<div id="archiveCompanyModal" class="modal-overlay">
+  <div class="modal-content" style="width: 500px;">
+    <div class="modal-header">
+      <h2>Send to Archive</h2>
+      <button class="close-btn" id="closeArchiveModalIcon">&times;</button>
+    </div>
+
+    <div class="modal-body">
+      <form id="archiveCompanyForm">
+
+        <div class="form-group">
+          <label class="form-label">Outcome of the deal *</label>
+          <div class="radio-group" style="display: flex; gap: 20px; margin-top: 10px;">
+            <label class="form-text">
+              <input type="radio" name="archiveStatus" value="sold" checked>
+              <a style="color: #333">Successfully sold</a>
+            </label>
+            <label class="form-text">
+              <input type="radio" name="archiveStatus" value="unsold">
+              <a style="color: #333">Withdrawn / Cancelled</a>
+            </label>
+          </div>
+        </div>
+
+        <div id="archiveSoldFields">
+          <div class="form-group">
+            <label class="form-label">Select Buyer (Client) *</label>
+            <select id="modalClientSelect" class="form-control">
+              <option value="" disabled selected>Choose a client...</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Final Sale Price *</label>
+            <input type="text" id="archiveFinalPrice" inputmode="numeric" class="form-control format-kzt" placeholder="Amount in ₸">
+          </div>
+        </div>
+
+        <div id="archiveUnsoldFields" style="display: none;">
+          <div class="form-group">
+            <label class="form-label">Reason for cancellation *</label>
+            <textarea id="archiveReason" class="form-control" placeholder="For example: The owner changed their mind..."></textarea>
+          </div>
+        </div>
+
+      </form>
+    </div>
+
+    <div class="modal-footer">
+      <button type="button" class="btn-gray" id="cancelArchiveModalBtn">Cancel</button>
+      <button type="button" class="btn btn-green" id="saveArchiveBtn" style="padding: 10px 20px;">Archive Company</button>
     </div>
   </div>
 </div>

@@ -19,7 +19,6 @@ CREATE TABLE sellers (
      name VARCHAR(225) NOT NULL,
      surname VARCHAR(225) NOT NULL,
      phone_number VARCHAR(17) NOT NULL,
-     status VARCHAR(20) NOT NULL DEFAULT 'sale',
      notes JSONB,
      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
@@ -36,7 +35,12 @@ CREATE TABLE companies (
     finances JSONB NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     licenses TEXT,
-    realactivity VARCHAR(100)
+    realactivity VARCHAR(100),
+    status VARCHAR(20) NOT NULL DEFAULT 'active',
+    client_id INT REFERENCES clients(id) ON DELETE CASCADE,
+    archive_reason TEXT,
+    archived_at TIMESTAMP,
+    final_price NUMERIC(15)
 );
 CREATE TABLE clients (
     id SERIAL PRIMARY KEY,

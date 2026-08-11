@@ -237,17 +237,17 @@ body { background-color: var(--bg-light); color: var(--text-dark); display: flex
 }
 
 /* STATUS COLORS (Only for dot and text in base state) */
-.dot-sale { background-color: #e4bf46; }
-.status-header.status-sale { background-color: rgba(255, 240, 79, 0.15); color: #d1ce23; } /* Yellow text */
-.status-header.status-sale .status-dot { background-color: #e4cf46; }
+.dot-active { background-color: #e4bf46; }
+.status-header.status-active { background-color: rgba(255, 240, 79, 0.15); color: #d1ce23; } /* Yellow text */
+.status-header.status-active .status-dot { background-color: #e4cf46; }
 
 .dot-sold { background-color: #6ee473; }
 .status-header.status-sold { background-color: rgba(110, 228, 115, 0.15); color: #388e3c; } /* Green text */
 .status-header.status-sold .status-dot { background-color: #6ee473; }
 
-.dot-denial { background-color: #ff4949; }
-.status-header.status-denial { background-color: rgba(255, 73, 73, 0.15); color: #d32f2f; } /* Red text */
-.status-header.status-denial .status-dot { background-color: #ff4949; }
+.dot-unsold { background-color: #ff4949; }
+.status-header.status-unsold { background-color: rgba(255, 73, 73, 0.15); color: #d32f2f; } /* Red text */
+.status-header.status-unsold .status-dot { background-color: #ff4949; }
 
 /* NOTES */
 .notes-cell {
