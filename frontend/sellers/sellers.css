@@ -83,6 +83,19 @@ body { background-color: var(--bg-light); color: var(--text-dark); display: flex
     background-color: var(--btn-gray-dark-hover);
 }
 
+/* Delete button with trash icon */
+.btn-delete-row {
+    background: none;
+    border: none;
+    color: #bbb;
+    cursor: pointer;
+    font-size: 16px;
+    transition: color 0.2s;
+}
+.btn-delete-row:hover {
+    color: var(--btn-red);
+}
+
 /* --- CONTENT AND PAGE HEADER STYLES --- */
 .page-content {
     padding: 30px;

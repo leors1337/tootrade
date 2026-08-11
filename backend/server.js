@@ -459,6 +459,31 @@ app.delete('/api/admin/clients/delete', async (req, res) => {
   }
 });
 
+// Route to delete a seller
+app.delete('/api/admin/sellers/delete', async (req, res) => {
+  try {
+    const owner_id = req.user.id;
+    const { sellerId } = req.body;
+
+    const query = `
+      DELETE FROM sellers WHERE id=$1 AND admin_id=$2
+      RETURNING *;
+    `;
+
+    const values = [sellerId, owner_id];
+    const result = await pool.query(query, values);
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({ message: 'No seller found' });
+    }
+
+    res.status(200).json({ message: 'Seller successfully deleted!' });
+  } catch (error) {
+    console.error("❌ Error changing status:", error);
+    res.status(500).json({error: 'Internal server error'});
+  }
+});
+
 app.get('/api/admin/crm/sellers', async (req, res) => {
   try {
     const owner_id = req.user.id;

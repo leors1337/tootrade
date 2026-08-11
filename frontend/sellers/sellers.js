@@ -75,6 +75,32 @@ if (statusFilter) {
     statusFilter.addEventListener('change', applyFilters);
 }
 
+async function deleteSeller(sellerId, rowElement) {
+    try {
+        // Your fetch request:
+        const response = await fetch('/api/admin/sellers/delete', {
+            method: 'DELETE',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
+            body: JSON.stringify({ sellerId: sellerId })
+        });
+
+        if (!response.ok) {
+            throw new Error('Server error');
+        }
+
+        const result = await response.json();
+        console.log('✅ Server response:', result);
+        rowElement.remove();
+
+        allSellers = allSellers.filter(seller => seller.id !== sellerId);
+        if (allSellers.length === 0) drawZeroSellers();
+    } catch (error) {
+        console.error("❌ Error:", error);
+        alert("Failed to delete request.");
+    }
+}
+
 async function drawSellers(sellers) {
     if (!crmtable) return;
     crmtable.innerHTML = ``
@@ -118,9 +144,17 @@ async function drawSellers(sellers) {
                         </div>
                     </div>
             </td>
+            <td><button class="btn-delete-row" title="Delete seller"><i class="fas fa-trash-alt"></i></button></td>
         `;
         crmtable.appendChild(row);
         setupRowNoteLogic(row, seller);
+
+        const deleteRowBtn = row.querySelector('.btn-delete-row');
+        deleteRowBtn.addEventListener('click', () => {
+            if(confirm(`Are you sure you want to delete the seller?`)) {
+                deleteSeller(seller.id, row);
+            }
+        });
     });
 }
 
