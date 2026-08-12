@@ -25,7 +25,7 @@ CREATE TABLE sellers (
 CREATE TABLE companies (
     id SERIAL PRIMARY KEY,
     owner_id INT REFERENCES admins(id) ON DELETE CASCADE,
-    seller_id INT REFERENCES sellers(id) ON DELETE CASCADE,
+    seller_id INT REFERENCES sellers(id) ON DELETE RESTRICT,
     title VARCHAR(200) NOT NULL,
     region VARCHAR(100) NOT NULL,
     oked VARCHAR(10) NOT NULL,
