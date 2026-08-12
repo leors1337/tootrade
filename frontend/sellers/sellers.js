@@ -97,7 +97,7 @@ async function deleteSeller(sellerId, rowElement) {
         if (allSellers.length === 0) drawZeroSellers();
     } catch (error) {
         console.error("❌ Error:", error);
-        alert("Failed to delete request.");
+        alert('You can not delete the seller, while the company is connected to him');
     }
 }
 

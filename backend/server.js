@@ -314,10 +314,14 @@ app.get('/api/admin/get/companies', async (req, res) => {
     // Query the database: select everything from the companies table
     // ORDER BY id DESC means "sort descending", so new ones are on top
     const owner_id = req.user.id;
+
+    const isArchived = req.query.status === 'archived';
+    const statusCondition = isArchived ? "comp.status != 'active'" : "comp.status = 'active'";
+
     const query = `
       SELECT comp.* FROM companies comp
       LEFT JOIN clients cl ON cl.company_id = comp.id
-      WHERE comp.owner_id=$1 AND comp.status = 'active'
+      WHERE comp.owner_id=$1 AND ${statusCondition}
       GROUP BY comp.id
       ORDER BY MAX(cl.created_at) DESC NULLS LAST, comp.id DESC;
     `;
@@ -325,9 +329,6 @@ app.get('/api/admin/get/companies', async (req, res) => {
     const values = [owner_id];
     const result = await pool.query(query, values);
 
-    if (result.rows.length === 0) {
-      return res.status(200).json({ message: 'No companies found' });
-    }
     // Send array with companies to frontend
     res.status(200).json(result.rows);
   } catch (error) {
@@ -405,7 +406,7 @@ app.post('/api/admin/clients/note-add', async (req, res) => {
 
     const values = [noteBody, clientId, owner_id];
     const result = await pool.query(query, values);
-    res.status(200).json({ message: 'Note added!'});
+    res.status(200).json({ message: 'Note added!', result });
   } catch (error) {
     console.error("❌ Error adding note:", error);
     res.status(500).json({ error: 'Internal server error' });
@@ -427,7 +428,7 @@ app.put('/api/admin/clients/status', async (req, res) => {
 
     const values = [statusSelect, clientId, owner_id];
     const result = await pool.query(query, values);
-    res.status(200).json({ message: 'Status successfully changed!' });
+    res.status(200).json({ message: 'Status successfully changed!', result });
   } catch (error) {
     console.error("❌ Error changing status:", error);
     res.status(500).json({error: 'Internal server error'});
@@ -480,7 +481,7 @@ app.delete('/api/admin/sellers/delete', async (req, res) => {
     res.status(200).json({ message: 'Seller successfully deleted!' });
   } catch (error) {
     console.error("❌ Error changing status:", error);
-    res.status(500).json({error: 'Internal server error'});
+    res.status(400).json({error: 'Internal server error'});
   }
 });
 
@@ -622,10 +623,10 @@ app.get('/api/admins/', async (req, res) => {
 app.post('/api/admin/companies/search/', async (req, res) => {
   try {
     const owner_id = req.user.id;
-    const { seller, finances, license, realactivity, priceMax, priceMin, region } = req.body;
+    const { is_archived, status, seller, finances, license, realactivity, priceMax, priceMin, region } = req.body;
 
     let query = `
-      SELECT c.*, s.*
+      SELECT c.*
       FROM companies c
       LEFT JOIN sellers s ON c.seller_id = s.id
       WHERE c.owner_id = $1
@@ -633,6 +634,18 @@ app.post('/api/admin/companies/search/', async (req, res) => {
 
     const values = [owner_id];
     const conditions = [];
+
+    if (is_archived) {
+      conditions.push(`c.status != 'active'`);
+    } else {
+      conditions.push(`c.status = 'active'`);
+    }
+
+    if (status && status === 'sold') {
+      conditions.push(`c.status = 'sold'`);
+    } else if (status && status === 'unsold') {
+      conditions.push(`c.status = 'unsold'`);
+    }
 
     if (seller && seller !== "all") {
       values.push(seller);
@@ -701,7 +714,7 @@ app.post('/api/admin/companies/search/', async (req, res) => {
     }
 
     if (conditions.length > 0) {
-      query += ` AND ` + conditions.join(' AND ');
+      query += ` AND ` + conditions.join(' AND ') + `;`;
     }
 
     const result = await pool.query(query, values);
@@ -798,11 +811,6 @@ app.put('/api/admin/update/companies/:id', async (req, res) => {
   }
 });
 
-const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => {
-  console.log(`🚀 Server is started on PORT ${PORT}`);
-});
-
 app.put('/api/admin/companies/archive/:id', async (req, res) => {
   const client = await pool.connect();
 
@@ -812,17 +820,6 @@ app.put('/api/admin/companies/archive/:id', async (req, res) => {
     const owner_id = req.user.id;
     const companyId = req.params.id;
     const { status, client_id, final_price, archive_reason } = req.body;
-
-    const checkCompany = await client.query(
-        'SELECT seller_id FROM companies WHERE owner_id=$1 AND id=$2',
-        [owner_id, companyId]
-    );
-
-    if (checkCompany.rows.length === 0) {
-      await client.query('ROLLBACK');
-      return res.status(404).json({ error: 'Company not found' });
-    }
-    const seller_id = checkCompany.rows[0].seller_id;
 
     const companyQuery = `
         UPDATE companies 
@@ -844,28 +841,12 @@ app.put('/api/admin/companies/archive/:id', async (req, res) => {
             `UPDATE clients SET status='success' WHERE admin_id=$1 AND id=$2`,
             [owner_id, client_id]
         );
-
         await client.query(
             `UPDATE clients SET status='denial' WHERE admin_id=$1 AND company_id=$2 AND id != $3`,
             [owner_id, companyId, client_id]
         );
       }
-
-      if (seller_id) {
-        await client.query(
-            `UPDATE sellers SET status='success' WHERE admin_id=$1 AND id=$2`,
-            [owner_id, seller_id]
-        );
-      }
-
     } else {
-      if (seller_id) {
-        await client.query(
-            `UPDATE sellers SET status='denial' WHERE admin_id=$1 AND id=$2`,
-            [owner_id, seller_id]
-        );
-      }
-
       await client.query(
           `UPDATE clients SET status='denial' WHERE admin_id=$1 AND company_id=$2`,
           [owner_id, companyId]
@@ -886,4 +867,53 @@ app.put('/api/admin/companies/archive/:id', async (req, res) => {
   } finally {
     client.release();
   }
+});
+
+// Unarchive route
+app.put('/api/admin/companies/unarchive/:id', async (req, res) => {
+  const client = await pool.connect();
+
+  try {
+    await client.query('BEGIN');
+
+    const owner_id = req.user.id;
+    const companyId = req.params.id;
+
+    const unarchiveCompanyQuery = `
+      UPDATE companies 
+      SET 
+        status = 'active', 
+        client_id = NULL, 
+        final_price = NULL, 
+        archive_reason = NULL, 
+        archived_at = NULL 
+      WHERE owner_id = $1 AND id = $2
+      RETURNING *;
+    `;
+    const companyResult = await client.query(unarchiveCompanyQuery, [owner_id, companyId]);
+
+    await client.query(
+        `UPDATE clients SET status = 'work' WHERE admin_id = $1 AND company_id = $2`,
+        [owner_id, companyId]
+    );
+
+    await client.query('COMMIT');
+
+    res.status(200).json({
+      message: 'Company successfully returned to catalog, statuses reset to work!',
+      company: companyResult.rows[0]
+    });
+
+  } catch (error) {
+    await client.query('ROLLBACK');
+    console.error("❌ Error during unarchivation:", error);
+    res.status(500).json({ error: 'Internal server error during unarchivation' });
+  } finally {
+    client.release();
+  }
+});
+
+const PORT = process.env.PORT || 5000;
+app.listen(PORT, () => {
+  console.log(`🚀 Server is started on PORT ${PORT}`);
 });

@@ -17,6 +17,15 @@ const activityNames = {
 
 const container = document.getElementById('companiesContainer');
 
+//FORMATTING
+function formatDate(dateString) {
+    const date = new Date(dateString);
+    return date.toLocaleDateString('ru-RU', {
+        day: '2-digit', month: '2-digit', year: '2-digit',
+        hour: '2-digit', minute: '2-digit'
+    });
+}
+
 function escapeHTML(str) {
     if (!str) return '';
     return String(str)
@@ -312,6 +321,7 @@ function drawCompanies(companies, clients, sellers) {
         card.innerHTML = `
             <div class="card-title">${company.title}</div>
             <div class="card-meta">
+                <b>Created at:</b> ${formatDate(company.created_at)}<br>
                 <b>OKED:</b> ${company.oked || '—'}<br>
                 <b>Registration:</b> ${displayRegion}<br>
                 <b>Activity type:</b> ${displayActivity}<br>
@@ -1284,7 +1294,7 @@ if (container) {
 
                     if (response.ok) {
                         const companyData = await response.json();
-                        let sellersData = responseSellers.json();
+                        let sellersData = await responseSellers.json();
                         modal.classList.add('active');
 
                         // Populate data
