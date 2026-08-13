@@ -119,6 +119,13 @@ async function drawClients(clients) {
         const row = document.createElement('tr');
         const price = formatPrice(client.price);
         row.dataset.id = client.id;
+        let hrefHtml;
+
+        if (client.company_status === "active") {
+            hrefHtml = "../admin/admin.html?openCompany=" + client.company_id;
+        } else {
+            hrefHtml = "../archive/archive.html?openCompany=" + client.company_id;
+        }
 
         //Clearing potentially dangerous data
         const safeName = escapeHTML(client.name);
@@ -129,7 +136,7 @@ async function drawClients(clients) {
             <td>${formatDate(client.created_at)}</td>
             <td>${safeName}</td>
             <td class="contact-cell">${safePhone} <i class="fas fa-phone-alt text-gray"></i></td>
-            <td><a href="../admin/admin.html?openCompany=${client.company_id}" class="company-link">${safeTitle} (price: ${price} KZT)</a></td>
+            <td><a href=${hrefHtml} class="company-link">${safeTitle} (price: ${price} KZT)</a></td>
             <td>
                 <div class="custom-status-select" data-id="${client.id}" data-value="${client.status}">
                     <div class="status-header status-${client.status}">

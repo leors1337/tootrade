@@ -41,7 +41,7 @@ function applyFilters() {
     const statusValue = statusFilter.value;
 
     const filteredSellers = allSellers.filter(seller => {
-        const matchesStatus = (statusValue === 'sale') || (seller.status === statusValue);
+        const matchesStatus = (statusValue === 'all') || (seller.status === statusValue);
 
         const sellerDate = seller.created_at ? formatDate(seller.created_at).toLowerCase() : '';
         const sellerName = seller.name ? seller.name.toLowerCase() : '';
@@ -109,6 +109,13 @@ async function drawSellers(sellers) {
         const row = document.createElement('tr');
         const price = formatPrice(seller.price);
         row.dataset.id = seller.id;
+        let hrefHtml;
+
+        if (seller.status === "active") {
+            hrefHtml = "../admin/admin.html?openCompany=" + seller.company_id;
+        } else {
+            hrefHtml = "../archive/archive.html?openCompany=" + seller.company_id;
+        }
 
         if (!seller.status) {
             seller.status = 'unsold';
@@ -118,7 +125,7 @@ async function drawSellers(sellers) {
             <td>${formatDate(seller.created_at)}</td>
             <td>${seller.name} ${seller.surname}</td>
             <td class="contact-cell">${seller.phone_number} <i class="fas fa-phone-alt text-gray"></i></td>
-            <td><a href="../admin/admin.html?openCompany=${seller.company_id}" class="company-link">${seller.title} (price: ${price} KZT)</a></td>
+            <td><a href=${hrefHtml} class="company-link">${seller.title} (price: ${price} KZT)</a></td>
             <td>
                 <div class="status-header status-${seller.status}">
                     <div class="status-dot"></div>

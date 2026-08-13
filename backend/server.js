@@ -381,7 +381,7 @@ app.get('/api/admin/get/sellers', async (req, res) => {
 app.get('/api/admin/crm/clients', async (req, res) => {
   try {
     const owner_id = req.user.id;
-    const query = `SELECT cl.*, com.title, com.price FROM clients cl LEFT JOIN companies com ON cl.admin_id=com.owner_id AND cl.company_id=com.id WHERE admin_id=$1 ORDER BY id DESC;`;
+    const query = `SELECT cl.*, com.title, com.price, com.status AS company_status FROM clients cl LEFT JOIN companies com ON cl.admin_id=com.owner_id AND cl.company_id=com.id WHERE admin_id=$1 ORDER BY id DESC;`;
 
     const values = [owner_id];
     const result = await pool.query(query, values);
