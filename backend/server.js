@@ -76,7 +76,7 @@ app.get('/api/client/companies', async(req, res) => {
 app.post('/api/client/companies/search/', async (req, res) => {
   try {
     const { finances, license, realactivity, priceMax, priceMin, region } = req.body;
-    let query = 'SELECT companies.*, admins.id AS admin_id, admins.name, admins.phone_number FROM companies JOIN admins ON admins.id=companies.owner_id WHERE 1=1';
+    let query = `SELECT companies.*, admins.id AS admin_id, admins.name, admins.phone_number FROM companies JOIN admins ON admins.id=companies.owner_id WHERE companies.status='active'`;
     const values = [];
 
     if (priceMin) {
