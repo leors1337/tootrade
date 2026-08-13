@@ -1,11 +1,20 @@
 # Tootrade CRM – Broker Management System
 
 ##  Overview
-Tootrade CRM is a full-stack Customer Relationship Management system specifically designed for business brokers in Kazakhstan. It provides a comprehensive dashboard to manage catalogs of businesses for sale (LLCs) and seamlessly track client requests, negotiations, and deal statuses.
+Tootrade CRM is a comprehensive B2B/B2C web management application with an integrated CRM system specifically designed for business brokers. It provides a powerful dashboard to manage catalogs of businesses for sale (LLCs), seamlessly track client requests, negotiations, and analyze deal outcomes.
 
-The application features a custom, interactive UI with advanced filtering capabilities, a dedicated pipeline for client requests, and a timeline-based note-tracking system.
+The application features a custom, interactive UI with advanced filtering capabilities, a dedicated pipeline for client requests, a timeline-based note-tracking system, and a robust data analytics module for performance tracking.
 
 ##  Key Features
+
+### Analytics & Reporting (New!)
+* **Interactive Dashboard:** Visualize key business metrics using `Chart.js`, including Sales Volume, Win/Loss ratios, Broker Leaderboards, and Region/Activity Heatmaps (Stacked Bar Charts).
+* **Advanced KPI Tracking:** Automatically calculates Total Sales Volume, Average Time-to-Sell, and Win Rate.
+* **Year-over-Year (YoY) Trends:** Dynamic comparison of current metrics against historical data from the previous year.
+
+### Archive & Transaction Management (New!)
+* **Deal Archivation:** Move companies to the archive upon successful sale or owner withdrawal, automatically calculating the final price and tracking the winning client.
+* **Database Transactions:** Archiving and unarchiving operations are protected by SQL transactions (`BEGIN`, `COMMIT`, `ROLLBACK`) ensuring absolute data integrity across multiple interconnected tables (companies, clients, sellers).
 
 ### Company Catalog Management
 * **Advanced Filtering & Search:** Search companies by price range, financial indicators (SGD, PUN, OS, FOT), region, licenses, and OKED (business activity codes).
@@ -25,9 +34,10 @@ The application features a custom, interactive UI with advanced filtering capabi
 ## Tech Stack
 
 **Frontend:**
-* HTML5 / CSS3 (Custom responsive layout, Flexbox)
+* HTML5 / CSS3 (Custom responsive layout, CSS Grid, Flexbox)
 * Vanilla JavaScript (ES6+ Modules, Fetch API)
 * Vite (Development server & bundler)
+* Chart.js (Data visualization)
 * FontAwesome (Icons)
 
 **Backend:**
