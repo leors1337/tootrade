@@ -837,7 +837,7 @@ document.getElementById('resetFiltersBtn').addEventListener('click', () => {
     // Clear all text inputs
     document.querySelectorAll('.sidebar-filters input[type="text"]').forEach(input => input.value = '');
     // Reset city
-    document.querySelector('#regionSelect').value = '';
+    document.querySelector('#regionSelect').value = "all";
     // Reset checkboxes
     document.querySelectorAll('#realActivitySelect input').forEach(cb => cb.checked = false);
     // Return radio button to default

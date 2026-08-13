@@ -404,6 +404,6 @@ async function loadContent() {
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
-    loadProfile();
-    loadContent();
+    await loadProfile();
+    await loadContent();
 });

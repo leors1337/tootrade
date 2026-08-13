@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Statistics - Broker System</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="statistics.css">
+  <link rel="icon" href="../favicon.ico" type="image/x-icon">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <span class="sidebar-brand-accent">too</span><span class="sidebar-brand-logo">trade</span>
+  </div>
+  <div class="sidebar-filters">
+    <div class="filter-header"><i class="fas fa-filter"></i> Analytics Filters</div>
+
+    <div class="filter-group">
+      <label class="filter-label">Time Period</label>
+      <select id="periodSelect" class="filter-input">
+        <option value="all" selected>All time</option>
+        <option value="this_year">This Year</option>
+        <option value="last_year">Last Year</option>
+        <option value="q1">Q1 (Jan - Mar)</option>
+        <option value="q2">Q2 (Apr - Jun)</option>
+        <option value="q3">Q3 (Jul - Sep)</option>
+        <option value="q4">Q4 (Oct - Dec)</option>
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label class="filter-label">Region</label>
+      <select id="regionSelect" class="filter-input">
+        <option value="all" selected>All regions</option>
+        <option value="almaty">Almaty</option>
+        <option value="astana">Astana</option>
+        <option value="shymkent">Shymkent</option>
+        <option value="abai_region">Abai region</option>
+        <option value="akmola_region">Akmola region</option>
+        <option value="aktobe_region">Aktobe region</option>
+        <option value="almaty_region">Almaty region</option>
+        <option value="atyrau_region">Atyrau region</option>
+        <option value="east_kazakhstan_region">East Kazakhstan region</option>
+        <option value="zhambyl_region">Zhambyl region</option>
+        <option value="zhetysu_region">Zhetysu region</option>
+        <option value="west_kazakhstan_region">West Kazakhstan region</option>
+        <option value="karaganda_region">Karaganda region</option>
+        <option value="kostanay_region">Kostanay region</option>
+        <option value="kyzylorda_region">Kyzylorda region</option>
+        <option value="mangystau_region">Mangystau region</option>
+        <option value="pavlodar_region">Pavlodar region</option>
+        <option value="north_kazakhstan_region">North Kazakhstan region</option>
+        <option value="turkistan_region">Turkistan region</option>
+        <option value="ulytau_region">Ulytau region</option>
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label class="filter-label">Type of activity</label>
+      <div class="checkbox-group" id="realActivitySelect">
+        <label><input type="checkbox" value="trade"> Trade</label>
+        <label><input type="checkbox" value="services_and_business"> Services and business</label>
+        <label><input type="checkbox" value="production"> Production</label>
+        <label><input type="checkbox" value="professional_activity"> Professional activity</label>
+        <label><input type="checkbox" value="construction"> Construction</label>
+        <label><input type="checkbox" value="agriculture"> Agriculture</label>
+        <label><input type="checkbox" value="project_activity"> Project activity</label>
+      </div>
+    </div>
+
+    <div class="filter-group">
+      <label class="filter-label">Broker</label>
+      <select id="filterBrokerSelect" class="filter-input">
+        <option value="all">All brokers</option>
+      </select>
+    </div>
+
+    <div class="filter-actions">
+      <button class="btn-yellow" id="applyFiltersBtn"><i class="fas fa-sync-alt"></i> Update Report</button>
+    </div>
+  </div>
+</aside>
+
+<div class="main-content">
+  <header class="topbar">
+    <div class="topbar-left" id="toggle-btn"><i class="fas fa-bars"></i></div>
+
+    <div class="topbar-nav">
+      <a href="../admin/admin.html" class="nav-tab">
+        <i class="fas fa-folder"></i> Company catalog
+      </a>
+      <a href="../crm_clients/crm_clients.html" class="nav-tab">
+        <i class="fas fa-address-book"></i> Requests
+      </a>
+      <a href="../sellers/sellers.html" class="nav-tab">
+        <i class="fas fa-users"></i> Sellers
+      </a>
+      <a href="../archive/archive.html" class="nav-tab">
+        <i class="fa-solid fa-box-archive"></i> Archive
+      </a>
+      <a href="statistics.html" class="nav-tab active">
+        <i class="fa-solid fa-chart-line"></i> Statistics
+      </a>
+    </div>
+
+    <div class="topbar-right">
+      <div class="user-profile">
+      </div>
+      <form action="../index.html">
+        <button class="btn-gray-dark">Log out</button>
+      </form>
+    </div>
+  </header>
+
+  <main class="page-content">
+    <div class="page-header">
+      <h1>Analytics Dashboard</h1>
+    </div>
+
+    <div class="kpi-row">
+      <div class="kpi-card">
+        <div class="kpi-title">Total Sales Volume</div>
+        <div class="kpi-value"></div>
+        <div class="kpi-trend"></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-title">Average Time-to-Sell</div>
+        <div class="kpi-value"></div>
+        <div class="kpi-trend"></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-title">Win Rate</div>
+        <div class="kpi-value"></div>
+        <div class="kpi-trend"></div>
+      </div>
+    </div>
+
+    <div class="dashboard-grid">
+      <div class="chart-card span-2">
+        <div class="chart-header">Sales Volume by Month</div>
+        <div class="chart-body">
+          <canvas id="salesVolumeChart"></canvas>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-header">Deal Outcomes (Win/Loss)</div>
+        <div class="chart-body" style="display: flex; justify-content: center;">
+          <canvas id="winLossChart" style="max-height: 250px;"></canvas>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-header">Broker Leaderboard (Volume)</div>
+        <div class="chart-body">
+          <canvas id="leaderboardChart"></canvas>
+        </div>
+      </div>
+
+      <div class="chart-card span-2">
+        <div class="chart-header">Sales by Region & Activity</div>
+        <div class="chart-body">
+          <canvas id="regionChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script type="module" src="statistics.js"></script>
+</body>
+</html>
