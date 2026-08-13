@@ -32,7 +32,7 @@ async function loadProfile() {
         console.log("👤Authorized user:", admin.name, admin.surname);
         const profileCard = document.createElement('div')
         profileCard.style = 'cursor: pointer';
-        profileCard.innerHTML = `<strong>${admin.name} ${admin.surname}</strong> - LLC Broker System`;
+        profileCard.innerHTML = `<strong>${admin.name} ${admin.surname}</strong> - Система брокеров ТОО`;
 
         const headerElement = document.querySelector('.user-profile');
         if (headerElement) {
@@ -169,7 +169,7 @@ function updateKPIUI(data) {
         trendEl.className = 'kpi-trend';
 
         if (trendValue === 0) {
-            trendEl.innerHTML = `<i class="fas fa-minus"></i> No change from last year`;
+            trendEl.innerHTML = `<i class="fas fa-minus"></i> Без изменений с прошлого года`;
             trendEl.style.color = '#78909c';
             return;
         }
@@ -186,12 +186,12 @@ function updateKPIUI(data) {
         }
 
         trendEl.classList.add(colorClass);
-        trendEl.innerHTML = `<i class="fas ${icon}"></i> ${sign}${trendValue}${unit} from last year`;
+        trendEl.innerHTML = `<i class="fas ${icon}"></i> ${sign}${trendValue}${unit} с прошлого года`;
     };
 
     updateCard(0, `${data.totalVolume.toLocaleString('ru-RU')} ₸`, data.trends?.volume);
 
-    updateCard(1, `${data.timeToSell} Days`, data.trends?.time, true, ' days');
+    updateCard(1, `${data.timeToSell} Дн.`, data.trends?.time, true, ' дн.');
 
     updateCard(2, `${data.winRate}%`, data.trends?.winRate);
 }
@@ -208,7 +208,7 @@ function renderSalesVolumeChart(data) {
         data: {
             labels: data.labels,
             datasets: [{
-                label: 'Sales Volume (₸)',
+                label: 'Объем продаж (₸)',
                 data: data.volumes,
                 borderColor: colors.yellow,
                 backgroundColor: 'rgba(253, 216, 53, 0.2)',
@@ -232,7 +232,7 @@ function renderWinLossChart(data) {
     winLossChartInstance = new Chart(ctx, {
         type: 'doughnut',
         data: {
-            labels: ['Sold Successfully', 'Withdrawn / Cancelled'],
+            labels: ['Успешно продано', 'Снято / Отменено'],
             datasets: [{
                 data: [data.sold, data.unsold],
                 backgroundColor: [colors.green, colors.red],
@@ -258,7 +258,7 @@ function renderLeaderboardChart(data) {
         data: {
             labels: data.labels,
             datasets: [{
-                label: 'Volume (₸)',
+                label: 'Объем (₸)',
                 data: data.volumes,
                 backgroundColor: colors.dark,
                 borderRadius: 4
@@ -325,7 +325,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (applyBtn) {
         applyBtn.addEventListener('click', async () => {
             const originalText = applyBtn.innerHTML;
-            applyBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Loading...';
+            applyBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Загрузка...';
             applyBtn.disabled = true;
 
             await updateDashboard();

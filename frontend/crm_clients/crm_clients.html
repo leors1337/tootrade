@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <title>All requests</title>
+    <title>Все заявки</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="crm_clients.css">
     <link rel="icon" href="../favicon.ico" type="image/x-icon">
@@ -16,47 +16,47 @@
 
         <div class="topbar-nav">
             <a href="../admin/admin.html" class="nav-tab">
-                <i class="fas fa-folder"></i> Company catalog
+                <i class="fas fa-folder"></i> Каталог компаний
             </a>
             <a href="crm_clients.html" class="nav-tab active">
-                <i class="fas fa-address-book"></i> Requests
+                <i class="fas fa-address-book"></i> Заявки
             </a>
             <a href="../sellers/sellers.html" class="nav-tab">
-                <i class="fas fa-users"></i> Sellers
+                <i class="fas fa-users"></i> Продавцы
             </a>
             <a href="../archive/archive.html" class="nav-tab">
-                <i class="fa-solid fa-box-archive"></i> Archive
+                <i class="fa-solid fa-box-archive"></i> Архив
             </a>
             <a href="../statistics/statistics.html" class="nav-tab">
-                <i class="fa-solid fa-chart-line"></i> Statistics
+                <i class="fa-solid fa-chart-line"></i> Статистика
             </a>
         </div>
 
         <div class="topbar-right">
             <div class="user-profile"></div>
             <form action="../index.html">
-                <button class="btn-gray-dark">Log out</button>
+                <button class="btn-gray-dark">Выйти</button>
             </form>
         </div>
     </header>
     <div class="page-content">
         <div class="page-header">
-            <h1>Requests (CRM)</h1>
+            <h1>Заявки (CRM)</h1>
         </div>
 
         <div class="toolbar">
             <div class="search-filter-group">
                 <div class="search-box">
                     <i class="fas fa-search search-icon"></i>
-                    <input type="text" placeholder="Search requests...">
+                    <input type="text" placeholder="Поиск заявок...">
                 </div>
                 <select class="status-filter">
-                    <option value="all">All statuses</option>
-                    <option value="new">New requests</option>
-                    <option value="negotiation">Negotiation</option>
-                    <option value="work">In progress</option>
-                    <option value="success">Success</option>
-                    <option value="denial">Denial</option>
+                    <option value="all">Все статусы</option>
+                    <option value="new">Новые заявки</option>
+                    <option value="negotiation">Переговоры</option>
+                    <option value="work">В работе</option>
+                    <option value="success">Успешно</option>
+                    <option value="denial">Отказ</option>
                 </select>
             </div>
         </div>
@@ -65,12 +65,12 @@
             <table class="crm-table">
                 <thead>
                 <tr>
-                    <th>Date received</th>
-                    <th>Client name</th>
-                    <th>Contacts</th>
-                    <th>Target company</th>
-                    <th>Current status</th>
-                    <th>Notes</th> <th class="col-actions"></th>
+                    <th>Дата получения</th>
+                    <th>Имя клиента</th>
+                    <th>Контакты</th>
+                    <th>Целевая компания</th>
+                    <th>Текущий статус</th>
+                    <th>Заметки</th> <th class="col-actions"></th>
                 </tr>
                 </thead>
                 <tbody id="crm-table">

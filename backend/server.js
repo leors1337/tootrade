@@ -381,7 +381,7 @@ app.get('/api/admin/get/sellers', async (req, res) => {
 app.get('/api/admin/crm/clients', async (req, res) => {
   try {
     const owner_id = req.user.id;
-    const query = `SELECT cl.*, com.title, com.price FROM clients cl LEFT JOIN companies com ON cl.admin_id=com.owner_id AND cl.company_id=com.id WHERE admin_id=$1 ORDER BY id DESC;`;
+    const query = `SELECT cl.*, com.title, com.price, com.status AS company_status FROM clients cl LEFT JOIN companies com ON cl.admin_id=com.owner_id AND cl.company_id=com.id WHERE admin_id=$1 ORDER BY id DESC;`;
 
     const values = [owner_id];
     const result = await pool.query(query, values);
@@ -1212,19 +1212,19 @@ app.get('/api/admin/statistics/regions', async (req, res) => {
 
     // FORMATTING
     const regionNames = {
-      almaty: "Almaty", astana: "Astana", shymkent: "Shymkent", abai_region: "Abai region",
-      akmola_region: "Akmola region", aktobe_region: "Aktobe region", almaty_region: "Almaty region",
-      atyrau_region: "Atyrau region", east_kazakhstan_region: "East Kazakhstan region",
-      zhambyl_region: "Zhambyl region", zhetysu_region: "Zhetysu region", west_kazakhstan_region: "West Kazakhstan region",
-      karaganda_region: "Karaganda region", kostanay_region: "Kostanay region", kyzylorda_region: "Kyzylorda region",
-      mangystau_region: "Mangystau region", pavlodar_region: "Pavlodar region", north_kazakhstan_region: "North Kazakhstan region",
-      turkistan_region: "Turkistan region", ulytau_region: "Ulytau region"
+      almaty: "Алматы", astana: "Астана", shymkent: "Шымкент", abai_region: "Абайская область",
+      akmola_region: "Акмолинская область", aktobe_region: "Актюбинская область", almaty_region: "Алматинская область",
+      atyrau_region: "Атырауская область", east_kazakhstan_region: "Восточно-Казахстанская область",
+      zhambyl_region: "Жамбылская область", zhetysu_region: "Область Жетісу", west_kazakhstan_region: "Западно-Казахстанская область",
+      karaganda_region: "Карагандинская область", kostanay_region: "Костанайская область", kyzylorda_region: "Кызылординская область",
+      mangystau_region: "Мангистауская область", pavlodar_region: "Павлодарская область", north_kazakhstan_region: "Северо-Казахстанская область",
+      turkistan_region: "Туркестанская область", ulytau_region: "Область Ұлытау"
     };
 
     const activityNames = {
-      trade: "Trade", services_and_business: "Services and business", production: "Production",
-      professional_activity: "Professional activity", construction: "Construction",
-      agriculture: "Agriculture", project_activity: "Project activity"
+      trade: "Торговля", services_and_business: "Услуги и бизнес", production: "Производство",
+      professional_activity: "Профессиональная деятельность", construction: "Строительство",
+      agriculture: "Сельское хозяйство", project_activity: "Проектная деятельность"
     };
 
     const colorPalette = ['#fdd835', '#4ab73a', '#2f3e45', '#e74c3c', '#407991', '#cfd8dc', '#fbc02d'];

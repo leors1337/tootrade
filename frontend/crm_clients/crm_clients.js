@@ -5,11 +5,11 @@ const searchInput = document.querySelector('.search-box input');
 const statusFilter = document.querySelector('.status-filter');
 
 const statusNames = {
-    'new': 'New request',
-    'negotiation': 'Negotiation',
-    'work': 'In progress',
-    'success': 'Successful deal',
-    'denial': 'Denial'
+    'new': 'Новая заявка',
+    'negotiation': 'Переговоры',
+    'work': 'В работе',
+    'success': 'Успешная сделка',
+    'denial': 'Отказ'
 };
 
 //FORMATTING
@@ -26,7 +26,7 @@ function drawZeroClients() {
     crmtable.innerHTML = ''
     const zeroClients = document.createElement('div');
     zeroClients.className = 'zero-clients';
-    zeroClients.innerHTML = `<strong>No requests</strong>`;
+    zeroClients.innerHTML = `<strong>Нет заявок</strong>`;
     crmtable.appendChild(zeroClients);
     return;
 }
@@ -63,10 +63,10 @@ function applyFilters() {
 
 
         const matchesSearch = clientDate.includes(searchTerm) ||
-                                clientName.includes(searchTerm) ||
-                                clientPhone.includes(searchTerm) ||
-                                clientTitle.includes(searchTerm) ||
-                                clientPrice.includes(searchTerm);
+            clientName.includes(searchTerm) ||
+            clientPhone.includes(searchTerm) ||
+            clientTitle.includes(searchTerm) ||
+            clientPrice.includes(searchTerm);
 
         return matchesStatus && matchesSearch;
     });
@@ -74,7 +74,7 @@ function applyFilters() {
     if (filteredClients.length > 0) {
         drawClients(filteredClients);
     } else {
-        drawZeroClients("No matching requests found");
+        drawZeroClients("Подходящие заявки не найдены");
     }
 }
 
@@ -107,7 +107,7 @@ async function deleteClient(clientId, rowElement) {
         if (allClients.length === 0) drawZeroClients();
     } catch (error) {
         console.error("❌ Error:", error);
-        alert("Failed to delete request.");
+        alert("Не удалось удалить заявку.");
     }
 }
 
@@ -119,6 +119,13 @@ async function drawClients(clients) {
         const row = document.createElement('tr');
         const price = formatPrice(client.price);
         row.dataset.id = client.id;
+        let hrefHtml;
+
+        if (client.company_status === "active") {
+            hrefHtml = "../admin/admin.html?openCompany=" + client.company_id;
+        } else {
+            hrefHtml = "../archive/archive.html?openCompany=" + client.company_id;
+        }
 
         //Clearing potentially dangerous data
         const safeName = escapeHTML(client.name);
@@ -129,32 +136,32 @@ async function drawClients(clients) {
             <td>${formatDate(client.created_at)}</td>
             <td>${safeName}</td>
             <td class="contact-cell">${safePhone} <i class="fas fa-phone-alt text-gray"></i></td>
-            <td><a href="../admin/admin.html?openCompany=${client.company_id}" class="company-link">${safeTitle} (price: ${price} KZT)</a></td>
+            <td><a href=${hrefHtml} class="company-link">${safeTitle} (цена: ${price} KZT)</a></td>
             <td>
                 <div class="custom-status-select" data-id="${client.id}" data-value="${client.status}">
                     <div class="status-header status-${client.status}">
                         <div class="status-dot"></div>
-                        <span class="status-text">${statusNames[client.status] || 'New request'}</span>
+                        <span class="status-text">${statusNames[client.status] || 'Новая заявка'}</span>
                         <svg class="status-arrow" width="10" height="6" viewBox="0 0 10 6" fill="none" xmlns="http://www.w3.org/2000/svg">
                             <path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
                         </svg>
                     </div>
                     <div class="status-menu">
-                        <div class="status-option" data-value="new"><div class="status-dot dot-new"></div>New request</div>
-                        <div class="status-option" data-value="negotiation"><div class="status-dot dot-negotiation"></div>Negotiation</div>
-                        <div class="status-option" data-value="work"><div class="status-dot dot-work"></div>In progress</div>
-                        <div class="status-option" data-value="success"><div class="status-dot dot-success"></div>Successful deal</div>
-                        <div class="status-option" data-value="denial"><div class="status-dot dot-denial"></div>Denial</div>
+                        <div class="status-option" data-value="new"><div class="status-dot dot-new"></div>Новая заявка</div>
+                        <div class="status-option" data-value="negotiation"><div class="status-dot dot-negotiation"></div>Переговоры</div>
+                        <div class="status-option" data-value="work"><div class="status-dot dot-work"></div>В работе</div>
+                        <div class="status-option" data-value="success"><div class="status-dot dot-success"></div>Успешная сделка</div>
+                        <div class="status-option" data-value="denial"><div class="status-dot dot-denial"></div>Отказ</div>
                     </div>
                 </div>
             </td>
             <td class="notes-cell">
                 <button class="open-notes-btn">
-                    Notes <i class="far fa-file-alt"></i>
+                    Заметки <i class="far fa-file-alt"></i>
                 </button>
                 <div class="notes-popover" data-id="${client.id}">
                         <div class="notes-header">
-                            <h3>Client Notes</h3>
+                            <h3>Заметки о клиенте</h3>
                             <button class="close-notes-btn">✖️</button> 
                         </div>
                         
@@ -162,12 +169,12 @@ async function drawClients(clients) {
                         </div>
                         
                         <div class="notes-input-area">
-                            <textarea class="textarea" placeholder="Enter note text..."></textarea>
-                            <button class="save-note-btn">Save</button>
+                            <textarea class="textarea" placeholder="Введите текст заметки..."></textarea>
+                            <button class="save-note-btn">Сохранить</button>
                         </div>
                     </div>
             </td>
-            <td><button class="btn-delete-row" title="Delete request"><i class="fas fa-trash-alt"></i></button></td>
+            <td><button class="btn-delete-row" title="Удалить заявку"><i class="fas fa-trash-alt"></i></button></td>
         `;
         crmtable.appendChild(row);
         setupRowStatusLogic(row, client);
@@ -175,7 +182,7 @@ async function drawClients(clients) {
 
         const deleteRowBtn = row.querySelector('.btn-delete-row');
         deleteRowBtn.addEventListener('click', () => {
-            if(confirm(`Are you sure you want to delete the request?`)) {
+            if(confirm(`Вы уверены, что хотите удалить заявку?`)) {
                 deleteClient(client.id, row);
             }
         });
@@ -197,7 +204,7 @@ function setupRowStatusLogic(row, client) {
     }
 
     let tempStatusValue = client.status;
-    let tempStatusText = statusNames[client.status] || 'New request';
+    let tempStatusText = statusNames[client.status] || 'Новая заявка';
     updateVisuals(tempStatusValue, tempStatusText);
 
     header.addEventListener('click', (e) => {
@@ -244,7 +251,7 @@ function setupRowStatusLogic(row, client) {
             } catch (error) {
                 console.error("❌ Error:", error);
                 updateVisuals(tempStatusValue, tempStatusText);
-                alert("Failed to save status.");
+                alert("Не удалось сохранить статус.");
             }
         });
     });
@@ -337,7 +344,7 @@ function setupRowNoteLogic(row, client) {
             }
         } catch (error) {
             console.error("❌ Network error:", error);
-            alert("Failed to connect to the server. Ensure the Backend is running.");
+            alert("Не удалось подключиться к серверу. Убедитесь, что сервер запущен.");
         }
     });
 }
@@ -363,7 +370,7 @@ async function loadProfile() {
         console.log("👤Authorized user:", admin.name, admin.surname);
         const profileCard = document.createElement('div')
         profileCard.style = 'cursor: pointer';
-        profileCard.innerHTML = `<strong>${admin.name} ${admin.surname}</strong> - LLC Broker System`;
+        profileCard.innerHTML = `<strong>${admin.name} ${admin.surname}</strong> - Система брокеров ТОО`;
 
         const headerElement = document.querySelector('.user-profile');
         if (headerElement) {

@@ -62,109 +62,109 @@ CREATE INDEX idx_companies_analytics
 --Test data
 --passwords are hashed by bcrypt
 
---Administrators,
+-- Администраторы,
 INSERT INTO admins (name, surname, phone_number, email, password_hash) VALUES
-('Aisultan', 'Altayev', '+7(701)111-22-33', 'ice@tootrade.kz', '$2b$10$6rUt7nwrDgtCwqn1MtjXne3LN6lSQjDPtPVbcdxc80eZ/XiYNKETO'),
-('John', 'Smith', '+7(702)444-55-66', 'john@tootrade.kz', '$2b$10$6rUt7nwrDgtCwqn1MtjXne3LN6lSQjDPtPVbcdxc80eZ/XiYNKETO');
+                                                                           ('Айсултан', 'Алтаев', '+7(701)111-22-33', 'ice@tootrade.kz', '$2b$10$6rUt7nwrDgtCwqn1MtjXne3LN6lSQjDPtPVbcdxc80eZ/XiYNKETO'),
+                                                                           ('Джон', 'Смит', '+7(702)444-55-66', 'john@tootrade.kz', '$2b$10$6rUt7nwrDgtCwqn1MtjXne3LN6lSQjDPtPVbcdxc80eZ/XiYNKETO');
 
--- Sellers
+-- Продавцы
 INSERT INTO sellers (admin_id, name, surname, phone_number) VALUES
-                                                                (1, 'John', 'Johnson', '+7(771)888-77-12'),
-                                                                (1, 'Megan', 'Fox', '+7(707)123-12-12'),
-                                                                (2, 'Peter', 'Diego', '+7(111)222-33-44'),
-                                                                (2, 'Don', 'Carleone', '+7(090)999-11-44');
+                                                                (1, 'Джон', 'Джонсон', '+7(771)888-77-12'),
+                                                                (1, 'Меган', 'Фокс', '+7(707)123-12-12'),
+                                                                (2, 'Питер', 'Диего', '+7(111)222-33-44'),
+                                                                (2, 'Дон', 'Корлеоне', '+7(090)999-11-44');
 
 
--- Companies for Aisultan
+-- Компании для Айсултана
 INSERT INTO companies (owner_id, seller_id, title, region, oked, activity, price, taxes, finances, licenses, realactivity, created_at) VALUES
--- Active
-(1, 1, 'LLC Mega Company', 'astana', '46909', 'Wholesale trade', 30000000, '{"2022": 1500000}'::jsonb, '{"sgd": 15000000, "pun": 5, "os": 2000000, "fot": 3000000}'::jsonb, 'Some license', 'trade', '2026-07-01 10:00:00'),
-(1, 2, 'LLC Almaty IT solutions', 'almaty', '62011', 'Developing SW', 15500000, '{"2022": 800000}'::jsonb, '{"sgd": 8000000, "pun": 10, "os": 500000, "fot": 4000000}'::jsonb, NULL, 'professional_activity', '2026-07-15 11:30:00'),
-(1, 1, 'LLC Qazaq Build', 'astana', '41201', 'Construction', 85000000, '{"2022": 4500000}'::jsonb, '{"sgd": 45000000, "pun": 12, "os": 15000000}'::jsonb, 'Category II', 'construction', '2026-08-01 09:00:00'),
--- Archiv
-(1, 1, 'LLC Kaskelen Agro', 'almaty_region', '01111', 'Agriculture', 45000000, '{"2022": 1200000}'::jsonb, '{"sgd": 12000000, "pun": 8}'::jsonb, NULL, 'agriculture', '2025-11-10 10:00:00'),
-(1, 2, 'LLC Saryarka Services', 'karaganda_region', '96090', 'Business services', 12000000, '{"2022": 500000}'::jsonb, '{"sgd": 5000000, "pun": 15}'::jsonb, NULL, 'services_and_business', '2025-12-05 14:00:00'),
-(1, 1, 'LLC Vostok Food', 'east_kazakhstan_region', '10110', 'Meat production', 120000000, '{"2022": 8000000}'::jsonb, '{"sgd": 80000000, "pun": 20}'::jsonb, 'Food Safety', 'production', '2026-01-15 10:00:00'),
-(1, 2, 'LLC Mangystau Oil Supply', 'mangystau_region', '46710', 'Fuel wholesale', 250000000, '{"2022": 15000000}'::jsonb, '{"sgd": 150000000, "pun": 10}'::jsonb, 'Oil Trade License', 'trade', '2026-02-20 11:00:00'),
-(1, 1, 'LLC Taraz Metals', 'zhambyl_region', '24440', 'Copper production', 180000000, '{"2022": 11000000}'::jsonb, '{"sgd": 110000000, "pun": 12}'::jsonb, NULL, 'production', '2026-03-10 09:30:00'),
-(1, 2, 'LLC Astana Logistics', 'astana', '52291', 'Transport services', 65000000, '{"2022": 3000000}'::jsonb, '{"sgd": 30000000, "pun": 18}'::jsonb, NULL, 'services_and_business', '2026-04-05 16:00:00'),
-(1, 1, 'LLC Almaty Retail Group', 'almaty', '47111', 'Supermarkets', 95000000, '{"2022": 5500000}'::jsonb, '{"sgd": 55000000, "pun": 11}'::jsonb, 'Alcohol License', 'trade', '2026-04-20 12:00:00'),
-(1, 2, 'LLC Shymkent Tech', 'shymkent', '62021', 'IT Consulting', 22000000, '{"2022": 900000}'::jsonb, '{"sgd": 9000000, "pun": 25}'::jsonb, NULL, 'professional_activity', '2026-05-10 10:00:00'),
-(1, 1, 'LLC Aktobe Pharma', 'aktobe_region', '46460', 'Pharmaceuticals', 140000000, '{"2022": 7000000}'::jsonb, '{"sgd": 70000000, "pun": 14}'::jsonb, 'Pharma License', 'trade', '2026-05-25 14:00:00'),
-(1, 2, 'LLC Pavlodar Energy', 'pavlodar_region', '35114', 'Energy production', 300000000, '{"2022": 25000000}'::jsonb, '{"sgd": 250000000, "pun": 9}'::jsonb, 'Energy License', 'production', '2026-06-01 09:00:00'),
--- Unsold
-(1, 1, 'LLC Atyrau Fish', 'atyrau_region', '03110', 'Fishing', 35000000, '{"2022": 1500000}'::jsonb, '{"sgd": 15000000, "pun": 10}'::jsonb, NULL, 'agriculture', '2025-10-01 10:00:00'),
-(1, 2, 'LLC Semey Auto', 'abai_region', '45111', 'Car dealer', 75000000, '{"2022": 4000000}'::jsonb, '{"sgd": 40000000, "pun": 8}'::jsonb, NULL, 'trade', '2026-01-10 12:00:00');
+-- Активные
+(1, 1, 'ТОО Mega Company', 'astana', '46909', 'Оптовая торговля', 30000000, '{"2022": 1500000}'::jsonb, '{"sgd": 15000000, "pun": 5, "os": 2000000, "fot": 3000000}'::jsonb, 'Имеется лицензия', 'trade', '2026-07-01 10:00:00'),
+(1, 2, 'ТОО Almaty IT solutions', 'almaty', '62011', 'Разработка ПО', 15500000, '{"2022": 800000}'::jsonb, '{"sgd": 8000000, "pun": 10, "os": 500000, "fot": 4000000}'::jsonb, NULL, 'professional_activity', '2026-07-15 11:30:00'),
+(1, 1, 'ТОО Qazaq Build', 'astana', '41201', 'Строительство', 85000000, '{"2022": 4500000}'::jsonb, '{"sgd": 45000000, "pun": 12, "os": 15000000}'::jsonb, 'II категория', 'construction', '2026-08-01 09:00:00'),
+-- Архив
+(1, 1, 'ТОО Kaskelen Agro', 'almaty_region', '01111', 'Сельское хозяйство', 45000000, '{"2022": 1200000}'::jsonb, '{"sgd": 12000000, "pun": 8}'::jsonb, NULL, 'agriculture', '2025-11-10 10:00:00'),
+(1, 2, 'ТОО Saryarka Services', 'karaganda_region', '96090', 'Бизнес-услуги', 12000000, '{"2022": 500000}'::jsonb, '{"sgd": 5000000, "pun": 15}'::jsonb, NULL, 'services_and_business', '2025-12-05 14:00:00'),
+(1, 1, 'ТОО Vostok Food', 'east_kazakhstan_region', '10110', 'Производство мяса', 120000000, '{"2022": 8000000}'::jsonb, '{"sgd": 80000000, "pun": 20}'::jsonb, 'Пищевая безопасность', 'production', '2026-01-15 10:00:00'),
+(1, 2, 'ТОО Mangystau Oil Supply', 'mangystau_region', '46710', 'Оптовая торговля топливом', 250000000, '{"2022": 15000000}'::jsonb, '{"sgd": 150000000, "pun": 10}'::jsonb, 'Лицензия на торговлю нефтью', 'trade', '2026-02-20 11:00:00'),
+(1, 1, 'ТОО Taraz Metals', 'zhambyl_region', '24440', 'Производство меди', 180000000, '{"2022": 11000000}'::jsonb, '{"sgd": 110000000, "pun": 12}'::jsonb, NULL, 'production', '2026-03-10 09:30:00'),
+(1, 2, 'ТОО Astana Logistics', 'astana', '52291', 'Транспортные услуги', 65000000, '{"2022": 3000000}'::jsonb, '{"sgd": 30000000, "pun": 18}'::jsonb, NULL, 'services_and_business', '2026-04-05 16:00:00'),
+(1, 1, 'ТОО Almaty Retail Group', 'almaty', '47111', 'Супермаркеты', 95000000, '{"2022": 5500000}'::jsonb, '{"sgd": 55000000, "pun": 11}'::jsonb, 'Лицензия на алкоголь', 'trade', '2026-04-20 12:00:00'),
+(1, 2, 'ТОО Shymkent Tech', 'shymkent', '62021', 'IT консалтинг', 22000000, '{"2022": 900000}'::jsonb, '{"sgd": 9000000, "pun": 25}'::jsonb, NULL, 'professional_activity', '2026-05-10 10:00:00'),
+(1, 1, 'ТОО Aktobe Pharma', 'aktobe_region', '46460', 'Фармацевтика', 140000000, '{"2022": 7000000}'::jsonb, '{"sgd": 70000000, "pun": 14}'::jsonb, 'Фармацевтическая лицензия', 'trade', '2026-05-25 14:00:00'),
+(1, 2, 'ТОО Pavlodar Energy', 'pavlodar_region', '35114', 'Производство энергии', 300000000, '{"2022": 25000000}'::jsonb, '{"sgd": 250000000, "pun": 9}'::jsonb, 'Энергетическая лицензия', 'production', '2026-06-01 09:00:00'),
+-- Непродано
+(1, 1, 'ТОО Atyrau Fish', 'atyrau_region', '03110', 'Рыболовство', 35000000, '{"2022": 1500000}'::jsonb, '{"sgd": 15000000, "pun": 10}'::jsonb, NULL, 'agriculture', '2025-10-01 10:00:00'),
+(1, 2, 'ТОО Semey Auto', 'abai_region', '45111', 'Автодилер', 75000000, '{"2022": 4000000}'::jsonb, '{"sgd": 40000000, "pun": 8}'::jsonb, NULL, 'trade', '2026-01-10 12:00:00');
 
--- Companies for John
+-- Компании для Джона
 INSERT INTO companies (owner_id, seller_id, title, region, oked, activity, price, taxes, finances, licenses, realactivity, created_at) VALUES
--- Active
-(2, 3, 'LLC Shymkent Trade', 'shymkent', '47111', 'Retail sales', 45000000, '{"2022": 3200000}'::jsonb, '{"sgd": 25000000, "pun": 8.5}'::jsonb, 'Alcohol license', 'trade', '2026-07-05 10:00:00'),
-(2, 4, 'LLC Agro Farms', 'north_kazakhstan_region', '01111', 'Growing crops', 120000000, '{"2022": 5000000}'::jsonb, '{"sgd": 40000000, "pun": 12.0}'::jsonb, NULL, 'agriculture', '2026-07-20 14:00:00'),
-(2, 3, 'LLC Zhetysu Fruits', 'zhetysu_region', '01240', 'Apple farming', 55000000, '{"2022": 2000000}'::jsonb, '{"sgd": 20000000, "pun": 15}'::jsonb, NULL, 'agriculture', '2026-08-05 11:00:00'),
--- Archive
-(2, 3, 'LLC Euro Import', 'astana', '46909', 'Import goods', 80000000, '{"2022": 4500000}'::jsonb, '{"sgd": 45000000, "pun": 9}'::jsonb, NULL, 'trade', '2025-11-20 10:00:00'),
-(2, 4, 'LLC Kokshetau Wood', 'akmola_region', '16100', 'Wood processing', 42000000, '{"2022": 1800000}'::jsonb, '{"sgd": 18000000, "pun": 14}'::jsonb, NULL, 'production', '2025-12-15 12:00:00'),
-(2, 3, 'LLC Karaganda Coal', 'karaganda_region', '05101', 'Coal mining', 280000000, '{"2022": 18000000}'::jsonb, '{"sgd": 180000000, "pun": 18}'::jsonb, 'Mining License', 'production', '2026-01-05 09:00:00'),
-(2, 4, 'LLC Ural Trans', 'west_kazakhstan_region', '49410', 'Freight transport', 68000000, '{"2022": 3200000}'::jsonb, '{"sgd": 32000000, "pun": 11}'::jsonb, NULL, 'services_and_business', '2026-02-10 15:00:00'),
-(2, 3, 'LLC Taldykorgan Soft', 'zhetysu_region', '62011', 'Software', 18000000, '{"2022": 800000}'::jsonb, '{"sgd": 8000000, "pun": 20}'::jsonb, NULL, 'professional_activity', '2026-03-01 10:00:00'),
-(2, 4, 'LLC Kyzylorda Rice', 'kyzylorda_region', '01112', 'Rice farming', 92000000, '{"2022": 4800000}'::jsonb, '{"sgd": 48000000, "pun": 13}'::jsonb, NULL, 'agriculture', '2026-03-25 11:30:00'),
-(2, 3, 'LLC Aktau Port Services', 'mangystau_region', '52220', 'Port operations', 150000000, '{"2022": 8500000}'::jsonb, '{"sgd": 85000000, "pun": 16}'::jsonb, 'Port License', 'services_and_business', '2026-04-15 14:00:00'),
-(2, 4, 'LLC Ulytau Minerals', 'ulytau_region', '07290', 'Mining', 210000000, '{"2022": 12000000}'::jsonb, '{"sgd": 120000000, "pun": 22}'::jsonb, 'Exploration License', 'production', '2026-05-05 10:00:00'),
-(2, 3, 'LLC Kosta Agro', 'kostanay_region', '01111', 'Wheat farming', 110000000, '{"2022": 5500000}'::jsonb, '{"sgd": 55000000, "pun": 12}'::jsonb, NULL, 'agriculture', '2026-05-20 16:00:00'),
-(2, 4, 'LLC Astana Design', 'astana', '71111', 'Architecture', 35000000, '{"2022": 1500000}'::jsonb, '{"sgd": 15000000, "pun": 18}'::jsonb, 'Category I Project', 'project_activity', '2026-06-10 11:00:00'),
--- Unsold
-(2, 3, 'LLC Turkistan Cotton', 'turkistan_region', '01160', 'Cotton farming', 48000000, '{"2022": 2200000}'::jsonb, '{"sgd": 22000000, "pun": 9}'::jsonb, NULL, 'agriculture', '2025-10-15 09:00:00'),
-(2, 4, 'LLC Almaty Hotels', 'almaty', '55101', 'Hotel business', 180000000, '{"2022": 9000000}'::jsonb, '{"sgd": 90000000, "pun": 15}'::jsonb, NULL, 'services_and_business', '2026-02-05 12:00:00');
+-- Активные
+(2, 3, 'ТОО Shymkent Trade', 'shymkent', '47111', 'Розничная торговля', 45000000, '{"2022": 3200000}'::jsonb, '{"sgd": 25000000, "pun": 8.5}'::jsonb, 'Лицензия на алкоголь', 'trade', '2026-07-05 10:00:00'),
+(2, 4, 'ТОО Agro Farms', 'north_kazakhstan_region', '01111', 'Выращивание зерновых', 120000000, '{"2022": 5000000}'::jsonb, '{"sgd": 40000000, "pun": 12.0}'::jsonb, NULL, 'agriculture', '2026-07-20 14:00:00'),
+(2, 3, 'ТОО Zhetysu Fruits', 'zhetysu_region', '01240', 'Выращивание яблок', 55000000, '{"2022": 2000000}'::jsonb, '{"sgd": 20000000, "pun": 15}'::jsonb, NULL, 'agriculture', '2026-08-05 11:00:00'),
+-- Архив
+(2, 3, 'ТОО Euro Import', 'astana', '46909', 'Импорт товаров', 80000000, '{"2022": 4500000}'::jsonb, '{"sgd": 45000000, "pun": 9}'::jsonb, NULL, 'trade', '2025-11-20 10:00:00'),
+(2, 4, 'ТОО Kokshetau Wood', 'akmola_region', '16100', 'Деревообработка', 42000000, '{"2022": 1800000}'::jsonb, '{"sgd": 18000000, "pun": 14}'::jsonb, NULL, 'production', '2025-12-15 12:00:00'),
+(2, 3, 'ТОО Karaganda Coal', 'karaganda_region', '05101', 'Добыча угля', 280000000, '{"2022": 18000000}'::jsonb, '{"sgd": 180000000, "pun": 18}'::jsonb, 'Лицензия на недропользование', 'production', '2026-01-05 09:00:00'),
+(2, 4, 'ТОО Ural Trans', 'west_kazakhstan_region', '49410', 'Грузоперевозки', 68000000, '{"2022": 3200000}'::jsonb, '{"sgd": 32000000, "pun": 11}'::jsonb, NULL, 'services_and_business', '2026-02-10 15:00:00'),
+(2, 3, 'ТОО Taldykorgan Soft', 'zhetysu_region', '62011', 'Программное обеспечение', 18000000, '{"2022": 800000}'::jsonb, '{"sgd": 8000000, "pun": 20}'::jsonb, NULL, 'professional_activity', '2026-03-01 10:00:00'),
+(2, 4, 'ТОО Kyzylorda Rice', 'kyzylorda_region', '01112', 'Выращивание риса', 92000000, '{"2022": 4800000}'::jsonb, '{"sgd": 48000000, "pun": 13}'::jsonb, NULL, 'agriculture', '2026-03-25 11:30:00'),
+(2, 3, 'ТОО Aktau Port Services', 'mangystau_region', '52220', 'Портовые операции', 150000000, '{"2022": 8500000}'::jsonb, '{"sgd": 85000000, "pun": 16}'::jsonb, 'Портовая лицензия', 'services_and_business', '2026-04-15 14:00:00'),
+(2, 4, 'ТОО Ulytau Minerals', 'ulytau_region', '07290', 'Горнодобывающая промышленность', 210000000, '{"2022": 12000000}'::jsonb, '{"sgd": 120000000, "pun": 22}'::jsonb, 'Лицензия на разведку', 'production', '2026-05-05 10:00:00'),
+(2, 3, 'ТОО Kosta Agro', 'kostanay_region', '01111', 'Выращивание пшеницы', 110000000, '{"2022": 5500000}'::jsonb, '{"sgd": 55000000, "pun": 12}'::jsonb, NULL, 'agriculture', '2026-05-20 16:00:00'),
+(2, 4, 'ТОО Astana Design', 'astana', '71111', 'Архитектура', 35000000, '{"2022": 1500000}'::jsonb, '{"sgd": 15000000, "pun": 18}'::jsonb, 'I категория (проектная)', 'project_activity', '2026-06-10 11:00:00'),
+-- Непродано
+(2, 3, 'ТОО Turkistan Cotton', 'turkistan_region', '01160', 'Выращивание хлопка', 48000000, '{"2022": 2200000}'::jsonb, '{"sgd": 22000000, "pun": 9}'::jsonb, NULL, 'agriculture', '2025-10-15 09:00:00'),
+(2, 4, 'ТОО Almaty Hotels', 'almaty', '55101', 'Гостиничный бизнес', 180000000, '{"2022": 9000000}'::jsonb, '{"sgd": 90000000, "pun": 15}'::jsonb, NULL, 'services_and_business', '2026-02-05 12:00:00');
 
 
--- Clients
+-- Клиенты
 INSERT INTO clients (admin_id, company_id, name, phone_number, status, created_at)
 SELECT
     owner_id,
     id,
-    'Client ' || id || 'A',
+    'Клиент ' || id || 'А',
     '+7(701)000-' || LPAD(id::text, 2, '0') || '-11',
     'success',
     created_at + INTERVAL '5 days'
-FROM companies WHERE title NOT IN ('LLC Mega Company', 'LLC Almaty IT solutions', 'LLC Qazaq Build', 'LLC Shymkent Trade', 'LLC Agro Farms', 'LLC Zhetysu Fruits', 'LLC Atyrau Fish', 'LLC Semey Auto', 'LLC Turkistan Cotton', 'LLC Almaty Hotels');
+FROM companies WHERE title NOT IN ('ТОО Mega Company', 'ТОО Almaty IT solutions', 'ТОО Qazaq Build', 'ТОО Shymkent Trade', 'ТОО Agro Farms', 'ТОО Zhetysu Fruits', 'ТОО Atyrau Fish', 'ТОО Semey Auto', 'ТОО Turkistan Cotton', 'ТОО Almaty Hotels');
 
--- Unsold
+-- Непродано
 INSERT INTO clients (admin_id, company_id, name, phone_number, status, created_at)
 SELECT
     owner_id,
     id,
-    'Client ' || id || 'B',
+    'Клиент ' || id || 'Б',
     '+7(705)111-' || LPAD(id::text, 2, '0') || '-22',
     'denial',
     created_at + INTERVAL '10 days'
-FROM companies WHERE title IN ('LLC Atyrau Fish', 'LLC Semey Auto', 'LLC Turkistan Cotton', 'LLC Almaty Hotels');
+FROM companies WHERE title IN ('ТОО Atyrau Fish', 'ТОО Semey Auto', 'ТОО Turkistan Cotton', 'ТОО Almaty Hotels');
 
--- Adding current client to company
+-- Добавление активных клиентов в компанию
 INSERT INTO clients (admin_id, company_id, name, phone_number, status, created_at)
-SELECT owner_id, id, 'Active Client 1', '+7(777)555-11-22', 'negotiation', created_at + INTERVAL '2 days'
-FROM companies WHERE title IN ('LLC Mega Company', 'LLC Shymkent Trade');
+SELECT owner_id, id, 'Активный клиент 1', '+7(777)555-11-22', 'negotiation', created_at + INTERVAL '2 days'
+FROM companies WHERE title IN ('ТОО Mega Company', 'ТОО Shymkent Trade');
 
 INSERT INTO clients (admin_id, company_id, name, phone_number, status, created_at)
-SELECT owner_id, id, 'Active Client 2', '+7(707)999-33-44', 'new', created_at + INTERVAL '1 day'
-FROM companies WHERE title IN ('LLC Almaty IT solutions', 'LLC Agro Farms', 'LLC Qazaq Build', 'LLC Zhetysu Fruits');
+SELECT owner_id, id, 'Активный клиент 2', '+7(707)999-33-44', 'new', created_at + INTERVAL '1 day'
+FROM companies WHERE title IN ('ТОО Almaty IT solutions', 'ТОО Agro Farms', 'ТОО Qazaq Build', 'ТОО Zhetysu Fruits');
 
 
--- Transfer to archive
+-- Перенос в архив
 
--- Sold
+-- Продано
 UPDATE companies
 SET
     status = 'sold',
     final_price = price * 0.95,
     archived_at = created_at + INTERVAL '45 days',
     client_id = (SELECT id FROM clients WHERE clients.company_id = companies.id LIMIT 1)
-WHERE title NOT IN ('LLC Mega Company', 'LLC Almaty IT solutions', 'LLC Qazaq Build', 'LLC Shymkent Trade', 'LLC Agro Farms', 'LLC Zhetysu Fruits', 'LLC Atyrau Fish', 'LLC Semey Auto', 'LLC Turkistan Cotton', 'LLC Almaty Hotels');
+WHERE title NOT IN ('ТОО Mega Company', 'ТОО Almaty IT solutions', 'ТОО Qazaq Build', 'ТОО Shymkent Trade', 'ТОО Agro Farms', 'ТОО Zhetysu Fruits', 'ТОО Atyrau Fish', 'ТОО Semey Auto', 'ТОО Turkistan Cotton', 'ТОО Almaty Hotels');
 
--- Unsold
+-- Непродано
 UPDATE companies
 SET
     status = 'unsold',
-    archive_reason = 'Owner decided not to sell the business',
+    archive_reason = 'Владелец передумал продавать бизнес',
     archived_at = created_at + INTERVAL '20 days'
-WHERE title IN ('LLC Atyrau Fish', 'LLC Semey Auto', 'LLC Turkistan Cotton', 'LLC Almaty Hotels');
+WHERE title IN ('ТОО Atyrau Fish', 'ТОО Semey Auto', 'ТОО Turkistan Cotton', 'ТОО Almaty Hotels');

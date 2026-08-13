@@ -1,18 +1,38 @@
+ymaps.ready(init);
+function init(){
+    var officeCoords = [43.247408, 76.868282];
+
+    var myMap = new ymaps.Map("yandexMap", {
+        center: officeCoords,
+        zoom: 16,
+        controls: ['zoomControl']
+    });
+
+    var myPlacemark = new ymaps.Placemark(officeCoords, {
+        hintContent: 'Офис tootrade.kz',
+        balloonContent: 'БЦ Amanat rent, 3 этаж, офис 9'
+    }, {
+        preset: 'islands#blueDotIcon'
+    });
+
+    myMap.geoObjects.add(myPlacemark);
+}
+
 // Dictionaries for mapping
 const regionNames = {
-    almaty: "Almaty", astana: "Astana", shymkent: "Shymkent", abai_region: "Abai region",
-    akmola_region: "Akmola region", aktobe_region: "Aktobe region", almaty_region: "Almaty region",
-    atyrau_region: "Atyrau region", east_kazakhstan_region: "East Kazakhstan region",
-    zhambyl_region: "Zhambyl region", zhetysu_region: "Zhetysu region", west_kazakhstan_region: "West Kazakhstan region",
-    karaganda_region: "Karaganda region", kostanay_region: "Kostanay region", kyzylorda_region: "Kyzylorda region",
-    mangystau_region: "Mangystau region", pavlodar_region: "Pavlodar region", north_kazakhstan_region: "North Kazakhstan region",
-    turkistan_region: "Turkistan region", ulytau_region: "Ulytau region"
+    almaty: "Алматы", astana: "Астана", shymkent: "Шымкент", abai_region: "Абайская область",
+    akmola_region: "Акмолинская область", aktobe_region: "Актюбинская область", almaty_region: "Алматинская область",
+    atyrau_region: "Атырауская область", east_kazakhstan_region: "Восточно-Казахстанская область",
+    zhambyl_region: "Жамбылская область", zhetysu_region: "Область Жетісу", west_kazakhstan_region: "Западно-Казахстанская область",
+    karaganda_region: "Карагандинская область", kostanay_region: "Костанайская область", kyzylorda_region: "Кызылординская область",
+    mangystau_region: "Мангистауская область", pavlodar_region: "Павлодарская область", north_kazakhstan_region: "Северо-Казахстанская область",
+    turkistan_region: "Туркестанская область", ulytau_region: "Область Ұлытау"
 };
 
 const activityNames = {
-    trade: "Trade", services_and_business: "Services and business", production: "Production",
-    professional_activity: "Professional activity", construction: "Construction",
-    agriculture: "Agriculture", project_activity: "Project activity"
+    trade: "Торговля", services_and_business: "Услуги и бизнес", production: "Производство",
+    professional_activity: "Профессиональная деятельность", construction: "Строительство",
+    agriculture: "Сельское хозяйство", project_activity: "Проектная деятельность"
 };
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -24,7 +44,7 @@ function renderZeroCompanies() {
     container.innerHTML = ''
     const zeroComp = document.createElement('div');
     zeroComp.className = 'zero-comp';
-    zeroComp.innerHTML = `<strong>No companies found</strong>`;
+    zeroComp.innerHTML = `<strong>Компании не найдены</strong>`;
     container.appendChild(zeroComp);
     return;
 }
@@ -43,12 +63,11 @@ async function loadPublicCompanies() {
         renderCompanies(companies);
     } catch (error) {
         console.error("Error:", error);
-        document.getElementById('companies-grid').innerHTML = '<p style="color:red;">Failed to load catalog. Please try again later.</p>';
+        document.getElementById('companies-grid').innerHTML = '<p style="color:red;">Не удалось загрузить каталог. Пожалуйста, попробуйте позже.</p>';
     }
 }
 
 let selectedCompanyId = null;
-let selectedCompanyOwnerId = null;
 // Function to render cards
 function renderCompanies(companies) {
     if (!container) return;
@@ -62,7 +81,7 @@ function renderCompanies(companies) {
 
         let licensesHtml = '';
         if (company.licenses) {
-            licensesHtml = `<b>Licenses:</b> ${company.licenses}`;
+            licensesHtml = `<b>Лицензии:</b> ${company.licenses}`;
         }
 
         // 2. Collect the list of taxes from the object
@@ -74,16 +93,16 @@ function renderCompanies(companies) {
                 taxesHtml += `<li>${year} - ${val} KZT</li>`;
             }
         } else {
-            taxesHtml = '<li>No data</li>';
+            taxesHtml = '<li>Нет данных</li>';
         }
         // 3. Collect the list of finances from the object
         let financesHtml = '';
         if (company.finances && Object.keys(company.finances).length > 0) {
             const financeLabels = {
-                sgd: 'SGD',
-                pun: 'PUN',
-                os: 'OS',
-                fot: 'FOT'
+                sgd: 'СГД',
+                pun: 'ПУН',
+                os: 'ОС',
+                fot: 'ФОТ'
             };
             for (const [key, amount] of Object.entries(company.finances)) {
                 if (key in financeLabels) {
@@ -94,7 +113,7 @@ function renderCompanies(companies) {
                 }
             }
         } else {
-            financesHtml = '<li>No data</li>';
+            financesHtml = '<li>Нет данных</li>';
         }
 
         // Translate region and activity using our dictionaries (fallback to raw value if not found)
@@ -109,31 +128,30 @@ function renderCompanies(companies) {
         card.innerHTML = `
         <div class="card-title">${company.title}</div>
         <div class="card-meta">
-            <b>👤Seller:</b> ${company.name || '-'}<br>
-            <b>Phone:</b> ${company.phone_number}<br>
-            <b>OKED:</b> ${company.oked || '—'}<br>
-            <b>Registration:</b> ${displayRegion}<br>
-            <b>Activity type:</b> ${displayActivity}<br>
-            <b>Description:</b> ${company.activity}<br>
+            <b>👤Продавец:</b> ${company.name || '-'}<br>
+            <b>Телефон:</b> ${company.phone_number}<br>
+            <b>ОКЭД:</b> ${company.oked || '—'}<br>
+            <b>Регистрация:</b> ${displayRegion}<br>
+            <b>Вид деятельности:</b> ${displayActivity}<br>
+            <b>Описание:</b> ${company.activity}<br>
             ${licensesHtml}
         </div>
 
-        <div class="card-section-title">Taxes:</div>
+        <div class="card-section-title">Налоги:</div>
         <ul class="card-list">${taxesHtml}</ul>
 
-        <div class="card-section-title">Financial stability:</div>
+        <div class="card-section-title">Финансовая устойчивость:</div>
         <ul class="card-list">${financesHtml}</ul>
 
-        <div class="card-price">Price ${formattedPrice}</div>
+        <div class="card-price">Цена ${formattedPrice}</div>
         
-        <button class="btn btn-green">Submit request</button>
+        <button class="btn btn-green">Оставить заявку</button>
       `;
         // Initialize the request button
         const requestBtn = card.querySelector('.btn-green');
         requestBtn.addEventListener('click', (e) => {
             e.preventDefault();
             selectedCompanyId = company.id;
-            selectedCompanyOwnerId = company.admin_id;
             modal.classList.add('active')
         });
 
@@ -149,7 +167,7 @@ const client_name = document.getElementById('clientName');
 const modal_footer = document.getElementById('modalFooter');
 const errorLabel = document.createElement('div');
 errorLabel.style = 'color:red; position: absolute; left: 5px; font-size: 15px';
-errorLabel.innerHTML = `<span>Please fill in the details!</span>`;
+errorLabel.innerHTML = `<span>Пожалуйста, заполните данные!</span>`;
 
 // Closing the modal window
 function closeModal() {
@@ -249,9 +267,22 @@ if (keepRequestBtn) keepRequestBtn.addEventListener('click', async ()=> {
         showSucessMessage();
     } catch (error) {
         console.error("❌ Network error:", error);
-        alert("Failed to connect to the server. Ensure the Backend is running.");
+        alert("Не удалось подключиться к серверу. Убедитесь, что сервер запущен.");
     }
 });
+
+//MODAL POLITICS WINDOW
+const politicsModal = document.getElementById('politicsModal');
+const openPoliticsModal = document.getElementById('openPoliticsModal');
+const closePoliticsModal = document.getElementById('closePoliticsModal');
+openPoliticsModal.addEventListener('click', (e) => {
+    e.preventDefault();
+    politicsModal.classList.add('active');
+});
+closePoliticsModal.addEventListener('click', (e) => {
+    e.preventDefault();
+    politicsModal.classList.remove('active');
+})
 
 // --- FORMATTING LOGIC ---
 //Phone number mask
@@ -447,7 +478,7 @@ document.getElementById('applyFiltersBtn').addEventListener('click', async () =>
         const result = await response.json();
         console.log("✅ Server response:", result);
         if (!result.companies || result.companies.length === 0) {
-            alert('No companies found');
+            alert('Компании не найдены');
             return renderZeroCompanies();
         }
         // Update the page
@@ -455,7 +486,7 @@ document.getElementById('applyFiltersBtn').addEventListener('click', async () =>
         renderCompanies(result.companies);
     } catch (error) {
         console.error("❌ Network error:", error);
-        alert("Failed to connect to the server. Ensure the Backend is running.");
+        alert("Не удалось подключиться к серверу. Убедитесь, что сервер запущен.");
     }
 });
 
@@ -471,7 +502,7 @@ document.getElementById('resetFiltersBtn').addEventListener('click', () => {
     document.querySelector('.radio-group input[value="all"]').checked = true;
     // Reset slider
     priceSlider.noUiSlider.reset();
-    alert('Filters reset');
+    alert('Фильтры сброшены');
     closeBtn.click();
     loadPublicCompanies();
 });

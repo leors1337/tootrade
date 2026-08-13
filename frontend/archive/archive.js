@@ -1,18 +1,18 @@
 // Dictionaries for mapping
 const regionNames = {
-    almaty: "Almaty", astana: "Astana", shymkent: "Shymkent", abai_region: "Abai region",
-    akmola_region: "Akmola region", aktobe_region: "Aktobe region", almaty_region: "Almaty region",
-    atyrau_region: "Atyrau region", east_kazakhstan_region: "East Kazakhstan region",
-    zhambyl_region: "Zhambyl region", zhetysu_region: "Zhetysu region", west_kazakhstan_region: "West Kazakhstan region",
-    karaganda_region: "Karaganda region", kostanay_region: "Kostanay region", kyzylorda_region: "Kyzylorda region",
-    mangystau_region: "Mangystau region", pavlodar_region: "Pavlodar region", north_kazakhstan_region: "North Kazakhstan region",
-    turkistan_region: "Turkistan region", ulytau_region: "Ulytau region"
+    almaty: "Алматы", astana: "Астана", shymkent: "Шымкент", abai_region: "Абайская область",
+    akmola_region: "Акмолинская область", aktobe_region: "Актюбинская область", almaty_region: "Алматинская область",
+    atyrau_region: "Атырауская область", east_kazakhstan_region: "Восточно-Казахстанская область",
+    zhambyl_region: "Жамбылская область", zhetysu_region: "Область Жетісу", west_kazakhstan_region: "Западно-Казахстанская область",
+    karaganda_region: "Карагандинская область", kostanay_region: "Костанайская область", kyzylorda_region: "Кызылординская область",
+    mangystau_region: "Мангистауская область", pavlodar_region: "Павлодарская область", north_kazakhstan_region: "Северо-Казахстанская область",
+    turkistan_region: "Туркестанская область", ulytau_region: "Область Ұлытау"
 };
 
 const activityNames = {
-    trade: "Trade", services_and_business: "Services and business", production: "Production",
-    professional_activity: "Professional activity", construction: "Construction",
-    agriculture: "Agriculture", project_activity: "Project activity"
+    trade: "Торговля", services_and_business: "Услуги и бизнес", production: "Производство",
+    professional_activity: "Профессиональная деятельность", construction: "Строительство",
+    agriculture: "Сельское хозяйство", project_activity: "Проектная деятельность"
 };
 
 const container = document.getElementById('companiesContainer');
@@ -40,7 +40,7 @@ function drawZeroCompanies() {
     container.innerHTML = ''
     const zeroComp = document.createElement('div');
     zeroComp.className = 'zero-comp';
-    zeroComp.innerHTML = `<strong>No companies found</strong>`;
+    zeroComp.innerHTML = `<strong>Компании не найдены</strong>`;
     container.appendChild(zeroComp);
     return;
 }
@@ -67,7 +67,7 @@ async function loadProfile() {
         console.log("👤Authorized user:", admin.name, admin.surname);
         const profileCard = document.createElement('div')
         profileCard.style = 'cursor: pointer';
-        profileCard.innerHTML = `<strong>${admin.name} ${admin.surname}</strong> - LLC Broker System`;
+        profileCard.innerHTML = `<strong>${admin.name} ${admin.surname}</strong> - Система брокеров ТОО`;
 
         const headerElement = document.querySelector('.user-profile');
         if (headerElement) {
@@ -146,12 +146,12 @@ async function populateSellersSelect(selectId, mode = "modal", selectedSellerId 
 
     if (mode === "modal") {
         selectElement.innerHTML = `
-            <option value="" disabled ${!selectedSellerId ? 'selected' : ''}>Choose a seller...</option>
-            <option value="new">➕ Create a new seller</option>
+            <option value="" disabled ${!selectedSellerId ? 'selected' : ''}>Выберите продавца...</option>
+            <option value="new">➕ Создать нового продавца</option>
         `;
     } else if (mode === "filter") {
         selectElement.innerHTML = `
-            <option value="all" ${!selectedSellerId || selectedSellerId === 'all' ? 'selected' : ''}>All sellers</option>
+            <option value="all" ${!selectedSellerId || selectedSellerId === 'all' ? 'selected' : ''}>Все продавцы</option>
         `;
     }
 
@@ -235,11 +235,11 @@ function drawCompanies(companies, clients, sellers) {
     companies.forEach(company => {
         // 1. Format the price (1200000 -> 1 200 000)
         const formattedPrice = Number(company.price).toLocaleString('ru-RU') + ' KZT';
-        const formattedFinalPrice = company.final_price ? Number(company.final_price).toLocaleString('ru-RU') + ' KZT' : ' UNSOLD';
+        const formattedFinalPrice = company.final_price ? Number(company.final_price).toLocaleString('ru-RU') + ' KZT' : ' НЕ ПРОДАНО';
 
         let licensesHtml = '';
         if (company.licenses) {
-            licensesHtml = `<b>Licenses:</b> ${company.licenses}`;
+            licensesHtml = `<b>Лицензии:</b> ${company.licenses}`;
         }
 
         // 2. Collect the list of taxes from the object
@@ -251,16 +251,16 @@ function drawCompanies(companies, clients, sellers) {
                 taxesHtml += `<li>${year} - ${val} KZT</li>`;
             }
         } else {
-            taxesHtml = '<li>No data</li>';
+            taxesHtml = '<li>Нет данных</li>';
         }
         // 3. Collect the list of finances from the object
         let financesHtml = '';
         if (company.finances && Object.keys(company.finances).length > 0) {
             const financeLabels = {
-                sgd: 'SGD',
-                pun: 'PUN',
-                os: 'OS',
-                fot: 'FOT'
+                sgd: 'СГД',
+                pun: 'ПУН',
+                os: 'ОС',
+                fot: 'ФОТ'
             };
             for (const [key, amount] of Object.entries(company.finances)) {
                 if (key in financeLabels) {
@@ -271,7 +271,7 @@ function drawCompanies(companies, clients, sellers) {
                 }
             }
         } else {
-            financesHtml = '<li>No data</li>';
+            financesHtml = '<li>Нет данных</li>';
         }
 
         const companyClients = clients.filter(client => client.company_id === company.id);
@@ -289,7 +289,7 @@ function drawCompanies(companies, clients, sellers) {
         if (buyer) {
             buyerHtml = `${buyer.name} ${buyer.phone_number}`;
         } else {
-            buyerHtml = `No buyer`;
+            buyerHtml = `Нет покупателя`;
         }
 
         // 4. Create the card itself and insert our collected data
@@ -300,48 +300,48 @@ function drawCompanies(companies, clients, sellers) {
             card.classList.add('sold');
             archiveHtml = `
                 <div class="card-meta">
-                    <b>Added to archive:</b> ${formatDate(company.archived_at)}<br>
-                    <b>Buyer:</b> ${buyerHtml}<br>
-                    <b>Price at posting:</b> ${formattedPrice}<br>
+                    <b>Добавлено в архив:</b> ${formatDate(company.archived_at)}<br>
+                    <b>Покупатель:</b> ${buyerHtml}<br>
+                    <b>Цена при размещении:</b> ${formattedPrice}<br>
                 </div>
-                <div class="card-price">Final Price: ${formattedFinalPrice}</div>
+                <div class="card-price">Итоговая цена: ${formattedFinalPrice}</div>
             `;
         } else if (company.status === "unsold") {
             card.classList.add('unsold');
             archiveHtml = `
                 <div class="card-meta">
-                    <b>Added to archive:</b> ${formatDate(company.archived_at)}
-                    <b>Archivation reason:</b> ${company.archive_reason}<br>
+                    <b>Добавлено в архив:</b> ${formatDate(company.archived_at)}
+                    <b>Причина архивации:</b> ${company.archive_reason}<br>
                 </div>
-                <div class="card-price">Price: ${formattedPrice}</div>
+                <div class="card-price">Цена: ${formattedPrice}</div>
             `;
         }
         card.dataset.id = company.id;
         card.innerHTML = `
             <div class="card-title">${company.title}</div>
             <div class="card-meta">
-                <b>Created at:</b> ${formatDate(company.created_at)}<br>
-                <b>OKED:</b> ${company.oked || '—'}<br>
-                <b>Registration:</b> ${displayRegion}<br>
-                <b>Activity type:</b> ${displayActivity}<br>
-                <b>Description:</b> ${company.activity}<br>
+                <b>Создано:</b> ${formatDate(company.created_at)}<br>
+                <b>ОКЭД:</b> ${company.oked || '—'}<br>
+                <b>Регистрация:</b> ${displayRegion}<br>
+                <b>Вид деятельности:</b> ${displayActivity}<br>
+                <b>Описание:</b> ${company.activity}<br>
                 ${licensesHtml}
             </div>
     
-            <div class="card-section-title">Taxes:</div>
+            <div class="card-section-title">Налоги:</div>
             <ul class="card-list">${taxesHtml}</ul>
     
-            <div class="card-section-title">Financial stability:</div>
+            <div class="card-section-title">Финансовая устойчивость:</div>
             <ul class="card-list">${financesHtml}</ul>
             
-            <div class="card-section-title">Company's seller:</div>
+            <div class="card-section-title">Продавец компании:</div>
             <div class="card-meta">
-                <b>Seller's name:</b> ${companySeller.name}<br>
-                <b>Seller's surname:</b> ${companySeller.surname}<br>
-                <b>Seller's phone:</b> ${companySeller.phone_number} <br>
+                <b>Имя продавца:</b> ${companySeller.name}<br>
+                <b>Фамилия продавца:</b> ${companySeller.surname}<br>
+                <b>Телефон продавца:</b> ${companySeller.phone_number} <br>
             </div>
             
-            <div class="card-section-title">Archive log</div>
+            <div class="card-section-title">История архивации</div>
             ${archiveHtml}
         `;
 
@@ -349,7 +349,7 @@ function drawCompanies(companies, clients, sellers) {
         const badge = document.createElement('div');
         badge.className = 'requests-badge';
         badge.innerHTML = `
-            <span>Requests: ${companyClients.length}</span>
+            <span>Заявки: ${companyClients.length}</span>
             <span class="badge-arrow">▲</span>
         `;
 
@@ -381,15 +381,15 @@ function drawCompanies(companies, clients, sellers) {
         popover.className = 'clients-popover';
 
         const statusNames = {
-            'new': 'New request',
-            'negotiation': 'Negotiation',
-            'work': 'In progress',
-            'success': 'Successful deal',
-            'denial': 'Denial'
+            'new': 'Новая заявка',
+            'negotiation': 'Переговоры',
+            'work': 'В работе',
+            'success': 'Успешная сделка',
+            'denial': 'Отказ'
         };
 
         if (companyClients.length === 0) {
-            popover.innerHTML = `<div class="popover-empty">No requests yet</div>`;
+            popover.innerHTML = `<div class="popover-empty">Пока нет заявок</div>`;
         } else {
             let clientsHtml = companyClients.map(client => `
                 <div class="popover-client-item" data-id="${client.id}">
@@ -400,35 +400,35 @@ function drawCompanies(companies, clients, sellers) {
                     <div class="custom-status-select" data-id="${client.id}" data-value="${client.status}">
                         <div class="status-header status-${client.status}">
                             <div class="status-dot"></div>
-                            <span class="status-text">${statusNames[client.status] || 'New request'}</span>
+                            <span class="status-text">${statusNames[client.status] || 'Новая заявка'}</span>
                             <svg class="status-arrow" width="10" height="6" viewBox="0 0 10 6" fill="none" xmlns="http://www.w3.org/2000/svg">
                                 <path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
                             </svg>
                         </div>
                         <div class="status-menu">
                             <div class="status-option" data-value="new">
-                                <div class="status-dot dot-new"></div>New request
+                                <div class="status-dot dot-new"></div>Новая заявка
                             </div>
                             <div class="status-option" data-value="negotiation">
-                                <div class="status-dot dot-negotiation"></div>Negotiation
+                                <div class="status-dot dot-negotiation"></div>Переговоры
                             </div>
                             <div class="status-option" data-value="work">
-                                <div class="status-dot dot-work"></div>In progress
+                                <div class="status-dot dot-work"></div>В работе
                             </div>
                             <div class="status-option" data-value="success">
-                                <div class="status-dot dot-success"></div>Successful deal
+                                <div class="status-dot dot-success"></div>Успешная сделка
                             </div>
                             <div class="status-option" data-value="denial">
-                                <div class="status-dot dot-denial"></div>Denial
+                                <div class="status-dot dot-denial"></div>Отказ
                             </div>
                         </div>
                     </div>
                     <button class="open-notes-btn" id="openNotesBtn">
-                    Notes <i class="far fa-file-alt"></i>
+                    Заметки <i class="far fa-file-alt"></i>
                     </button>
                     <div class="notes-popover" data-id="${client.id}">
                         <div class="notes-header">
-                            <h3>Client Notes</h3>
+                            <h3>Заметки о клиенте</h3>
                             <button class="close-notes-btn">✖️</button> 
                         </div>
                         
@@ -436,8 +436,8 @@ function drawCompanies(companies, clients, sellers) {
                         </div>
                         
                         <div class="notes-input-area">
-                            <textarea class="textarea" placeholder="Enter note text..."></textarea>
-                            <button class="save-note-btn">Save</button>
+                            <textarea class="textarea" placeholder="Введите текст заметки..."></textarea>
+                            <button class="save-note-btn">Сохранить</button>
                         </div>
                     </div>
                 </div>
@@ -535,7 +535,7 @@ function drawCompanies(companies, clients, sellers) {
                                 console.error("❌ Network error:", error);
                                 // Rollback on network failure
                                 updateVisuals(tempStatusValue, tempStatusText);
-                                alert("Failed to connect to the server. Ensure the Backend is running.");
+                                alert("Не удалось подключиться к серверу. Убедитесь, что сервер запущен.");
                             }
                         });
                     });
@@ -595,7 +595,10 @@ function drawCompanies(companies, clients, sellers) {
                     if (noteText.trim() === '') return;
 
                     const now = new Date();
-                    const timeString = formatDate(now);
+                    const timeString = now.toLocaleDateString('ru-RU', {
+                        day: '2-digit', month: '2-digit', year: 'numeric',
+                        hour: '2-digit', minute: '2-digit'
+                    });
 
                     currentClient.notes.push({ time: timeString, note: noteText });
 
@@ -625,7 +628,7 @@ function drawCompanies(companies, clients, sellers) {
                         console.log('✅ Server response:', result);
                     } catch (error) {
                         console.error("❌ Network error:", error);
-                        alert("Failed to connect to the server. Ensure the Backend is running.");
+                        alert("Не удалось подключиться к серверу. Убедитесь, что сервер запущен.");
                     }
                 });
             });
@@ -828,7 +831,7 @@ document.getElementById('applyFiltersBtn').addEventListener('click', async () =>
         drawCompanies(result.companies, clients, sellers);
     } catch (error) {
         console.error("❌ Network error:", error);
-        alert("Failed to connect to the server. Ensure the Backend is running.");
+        alert("Не удалось подключиться к серверу. Убедитесь, что сервер запущен.");
     }
 });
 
@@ -892,8 +895,8 @@ if (addTaxBtn) {
         row.style.display = 'flex'; row.style.gap = '10px'; row.style.marginBottom = '10px';
 
         row.innerHTML = `
-          <input type="number" inputmode="numeric" class="dyn-key form-control" placeholder="Year (e.g., 2022)" style="width: 30%;">
-          <input type="text" inputmode="numeric" class="dyn-value form-control format-kzt" placeholder="Amount in KZT" style="flex-grow: 1;">
+          <input type="number" inputmode="numeric" class="dyn-key form-control" placeholder="Год (напр., 2022)" style="width: 30%;">
+          <input type="text" inputmode="numeric" class="dyn-value form-control format-kzt" placeholder="Сумма в ₸" style="flex-grow: 1;">
           <button type="button" class="btn btn-red remove-row-btn" style="padding: 8px 12px;"><i class="fas fa-trash"></i></button>
         `;
         row.querySelector('.remove-row-btn').addEventListener('click', () => row.remove());
@@ -911,13 +914,13 @@ if (addFinanceBtn) {
 
         row.innerHTML = `
           <select class="dyn-key form-control" style="width: 30%;">
-            <option value="" disabled selected>Indicator</option>
-            <option value="sgd">SGD</option>
-            <option value="pun">PUN</option>
-            <option value="os">OS</option>
-            <option value="fot">FOT</option>
+            <option value="" disabled selected>Показатель</option>
+            <option value="sgd">СГД</option>
+            <option value="pun">ПУН</option>
+            <option value="os">ОС</option>
+            <option value="fot">ФОТ</option>
           </select>
-          <input type="text" inputmode="numeric" class="dyn-value form-control format-kzt" placeholder="Amount in KZT" style="flex-grow: 1;" disabled>
+          <input type="text" inputmode="numeric" class="dyn-value form-control format-kzt" placeholder="Сумма в ₸" style="flex-grow: 1;" disabled>
           <button type="button" class="btn btn-red remove-row-btn" style="padding: 8px 12px;"><i class="fas fa-trash"></i></button>
         `;
 
@@ -933,12 +936,12 @@ if (addFinanceBtn) {
                 inputEl.classList.remove('format-kzt');
                 inputEl.classList.add('format-percent');
                 inputEl.setAttribute('inputmode', 'decimal');
-                inputEl.placeholder = 'E.g., 5.3 (%)';
+                inputEl.placeholder = 'Напр., 5.3 (%)';
             } else {
                 inputEl.classList.remove('format-percent');
                 inputEl.classList.add('format-kzt');
                 inputEl.setAttribute('inputmode', 'numeric');
-                inputEl.placeholder = 'Amount in KZT';
+                inputEl.placeholder = 'Сумма в ₸';
             }
         });
 
@@ -1022,24 +1025,24 @@ if (saveCompanyBtn) {
         // Validation block
         const errors = [];
 
-        if (!newCompanyData.title.trim()) errors.push("- LLC name");
-        if (!newCompanyData.oked.trim()) errors.push("- OKED");
-        if (!newCompanyData.region) errors.push("- Region");
-        if (!newCompanyData.realactivity) errors.push("- Type of activity");
-        if (!newCompanyData.activity.trim()) errors.push("-  Description");
-        if (!newCompanyData.price || isNaN(newCompanyData.price)) errors.push("- Price of company");
+        if (!newCompanyData.title.trim()) errors.push("- Название ТОО");
+        if (!newCompanyData.oked.trim()) errors.push("- ОКЭД");
+        if (!newCompanyData.region) errors.push("- Регион");
+        if (!newCompanyData.realactivity) errors.push("- Вид деятельности");
+        if (!newCompanyData.activity.trim()) errors.push("- Описание");
+        if (!newCompanyData.price || isNaN(newCompanyData.price)) errors.push("- Цена компании");
 
         // Sellers validation block
         if (!selectedSellerOption) {
-            errors.push("- Choose the seller or create new");
+            errors.push("- Выберите продавца или создайте нового");
         } else if (selectedSellerOption === 'new' || requestSellerUrl) {
-            if (!newSellerData.name.trim()) errors.push("- Name of seller");
-            if (!newSellerData.surname.trim()) errors.push("- Surname of seller");
-            if (!newSellerData.phone_number.trim()) errors.push("- Phone number of seller");
+            if (!newSellerData.name.trim()) errors.push("- Имя продавца");
+            if (!newSellerData.surname.trim()) errors.push("- Фамилия продавца");
+            if (!newSellerData.phone_number.trim()) errors.push("- Номер телефона продавца");
         }
 
         if (errors.length > 0) {
-            alert("Please, fill in the next fields:\n\n" + errors.join('\n'));
+            alert("Пожалуйста, заполните следующие поля:\n\n" + errors.join('\n'));
             return;
         }
 
@@ -1074,11 +1077,11 @@ if (saveCompanyBtn) {
                     if (!responseSeller.ok) {
                         const errorData = await responseSeller.json();
                         console.error("❌ Server error:", errorData);
-                        alert("Server returned an error. Check console.");
+                        alert("Сервер вернул ошибку. Проверьте консоль.");
                     }
                 }
                 console.log("✅ Server response:", result);
-                alert("Data updated!");
+                alert("Данные обновлены!");
                 // Close the form
                 closeModal();
                 // Update the page
@@ -1086,11 +1089,11 @@ if (saveCompanyBtn) {
             } else {
                 const errorData = await response.json();
                 console.error("❌ Server error:", errorData);
-                alert("Server returned an error. Check console.");
+                alert("Сервер вернул ошибку. Проверьте консоль.");
             }
         } catch (error) {
             console.error("❌ Network error:", error);
-            alert("Failed to connect to the server. Ensure the Backend is running.");
+            alert("Не удалось подключиться к серверу. Убедитесь, что сервер запущен.");
         }
     });
 }
@@ -1106,7 +1109,7 @@ function resetDeleteMode() {
     if (deleteCompanyBtn) {
         deleteCompanyBtn.classList.remove('btn-gray-deleteCompany');
         deleteCompanyBtn.classList.add('btn-red');
-        deleteCompanyBtn.textContent = 'Delete company';
+        deleteCompanyBtn.textContent = 'Удалить компанию';
     }
 }
 
@@ -1115,7 +1118,7 @@ function resetUnarchiveMode() {
     if (unarchiveCompanyBtn) {
         unarchiveCompanyBtn.classList.remove('btn-gray-unarchiveCompany');
         unarchiveCompanyBtn.classList.add('btn-blue');
-        unarchiveCompanyBtn.textContent = 'Return to catalog';
+        unarchiveCompanyBtn.textContent = 'Вернуть в каталог';
     }
 }
 
@@ -1123,7 +1126,7 @@ if (deleteCompanyBtn) {
     deleteCompanyBtn.addEventListener('click', () => {
         if (!isDeleteMode) {
             isDeleteMode = true;
-            deleteCompanyBtn.textContent = 'Cancel deletion';
+            deleteCompanyBtn.textContent = 'Отменить удаление';
             deleteCompanyBtn.classList.remove('btn-red');
             deleteCompanyBtn.classList.add('btn-gray-deleteCompany');
             resetUnarchiveMode();
@@ -1137,7 +1140,7 @@ if (unarchiveCompanyBtn) {
     unarchiveCompanyBtn.addEventListener('click', () => {
         if (!isUnarchiveMode) {
             isUnarchiveMode = true;
-            unarchiveCompanyBtn.textContent = 'Cancel returning';
+            unarchiveCompanyBtn.textContent = 'Отменить возврат';
             unarchiveCompanyBtn.classList.remove('btn-blue');
             unarchiveCompanyBtn.classList.add('btn-gray-unarchiveCompany');
             resetDeleteMode();
@@ -1155,7 +1158,7 @@ if (container) {
             // Editing companies
             if (isDeleteMode) {
                 // Delete company
-                const isConfirmed = confirm('Are you sure you want to delete this company?');
+                const isConfirmed = confirm('Вы уверены, что хотите удалить эту компанию?');
                 if (isConfirmed) {
                     console.log('Deleting company with ID: ', companyId)
                     try {
@@ -1165,23 +1168,23 @@ if (container) {
                         });
                         // Check if server successfully accepted data (status 200-299)
                         if (response.ok) {
-                            alert("LLC successfully deleted!");
+                            alert("ТОО успешно удалено!");
                             // Update the page
                             await loadContent();
                             deleteCompanyBtn.click();
                         } else {
                             const errorData = await response.json();
                             console.error("❌ Server error:", errorData);
-                            alert("Server returned an error. Check console.");
+                            alert("Сервер вернул ошибку. Проверьте консоль.");
                         }
                     } catch (error) {
                         console.error("❌ Network error:", error);
-                        alert("Failed to connect to the server. Ensure the Backend is running.");
+                        alert("Не удалось подключиться к серверу. Убедитесь, что сервер запущен.");
                     }
                 }
             }
             else if (isUnarchiveMode) {
-                const isConfirmed = confirm('Are you sure you want to return this company to active catalog?');
+                const isConfirmed = confirm('Вы уверены, что хотите вернуть эту компанию в активный каталог?');
                 if (isConfirmed) {
                     try {
                         const response = await fetch(`/api/admin/companies/unarchive/${companyId}`, {
@@ -1190,15 +1193,15 @@ if (container) {
                         });
 
                         if (response.ok) {
-                            alert("Company successfully returned to catalog!");
+                            alert("Компания успешно возвращена в каталог!");
                             resetUnarchiveMode();
                             await loadContent();
                         } else {
-                            alert("Server returned an error. Check console.");
+                            alert("Сервер вернул ошибку. Проверьте консоль.");
                         }
                     } catch (error) {
                         console.log(error);
-                        alert("Failed to connect to the server.");
+                        alert("Не удалось подключиться к серверу.");
                     }
                 }
             }
@@ -1256,7 +1259,7 @@ if (container) {
                                 financeValue.classList.remove('format-kzt');
                                 financeValue.classList.add('format-percent');
                                 financeValue.setAttribute('inputmode', 'decimal');
-                                financeValue.placeholder = 'E.g., 5.3 (%)';
+                                financeValue.placeholder = 'Напр., 5.3 (%)';
                             }
                             financeValue.disabled = false;
                             financeValue.value = Number(companyData.finances[companyFinance]);
@@ -1270,11 +1273,11 @@ if (container) {
                     } else {
                         const errorData = await response.json();
                         console.error("❌ Server error:", errorData);
-                        alert("Server returned an error. Check console.");
+                        alert("Сервер вернул ошибку. Проверьте консоль.");
                     }
                 } catch (error) {
                     console.error("❌ Network error:", error);
-                    alert("Failed to connect to the server. Ensure the Backend is running.");
+                    alert("Не удалось подключиться к серверу. Убедитесь, что сервер запущен.");
                 }
             }
         }

@@ -63,7 +63,7 @@ class BasicLoginForm {
         } catch (error) {
             // Show error notification
             console.error("Error", error);
-            alert("Invalid credentials entered");
+            alert("Введены неверные учетные данные");
             this.emailInput.value = '';
             this.emailInput.classList.remove('has-value');
             this.passwordInput.value = '';

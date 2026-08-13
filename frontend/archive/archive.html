@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ru">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Archive</title>
+    <title>Архив</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/noUiSlider/15.7.1/nouislider.min.css">
     <link rel="stylesheet" href="archive.css">
@@ -16,114 +16,114 @@
         <span class="sidebar-brand-accent">too</span><span class="sidebar-brand-logo">trade</span>
     </div>
     <div class="sidebar-filters">
-        <div class="filter-header"><i class="fas fa-filter"></i> Filters</div>
+        <div class="filter-header"><i class="fas fa-filter"></i> Фильтры</div>
         <div class="filter-group">
-            <label class="filter-label">Status</label>
+            <label class="filter-label">Статус</label>
             <div class="radio-group">
-                <label><input type="radio" name="status" value="all" checked> All companies</label>
-                <label><input type="radio" name="status" value="sold"> Sold companies only</label>
-                <label><input type="radio" name="status" value="unsold"> Unsold companies only</label>
+                <label><input type="radio" name="status" value="all" checked> Все компании</label>
+                <label><input type="radio" name="status" value="sold"> Только проданные</label>
+                <label><input type="radio" name="status" value="unsold"> Только непроданные</label>
             </div>
         </div>
         <div class="filter-group">
-            <label class="filter-label">Seller</label>
+            <label class="filter-label">Продавец</label>
             <select id="filterSellerSelect" class="filter-input">
-                <option value="all">All sellers</option>
+                <option value="all">Все продавцы</option>
             </select>
         </div>
         <div class="filter-group">
-            <label class="filter-label">Region</label>
+            <label class="filter-label">Регион</label>
             <select id="regionSelect" class="filter-input">
-                <option value="all" selected>All regions</option>
-                <option value="almaty">Almaty</option>
-                <option value="astana">Astana</option>
-                <option value="shymkent">Shymkent</option>
-                <option value="abai_region">Abai region</option>
-                <option value="akmola_region">Akmola region</option>
-                <option value="aktobe_region">Aktobe region</option>
-                <option value="almaty_region">Almaty region</option>
-                <option value="atyrau_region">Atyrau region</option>
-                <option value="east_kazakhstan_region">East Kazakhstan region</option>
-                <option value="zhambyl_region">Zhambyl region</option>
-                <option value="zhetysu_region">Zhetysu region</option>
-                <option value="west_kazakhstan_region">West Kazakhstan region</option>
-                <option value="karaganda_region">Karaganda region</option>
-                <option value="kostanay_region">Kostanay region</option>
-                <option value="kyzylorda_region">Kyzylorda region</option>
-                <option value="mangystau_region">Mangystau region</option>
-                <option value="pavlodar_region">Pavlodar region</option>
-                <option value="north_kazakhstan_region">North Kazakhstan region</option>
-                <option value="turkistan_region">Turkistan region</option>
-                <option value="ulytau_region">Ulytau region</option>
+                <option value="all" selected>Все регионы</option>
+                <option value="almaty">Алматы</option>
+                <option value="astana">Астана</option>
+                <option value="shymkent">Шымкент</option>
+                <option value="abai_region">Абайская область</option>
+                <option value="akmola_region">Акмолинская область</option>
+                <option value="aktobe_region">Актюбинская область</option>
+                <option value="almaty_region">Алматинская область</option>
+                <option value="atyrau_region">Атырауская область</option>
+                <option value="east_kazakhstan_region">Восточно-Казахстанская область</option>
+                <option value="zhambyl_region">Жамбылская область</option>
+                <option value="zhetysu_region">Область Жетісу</option>
+                <option value="west_kazakhstan_region">Западно-Казахстанская область</option>
+                <option value="karaganda_region">Карагандинская область</option>
+                <option value="kostanay_region">Костанайская область</option>
+                <option value="kyzylorda_region">Кызылординская область</option>
+                <option value="mangystau_region">Мангистауская область</option>
+                <option value="pavlodar_region">Павлодарская область</option>
+                <option value="north_kazakhstan_region">Северо-Казахстанская область</option>
+                <option value="turkistan_region">Туркестанская область</option>
+                <option value="ulytau_region">Область Ұлытау</option>
             </select>
         </div>
         <div class="filter-group">
-            <label class="filter-label">Type of activity</label>
+            <label class="filter-label">Вид деятельности</label>
             <div class="checkbox-group" id="realActivitySelect">
-                <label><input type="checkbox" value="trade"> Trade</label>
-                <label><input type="checkbox" value="services_and_business"> Services and business</label>
-                <label><input type="checkbox" value="production"> Production</label>
-                <label><input type="checkbox" value="professional_activity"> Professional activity</label>
-                <label><input type="checkbox" value="construction"> Construction</label>
-                <label><input type="checkbox" value="agriculture"> Agriculture</label>
-                <label><input type="checkbox" value="project_activity"> Project activity</label>
+                <label><input type="checkbox" value="trade"> Торговля</label>
+                <label><input type="checkbox" value="services_and_business"> Услуги и бизнес</label>
+                <label><input type="checkbox" value="production"> Производство</label>
+                <label><input type="checkbox" value="professional_activity"> Профессиональная деятельность</label>
+                <label><input type="checkbox" value="construction"> Строительство</label>
+                <label><input type="checkbox" value="agriculture"> Сельское хозяйство</label>
+                <label><input type="checkbox" value="project_activity"> Проектная деятельность</label>
             </div>
         </div>
         <div class="filter-group">
-            <label class="filter-label">Price (₸)</label>
+            <label class="filter-label">Цена (₸)</label>
             <div class="range-inputs">
-                <input type="text" inputmode="numeric" id="filter-price-min" class="filter-input format-kzt" placeholder="From">
+                <input type="text" inputmode="numeric" id="filter-price-min" class="filter-input format-kzt" placeholder="От">
                 <span style="color: #78909c;">-</span>
-                <input type="text" inputmode="numeric" id="filter-price-max" class="filter-input format-kzt" placeholder="To">
+                <input type="text" inputmode="numeric" id="filter-price-max" class="filter-input format-kzt" placeholder="До">
             </div>
             <div id="filter-price-slider" style="margin-top: 20px; margin-bottom: 10px;"></div>
         </div>
         <div class="filter-group">
-            <label class="filter-label">License availability</label>
+            <label class="filter-label">Наличие лицензии</label>
             <div class="radio-group">
-                <label><input type="radio" name="license" value="all" checked> All companies</label>
-                <label><input type="radio" name="license" value="yes"> With license only</label>
-                <label><input type="radio" name="license" value="no"> Without license</label>
+                <label><input type="radio" name="license" value="all" checked> Все компании</label>
+                <label><input type="radio" name="license" value="yes"> Только с лицензией</label>
+                <label><input type="radio" name="license" value="no"> Без лицензии</label>
             </div>
         </div>
         <div class="filter-group">
-            <label class="filter-label">Financial stability</label>
+            <label class="filter-label">Финансовая устойчивость</label>
             <div class="finance-subgroup">
-                <span class="mini-label">SGD (₸)</span>
+                <span class="mini-label">СГД (₸)</span>
                 <div class="range-inputs">
-                    <input type="text" inputmode="numeric" id="filter-sgd-min" class="filter-input format-kzt" placeholder="From">
+                    <input type="text" inputmode="numeric" id="filter-sgd-min" class="filter-input format-kzt" placeholder="От">
                     <span style="color: #78909c;">-</span>
-                    <input type="text" inputmode="numeric" id="filter-sgd-max" class="filter-input format-kzt" placeholder="To">
+                    <input type="text" inputmode="numeric" id="filter-sgd-max" class="filter-input format-kzt" placeholder="До">
                 </div>
             </div>
             <div class="finance-subgroup">
-                <span class="mini-label">PUN (%)</span>
+                <span class="mini-label">ПУН (%)</span>
                 <div class="range-inputs">
-                    <input type="text" inputmode="decimal" id="filter-pun-min" class="filter-input format-percent" placeholder="From (e.g. 5.3)">
+                    <input type="text" inputmode="decimal" id="filter-pun-min" class="filter-input format-percent" placeholder="От (напр. 5.3)">
                     <span style="color: #78909c;">-</span>
-                    <input type="text" inputmode="decimal" id="filter-pun-max" class="filter-input format-percent" placeholder="To">
+                    <input type="text" inputmode="decimal" id="filter-pun-max" class="filter-input format-percent" placeholder="До">
                 </div>
             </div>
             <div class="finance-subgroup">
-                <span class="mini-label">OS (₸)</span>
+                <span class="mini-label">ОС (₸)</span>
                 <div class="range-inputs">
-                    <input type="text" inputmode="numeric" id="filter-os-min" class="filter-input format-kzt" placeholder="From">
+                    <input type="text" inputmode="numeric" id="filter-os-min" class="filter-input format-kzt" placeholder="От">
                     <span style="color: #78909c;">-</span>
-                    <input type="text" inputmode="numeric" id="filter-os-max" class="filter-input format-kzt" placeholder="To">
+                    <input type="text" inputmode="numeric" id="filter-os-max" class="filter-input format-kzt" placeholder="До">
                 </div>
             </div>
             <div class="finance-subgroup">
-                <span class="mini-label">FOT (₸)</span>
+                <span class="mini-label">ФОТ (₸)</span>
                 <div class="range-inputs">
-                    <input type="text" inputmode="numeric" id="filter-fot-min" class="filter-input format-kzt" placeholder="From">
+                    <input type="text" inputmode="numeric" id="filter-fot-min" class="filter-input format-kzt" placeholder="От">
                     <span style="color: #78909c;">-</span>
-                    <input type="text" inputmode="numeric" id="filter-fot-max" class="filter-input format-kzt" placeholder="To">
+                    <input type="text" inputmode="numeric" id="filter-fot-max" class="filter-input format-kzt" placeholder="До">
                 </div>
             </div>
         </div>
         <div class="filter-actions">
-            <button class="btn-yellow" id="applyFiltersBtn"><i class="fas fa-search"></i> Show results</button>
-            <button class="btn-gray-dark" id="resetFiltersBtn">Reset</button>
+            <button class="btn-yellow" id="applyFiltersBtn"><i class="fas fa-search"></i> Показать результаты</button>
+            <button class="btn-gray-dark" id="resetFiltersBtn">Сбросить</button>
         </div>
     </div>
 </aside>
@@ -134,36 +134,36 @@
 
         <div class="topbar-nav">
             <a href="../admin/admin.html" class="nav-tab">
-                <i class="fas fa-folder"></i> Company catalog
+                <i class="fas fa-folder"></i> Каталог компаний
             </a>
             <a href="../crm_clients/crm_clients.html" class="nav-tab">
-                <i class="fas fa-address-book"></i> Requests
+                <i class="fas fa-address-book"></i> Заявки
             </a>
             <a href="../sellers/sellers.html" class="nav-tab">
-                <i class="fas fa-users"></i> Sellers
+                <i class="fas fa-users"></i> Продавцы
             </a>
             <a href="archive.html" class="nav-tab active">
-                <i class="fa-solid fa-box-archive"></i> Archive
+                <i class="fa-solid fa-box-archive"></i> Архив
             </a>
             <a href="../statistics/statistics.html" class="nav-tab">
-                <i class="fa-solid fa-chart-line"></i> Statistics
+                <i class="fa-solid fa-chart-line"></i> Статистика
             </a>
         </div>
 
         <div class="topbar-right">
             <div class="user-profile"></div>
             <form action="../index.html">
-                <button class="btn-gray-dark">Log out</button>
+                <button class="btn-gray-dark">Выйти</button>
             </form>
         </div>
     </header>
 
     <main class="page-content">
         <div class="page-header">
-            <h1>Archived companies</h1>
+            <h1>Архивированные компании</h1>
             <div class="page-header-buttons">
-                <button class="btn-red">Delete company</button>
-                <button class="btn-blue">Return to catalog</button>
+                <button class="btn-red">Удалить компанию</button>
+                <button class="btn-blue">Вернуть в каталог</button>
             </div>
         </div>
 
@@ -175,125 +175,125 @@
 <div id="addCompanyModal" class="modal-overlay">
     <div class="modal-content">
         <div class="modal-header">
-            <h2>Company profile</h2>
+            <h2>Профиль компании</h2>
             <button class="close-btn" id="closeModalIcon">&times;</button>
         </div>
 
         <div class="modal-body">
             <form id="addCompanyForm">
                 <div class="form-group">
-                    <label class="form-label">LLC name *</label>
-                    <input type="text" id="compTitle" class="form-control" placeholder='For example: "Alfa" LLC' required>
+                    <label class="form-label">Название ТОО *</label>
+                    <input type="text" id="compTitle" class="form-control" placeholder='Например: ТОО "Альфа"' required>
                 </div>
                 <div class="form-row">
                     <div class="form-group">
-                        <label class="form-label">OKED *</label>
-                        <input type="text" id="compOked" class="form-control" placeholder="For example: 74300" required>
+                        <label class="form-label">ОКЭД *</label>
+                        <input type="text" id="compOked" class="form-control" placeholder="Например: 74300" required>
                     </div>
                     <div class="form-group">
-                        <label class="form-label">Region *</label>
+                        <label class="form-label">Регион *</label>
                         <select id="compRegion" class="form-control" required>
-                            <option value="" disabled selected>Select region</option>
-                            <option value="almaty">Almaty</option>
-                            <option value="astana">Astana</option>
-                            <option value="shymkent">Shymkent</option>
-                            <option value="abai_region">Abai region</option>
-                            <option value="akmola_region">Akmola region</option>
-                            <option value="aktobe_region">Aktobe region</option>
-                            <option value="almaty_region">Almaty region</option>
-                            <option value="atyrau_region">Atyrau region</option>
-                            <option value="east_kazakhstan_region">East Kazakhstan region</option>
-                            <option value="zhambyl_region">Zhambyl region</option>
-                            <option value="zhetysu_region">Zhetysu region</option>
-                            <option value="west_kazakhstan_region">West Kazakhstan region</option>
-                            <option value="karaganda_region">Karaganda region</option>
-                            <option value="kostanay_region">Kostanay region</option>
-                            <option value="kyzylorda_region">Kyzylorda region</option>
-                            <option value="mangystau_region">Mangystau region</option>
-                            <option value="pavlodar_region">Pavlodar region</option>
-                            <option value="north_kazakhstan_region">North Kazakhstan region</option>
-                            <option value="turkistan_region">Turkistan region</option>
-                            <option value="ulytau_region">Ulytau region</option>
+                            <option value="" disabled selected>Выберите регион</option>
+                            <option value="almaty">Алматы</option>
+                            <option value="astana">Астана</option>
+                            <option value="shymkent">Шымкент</option>
+                            <option value="abai_region">Абайская область</option>
+                            <option value="akmola_region">Акмолинская область</option>
+                            <option value="aktobe_region">Актюбинская область</option>
+                            <option value="almaty_region">Алматинская область</option>
+                            <option value="atyrau_region">Атырауская область</option>
+                            <option value="east_kazakhstan_region">Восточно-Казахстанская область</option>
+                            <option value="zhambyl_region">Жамбылская область</option>
+                            <option value="zhetysu_region">Область Жетісу</option>
+                            <option value="west_kazakhstan_region">Западно-Казахстанская область</option>
+                            <option value="karaganda_region">Карагандинская область</option>
+                            <option value="kostanay_region">Костанайская область</option>
+                            <option value="kyzylorda_region">Кызылординская область</option>
+                            <option value="mangystau_region">Мангистауская область</option>
+                            <option value="pavlodar_region">Павлодарская область</option>
+                            <option value="north_kazakhstan_region">Северо-Казахстанская область</option>
+                            <option value="turkistan_region">Туркестанская область</option>
+                            <option value="ulytau_region">Область Ұлытау</option>
                         </select>
                     </div>
                 </div>
 
                 <div class="form-group">
-                    <label class="form-label">Type of activity *</label>
+                    <label class="form-label">Вид деятельности *</label>
                     <select id="compRealActivity" class="form-control" required>
-                        <option value="" disabled selected>Select type of activity</option>
-                        <option value="trade"> Trade</option>>
-                        <option value="services_and_business"> Services and business</option>>
-                        <option value="production"> Production</option>
-                        <option value="professional_activity"> Professional activity</option>
-                        <option value="construction"> Construction</option>
-                        <option value="agriculture"> Agriculture</option>
-                        <option value="project_activity"> Project activity</option>
+                        <option value="" disabled selected>Выберите вид деятельности</option>
+                        <option value="trade"> Торговля</option>>
+                        <option value="services_and_business"> Услуги и бизнес</option>>
+                        <option value="production"> Производство</option>
+                        <option value="professional_activity"> Профессиональная деятельность</option>
+                        <option value="construction"> Строительство</option>
+                        <option value="agriculture"> Сельское хозяйство</option>
+                        <option value="project_activity"> Проектная деятельность</option>
                     </select>
                 </div>
 
                 <div class="form-group">
-                    <label class="form-label">Description *</label>
-                    <textarea id="compActivity" class="form-control" placeholder="Brief description of activity..." required></textarea>
+                    <label class="form-label">Описание *</label>
+                    <textarea id="compActivity" class="form-control" placeholder="Краткое описание деятельности..." required></textarea>
                 </div>
 
                 <div class="form-group">
-                    <label class="form-label">Licenses (optional)</label>
-                    <input type="text" id="compLicenses" class="form-control" placeholder="For example: 2 SMR + 2 PD + surveys">
+                    <label class="form-label">Лицензии (необязательно)</label>
+                    <input type="text" id="compLicenses" class="form-control" placeholder="Например: 2 СМР + 2 ПД + изыскания">
                 </div>
 
                 <div class="form-group">
-                    <label class="form-label">Taxes (by year)</label>
+                    <label class="form-label">Налоги (по годам)</label>
                     <div id="taxes-container"></div>
                     <button type="button" class="btn-gray" id="add-tax-btn" style="font-size: 12px; padding: 6px 10px;">
-                        <i class="fas fa-plus"></i> Add year
+                        <i class="fas fa-plus"></i> Добавить год
                     </button>
                 </div>
 
                 <div class="form-group">
-                    <label class="form-label">Financial stability</label>
+                    <label class="form-label">Финансовая устойчивость</label>
                     <div id="finances-container"></div>
                     <button type="button" class="btn-gray" id="add-finance-btn" style="font-size: 12px; padding: 6px 10px;">
-                        <i class="fas fa-plus"></i> Add indicator
+                        <i class="fas fa-plus"></i> Добавить показатель
                     </button>
                 </div>
 
                 <div class="form-group">
-                    <label class="form-label">LLC price *</label>
-                    <input type="text" id="compPrice" inputmode="numeric" class="form-control format-kzt" placeholder="Amount in ₸" style="flex-grow: 1;" required>
+                    <label class="form-label">Цена ТОО *</label>
+                    <input type="text" id="compPrice" inputmode="numeric" class="form-control format-kzt" placeholder="Сумма в ₸" style="flex-grow: 1;" required>
                 </div>
 
                 <div class="form-group">
-                    <label class="form-label">Company seller</label>
+                    <label class="form-label">Продавец компании</label>
                     <select id="modalSellerSelect" class="form-control">
-                        <option value="" disabled selected>Choose a seller...</option>
-                        <option value="new" style="font-weight: bold; color: var(--primary-color);">➕ Create a new seller</option>
+                        <option value="" disabled selected>Выберите продавца...</option>
+                        <option value="new" style="font-weight: bold; color: var(--primary-color);">➕ Создать нового продавца</option>
                     </select>
                 </div>
 
                 <div id="newSellerFields">
                     <div class="form-row">
                         <div class="form-group">
-                            <label class="form-label">LLC seller's name *</label>
-                            <input type="text" id="compSellerName" class="form-control" placeholder="Seller's name" required>
+                            <label class="form-label">Имя продавца ТОО *</label>
+                            <input type="text" id="compSellerName" class="form-control" placeholder="Имя продавца" required>
                         </div>
                         <div class="form-group">
-                            <label class="form-label">LLC seller's surname *</label>
-                            <input type="text" id="compSellerSurname" class="form-control" placeholder="Seller's surname" required>
+                            <label class="form-label">Фамилия продавца ТОО *</label>
+                            <input type="text" id="compSellerSurname" class="form-control" placeholder="Фамилия продавца" required>
                         </div>
                     </div>
 
                     <div class="form-group">
-                        <label class="form-label">LLC seller's phone number *</label>
-                        <input type="text" id="compSellerPhone" class="form-control" placeholder="Seller's phone number" required>
+                        <label class="form-label">Номер телефона продавца ТОО *</label>
+                        <input type="text" id="compSellerPhone" class="form-control" placeholder="Номер телефона продавца" required>
                     </div>
                 </div>
             </form>
         </div>
 
         <div class="modal-footer">
-            <button type="button" class="btn-gray" id="cancelModalBtn">Cancel</button>
-            <button type="button" class="btn btn-green" id="saveCompanyBtn" style="padding: 10px 20px;">Save changes</button>
+            <button type="button" class="btn-gray" id="cancelModalBtn">Отмена</button>
+            <button type="button" class="btn btn-green" id="saveCompanyBtn" style="padding: 10px 20px;">Сохранить изменения</button>
         </div>
     </div>
 </div>

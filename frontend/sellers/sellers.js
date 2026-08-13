@@ -5,9 +5,9 @@ const searchInput = document.querySelector('.search-box input');
 const statusFilter = document.querySelector('.status-filter');
 
 const statusNames = {
-    'active': 'On sale',
-    'sold': 'Successful deal',
-    'unsold': 'Denial',
+    'active': 'В продаже',
+    'sold': 'Успешная сделка',
+    'unsold': 'Отказ',
 };
 
 //FORMATTING
@@ -24,7 +24,7 @@ function drawZeroSellers() {
     crmtable.innerHTML = ''
     const zeroSellers = document.createElement('div');
     zeroSellers.className = 'zero-sellers';
-    zeroSellers.innerHTML = `<strong>No sellers</strong>`;
+    zeroSellers.innerHTML = `<strong>Нет продавцов</strong>`;
     crmtable.appendChild(zeroSellers);
     return;
 }
@@ -41,7 +41,7 @@ function applyFilters() {
     const statusValue = statusFilter.value;
 
     const filteredSellers = allSellers.filter(seller => {
-        const matchesStatus = (statusValue === 'sale') || (seller.status === statusValue);
+        const matchesStatus = (statusValue === 'all') || (seller.status === statusValue);
 
         const sellerDate = seller.created_at ? formatDate(seller.created_at).toLowerCase() : '';
         const sellerName = seller.name ? seller.name.toLowerCase() : '';
@@ -52,11 +52,11 @@ function applyFilters() {
 
 
         const matchesSearch = sellerDate.includes(searchTerm) ||
-                                sellerName.includes(searchTerm) ||
-                                sellerSurname.includes(searchTerm) ||
-                                sellerPhone.includes(searchTerm) ||
-                                sellerTitle.includes(searchTerm) ||
-                                sellerPrice.includes(searchTerm);
+            sellerName.includes(searchTerm) ||
+            sellerSurname.includes(searchTerm) ||
+            sellerPhone.includes(searchTerm) ||
+            sellerTitle.includes(searchTerm) ||
+            sellerPrice.includes(searchTerm);
 
         return matchesStatus && matchesSearch;
     });
@@ -64,7 +64,7 @@ function applyFilters() {
     if (filteredSellers.length > 0) {
         drawSellers(filteredSellers);
     } else {
-        drawZeroSellers("No matching sellers found");
+        drawZeroSellers("Подходящие продавцы не найдены");
     }
 }
 
@@ -97,7 +97,7 @@ async function deleteSeller(sellerId, rowElement) {
         if (allSellers.length === 0) drawZeroSellers();
     } catch (error) {
         console.error("❌ Error:", error);
-        alert('You can not delete the seller, while the company is connected to him');
+        alert('Вы не можете удалить продавца, пока к нему привязана компания');
     }
 }
 
@@ -109,6 +109,13 @@ async function drawSellers(sellers) {
         const row = document.createElement('tr');
         const price = formatPrice(seller.price);
         row.dataset.id = seller.id;
+        let hrefHtml;
+
+        if (seller.status === "active") {
+            hrefHtml = "../admin/admin.html?openCompany=" + seller.company_id;
+        } else {
+            hrefHtml = "../archive/archive.html?openCompany=" + seller.company_id;
+        }
 
         if (!seller.status) {
             seller.status = 'unsold';
@@ -118,20 +125,20 @@ async function drawSellers(sellers) {
             <td>${formatDate(seller.created_at)}</td>
             <td>${seller.name} ${seller.surname}</td>
             <td class="contact-cell">${seller.phone_number} <i class="fas fa-phone-alt text-gray"></i></td>
-            <td><a href="../admin/admin.html?openCompany=${seller.company_id}" class="company-link">${seller.title} (price: ${price} KZT)</a></td>
+            <td><a href=${hrefHtml} class="company-link">${seller.title} (цена: ${price} KZT)</a></td>
             <td>
                 <div class="status-header status-${seller.status}">
                     <div class="status-dot"></div>
-                    <span class="status-text">${statusNames[seller.status] || 'On sale'}</span>
+                    <span class="status-text">${statusNames[seller.status] || 'В продаже'}</span>
                 </div>
             </td>
             <td class="notes-cell">
                 <button class="open-notes-btn">
-                    Notes <i class="far fa-file-alt"></i>
+                    Заметки <i class="far fa-file-alt"></i>
                 </button>
                 <div class="notes-popover" data-id="${seller.id}">
                         <div class="notes-header">
-                            <h3>Seller Notes</h3>
+                            <h3>Заметки продавца</h3>
                             <button class="close-notes-btn">✖️</button> 
                         </div>
                         
@@ -139,19 +146,19 @@ async function drawSellers(sellers) {
                         </div>
                         
                         <div class="notes-input-area">
-                            <textarea class="textarea" placeholder="Enter note text..."></textarea>
-                            <button class="save-note-btn">Save</button>
+                            <textarea class="textarea" placeholder="Введите текст заметки..."></textarea>
+                            <button class="save-note-btn">Сохранить</button>
                         </div>
                     </div>
             </td>
-            <td><button class="btn-delete-row" title="Delete seller"><i class="fas fa-trash-alt"></i></button></td>
+            <td><button class="btn-delete-row" title="Удалить продавца"><i class="fas fa-trash-alt"></i></button></td>
         `;
         crmtable.appendChild(row);
         setupRowNoteLogic(row, seller);
 
         const deleteRowBtn = row.querySelector('.btn-delete-row');
         deleteRowBtn.addEventListener('click', () => {
-            if(confirm(`Are you sure you want to delete the seller?`)) {
+            if(confirm(`Вы уверены, что хотите удалить продавца?`)) {
                 deleteSeller(seller.id, row);
             }
         });
@@ -242,7 +249,7 @@ function setupRowNoteLogic(row, seller) {
             }
         } catch (error) {
             console.error("❌ Network error:", error);
-            alert("Failed to connect to the server. Ensure the Backend is running.");
+            alert("Не удалось подключиться к серверу. Убедитесь, что сервер запущен.");
         }
     });
 }
@@ -268,7 +275,7 @@ async function loadProfile() {
         console.log("👤Authorized user:", admin.name, admin.surname);
         const profileCard = document.createElement('div')
         profileCard.style = 'cursor: pointer';
-        profileCard.innerHTML = `<strong>${admin.name} ${admin.surname}</strong> - LLC Broker System`;
+        profileCard.innerHTML = `<strong>${admin.name} ${admin.surname}</strong> - Система брокеров ТОО`;
 
         const headerElement = document.querySelector('.user-profile');
         if (headerElement) {
