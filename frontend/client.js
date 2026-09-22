@@ -271,19 +271,6 @@ if (keepRequestBtn) keepRequestBtn.addEventListener('click', async ()=> {
     }
 });
 
-//MODAL POLITICS WINDOW
-const politicsModal = document.getElementById('politicsModal');
-const openPoliticsModal = document.getElementById('openPoliticsModal');
-const closePoliticsModal = document.getElementById('closePoliticsModal');
-openPoliticsModal.addEventListener('click', (e) => {
-    e.preventDefault();
-    politicsModal.classList.add('active');
-});
-closePoliticsModal.addEventListener('click', (e) => {
-    e.preventDefault();
-    politicsModal.classList.remove('active');
-})
-
 // --- FORMATTING LOGIC ---
 //Phone number mask
 const phoneInput = document.getElementById('clientPhone');
