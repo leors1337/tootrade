@@ -11,6 +11,16 @@ const colors = {
     gray: '#cfd8dc'
 };
 
+function escapeHTML(str) {
+    if (!str) return '';
+    return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
 async function loadProfile() {
     try {
         const responseProfile = await fetch('/api/admins', {
@@ -32,7 +42,7 @@ async function loadProfile() {
         console.log("👤Authorized user:", admin.name, admin.surname);
         const profileCard = document.createElement('div')
         profileCard.style = 'cursor: pointer';
-        profileCard.innerHTML = `<strong>${admin.name} ${admin.surname}</strong> - Система брокеров ТОО`;
+        profileCard.innerHTML = `<strong>${escapeHTML(admin.name)} ${escapeHTML(admin.surname)}</strong> - Система брокеров ТОО`;
 
         const headerElement = document.querySelector('.user-profile');
         if (headerElement) {

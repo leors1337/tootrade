@@ -69,6 +69,16 @@ async function loadPublicCompanies() {
 
 let selectedCompanyId = null;
 // Function to render cards
+function escapeHTML(str) {
+    if (!str) return '';
+    return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
 function renderCompanies(companies) {
     if (!container) return;
     // Clear container before loading (to prevent duplication)
@@ -81,7 +91,7 @@ function renderCompanies(companies) {
 
         let licensesHtml = '';
         if (company.licenses) {
-            licensesHtml = `<b>Лицензии:</b> ${company.licenses}`;
+            licensesHtml = `<b>Лицензии:</b> ${escapeHTML(company.licenses)}`;
         }
 
         // 2. Collect the list of taxes from the object
@@ -90,7 +100,7 @@ function renderCompanies(companies) {
             for (const [year, amount] of Object.entries(company.taxes)) {
                 // If it's a number, format it with spaces
                 const val = !isNaN(amount) && amount !== "" ? Number(amount).toLocaleString('ru-RU') : amount;
-                taxesHtml += `<li>${year} - ${val} KZT</li>`;
+                taxesHtml += `<li>${escapeHTML(year)} - ${escapeHTML(val)} KZT</li>`;
             }
         } else {
             taxesHtml = '<li>Нет данных</li>';
@@ -109,7 +119,7 @@ function renderCompanies(companies) {
                     const val = !isNaN(amount) && amount !== "" ? Number(amount).toLocaleString('ru-RU') : amount;
                     // Check whether to add "KZT" or if it's a percentage (PUN)
                     const suffix = (key.includes('pun') || String(amount).includes('%')) ? '%' : ' KZT';
-                    financesHtml += `<li>${financeLabels[key]} - ${val}${suffix}</li>`;
+                    financesHtml += `<li>${financeLabels[key]} - ${escapeHTML(val)}${suffix}</li>`;
                 }
             }
         } else {
@@ -126,14 +136,14 @@ function renderCompanies(companies) {
         card.style = "cursor : pointer;";
         card.dataset.id = company.id;
         card.innerHTML = `
-        <div class="card-title">${company.title}</div>
+        <div class="card-title">${escapeHTML(company.title)}</div>
         <div class="card-meta">
-            <b>👤Продавец:</b> ${company.name || '-'}<br>
-            <b>Телефон:</b> ${company.phone_number}<br>
-            <b>ОКЭД:</b> ${company.oked || '—'}<br>
-            <b>Регистрация:</b> ${displayRegion}<br>
-            <b>Вид деятельности:</b> ${displayActivity}<br>
-            <b>Описание:</b> ${company.activity}<br>
+            <b>👤Продавец:</b> ${escapeHTML(company.name) || '-'}<br>
+            <b>Телефон:</b> ${escapeHTML(company.phone_number)}<br>
+            <b>ОКЭД:</b> ${escapeHTML(company.oked) || '—'}<br>
+            <b>Регистрация:</b> ${escapeHTML(displayRegion)}<br>
+            <b>Вид деятельности:</b> ${escapeHTML(displayActivity)}<br>
+            <b>Описание:</b> ${escapeHTML(company.activity)}<br>
             ${licensesHtml}
         </div>
 
@@ -198,8 +208,10 @@ if (cancelModalBtn) cancelModalBtn.addEventListener('click', ()=>{
 const successMessage = document.getElementById('successMessage');
 const closeSuccessMessage = document.getElementById('closeSuccessMessage');
 const progressBar = document.getElementById('progressBar');
+const successMessageText = document.getElementById('successMessageText');
 
-function showSucessMessage() {
+function showSucessMessage(text = 'Заявка успешно отправлена!') {
+    successMessageText.textContent = text;
     successMessage.classList.add('show');
     setTimeout(() => {
         progressBar.style.width = '0%';
@@ -257,6 +269,16 @@ if (keepRequestBtn) keepRequestBtn.addEventListener('click', async ()=> {
             },
             body: JSON.stringify(clientData)
         });
+        // A request for this company has already been sent from this IP
+        if (response.status === 409) {
+            closeModalIcon.click();
+            showSucessMessage('Заявка уже отправлена, ждите обратной связи');
+            return;
+        }
+        if (response.status === 400) {
+            alert('Проверьте правильность имени и номера телефона.');
+            return;
+        }
         if(!response.ok) {
             throw new Error('Error submitting request');
         }

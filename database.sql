@@ -49,8 +49,13 @@ CREATE TABLE clients (
                          phone_number VARCHAR(17) NOT NULL,
                          status VARCHAR(20) NOT NULL DEFAULT 'new',
                          notes JSONB,
+                         ip_address VARCHAR(45),
                          created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+
+-- One request per company from one IP
+CREATE UNIQUE INDEX idx_clients_company_ip
+    ON clients (company_id, ip_address);
 
 ALTER TABLE companies
     ADD CONSTRAINT fk_companies_client

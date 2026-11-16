@@ -58,7 +58,7 @@ class BasicLoginForm {
             this.showSuccess();
             //Redirect...
             setTimeout(() => {
-                window.location.href = '../admin/admin.html';
+                window.location.href = '../companies/companies.html';
             }, 2000);
         } catch (error) {
             // Show error notification
