@@ -7,6 +7,9 @@ const { authenticateToken, jwt_token } = require('../middleware/auth');
 
 const router = express.Router();
 
+// Compared against when the email isn't found, so the response time doesn't reveal which emails exist
+const DUMMY_HASH = bcrypt.hashSync('dummy-password', 10);
+
 // Rate limiting to protect against brute-force attacks
 const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes in milliseconds
@@ -31,12 +34,9 @@ router.post('/', loginLimiter, async (req, res) => {
     const values = [email];
     const result = await pool.query(query, values);
 
-    if (result.rows.length === 0) {
-      return res.status(401).json({ message: 'Invalid credentials' });
-    }
-
-    const isMatch = await bcrypt.compare(password, result.rows[0].password_hash);
-    if (isMatch === true) {
+    const admin = result.rows[0];
+    const isMatch = await bcrypt.compare(String(password), admin ? admin.password_hash : DUMMY_HASH);
+    if (admin && isMatch === true) {
       // Issue token
       const token = jwt.sign(
           {

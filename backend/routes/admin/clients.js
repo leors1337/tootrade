@@ -13,6 +13,9 @@ router.get('/get/clients', async (req, res) => {
     const values = [owner_id];
 
     if (company_id) {
+      if (!/^\d+$/.test(company_id)) {
+        return res.status(400).json({ error: 'Invalid company' });
+      }
       values.push(company_id);
       query += ` AND company_id=$2`;
     }

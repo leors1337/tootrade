@@ -1,12 +1,27 @@
 const express = require('express');
+const rateLimit = require('express-rate-limit');
 const pool = require('../db');
 
 const router = express.Router();
 
+// Only the fields the public catalog shows: internal ids (owner, seller) stay private
+const PUBLIC_COMPANY_FIELDS = `
+  companies.id, companies.title, companies.region, companies.oked, companies.realactivity,
+  companies.activity, companies.licenses, companies.price, companies.taxes, companies.finances,
+  admins.name, admins.phone_number
+`;
+
+// Limits requests from one IP across all companies, so the form can't flood brokers with fake leads
+const requestLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000, // 1 hour
+  max: 10,
+  message: { message: "Too many requests. Please try again later." }
+});
+
 // Fetch all companies
 router.get('/companies', async(req, res) => {
   try {
-    const query = `SELECT companies.*, admins.id AS admin_id, admins.name, admins.phone_number FROM companies JOIN admins ON admins.id=companies.owner_id WHERE companies.status = 'active';`;
+    const query = `SELECT ${PUBLIC_COMPANY_FIELDS} FROM companies JOIN admins ON admins.id=companies.owner_id WHERE companies.status = 'active';`;
 
     const result = await pool.query(query);
     res.status(200).json(result.rows);
@@ -20,7 +35,15 @@ router.get('/companies', async(req, res) => {
 router.post('/companies/search/', async (req, res) => {
   try {
     const { finances, license, realactivity, priceMax, priceMin, region } = req.body;
-    let query = `SELECT companies.*, admins.id AS admin_id, admins.name, admins.phone_number FROM companies JOIN admins ON admins.id=companies.owner_id WHERE companies.status='active'`;
+
+    if (realactivity !== undefined && !Array.isArray(realactivity)) {
+      return res.status(400).json({ message: 'Invalid realactivity' });
+    }
+    const numbers = [priceMin, priceMax, ...Object.values(finances || {})];
+    if (numbers.some(n => n !== undefined && n !== null && n !== '' && !Number.isFinite(Number(n)))) {
+      return res.status(400).json({ message: 'Invalid number' });
+    }
+    let query = `SELECT ${PUBLIC_COMPANY_FIELDS} FROM companies JOIN admins ON admins.id=companies.owner_id WHERE companies.status='active'`;
     const values = [];
 
     if (priceMin) {
@@ -114,7 +137,7 @@ router.post('/companies/search/', async (req, res) => {
   }
 });
 
-router.post('/request', async (req, res) => {
+router.post('/request', requestLimiter, async (req, res) => {
   try {
     const { name, phone_number, company_id} = req.body;
 

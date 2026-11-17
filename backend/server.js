@@ -1,4 +1,13 @@
 require('dotenv').config();
+
+// Fail at startup, not on the first login: without these auth and the admin host check don't work
+for (const name of ['JWT_SECRET', 'ADMIN_HOST']) {
+  if (!process.env[name]) {
+    console.error(`❌ ${name} is not set in .env`);
+    process.exit(1);
+  }
+}
+
 const cookieParser = require('cookie-parser');
 const express = require('express');
 const cors = require('cors');
@@ -12,8 +21,9 @@ const app = express();
 app.set('trust proxy', 'loopback');
 
 app.use(securityHeaders);
+// Without ALLOWED_ORIGIN cross-origin requests are refused (cors would otherwise answer "*")
 app.use(cors({
-  origin: process.env.ALLOWED_ORIGIN,
+  origin: process.env.ALLOWED_ORIGIN || false,
   credentials: true
 }));
 app.use(express.json());

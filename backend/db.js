@@ -8,7 +8,8 @@ const pool = new Pool({
   database: process.env.DB_NAME,
 });
 
-pool.connect()
+// Check the connection with a one-off query: pool.connect() would hold a client forever
+pool.query('SELECT 1')
     .then(() => console.log("✅ Connection success"))
     .catch(err => console.log("❌ Error:", err.stack));
 

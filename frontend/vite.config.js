@@ -3,7 +3,6 @@ import { defineConfig } from 'vite';
 // Run with a root folder: `vite client` (public site) or `vite admin` (admin panel)
 export default defineConfig({
   server: {
-    allowedHosts: ['hardened-faceted-bless.ngrok-free.dev'],
     proxy: {
       '/api': {
         // 127.0.0.1, not localhost: the backend listens only on IPv4 loopback

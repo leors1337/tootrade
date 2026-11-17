@@ -318,7 +318,28 @@ router.put('/companies/archive/:id', async (req, res) => {
 
     const owner_id = req.user.id;
     const companyId = req.params.id;
-    const { status, client_id, final_price, archive_reason } = req.body;
+    const { status, final_price, archive_reason } = req.body;
+    let client_id = null;
+
+    if (status !== 'sold' && status !== 'unsold') {
+      await client.query('ROLLBACK');
+      return res.status(400).json({ error: 'Invalid status' });
+    }
+
+    // A sold company is linked only to a request made for it to this broker
+    if (status === 'sold' && req.body.client_id) {
+      client_id = Number(req.body.client_id);
+      const clientCheck = Number.isInteger(client_id) && /^\d+$/.test(companyId)
+          ? await client.query(
+              'SELECT 1 FROM clients WHERE id=$1 AND admin_id=$2 AND company_id=$3',
+              [client_id, owner_id, companyId]
+          )
+          : { rows: [] };
+      if (clientCheck.rows.length === 0) {
+        await client.query('ROLLBACK');
+        return res.status(404).json({ error: 'Client not found' });
+      }
+    }
 
     const companyQuery = `
         UPDATE companies 
@@ -390,6 +411,11 @@ router.put('/companies/unarchive/:id', async (req, res) => {
       RETURNING *;
     `;
     const companyResult = await client.query(unarchiveCompanyQuery, [owner_id, companyId]);
+
+    if (companyResult.rows.length === 0) {
+      await client.query('ROLLBACK');
+      return res.status(404).json({ error: 'Company not found' });
+    }
 
     await client.query(
         `UPDATE clients SET status = 'work' WHERE admin_id = $1 AND company_id = $2`,
