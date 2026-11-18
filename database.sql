@@ -10,6 +10,9 @@ CREATE TABLE admins (
                         phone_number VARCHAR(20) NOT NULL,
                         email VARCHAR(100) NOT NULL UNIQUE,
                         password_hash VARCHAR(255) NOT NULL,
+                        role VARCHAR(20) NOT NULL DEFAULT 'broker' CHECK (role IN ('broker', 'superadmin')),
+                        is_active BOOLEAN NOT NULL DEFAULT true,
+                        last_login_at TIMESTAMP,
                         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 CREATE TABLE sellers (
@@ -71,6 +74,10 @@ CREATE INDEX idx_companies_analytics
 INSERT INTO admins (name, surname, phone_number, email, password_hash) VALUES
                                                                            ('Айсултан', 'Алтаев', '+7(701)111-22-33', 'ice@tootrade.kz', '$2b$10$6rUt7nwrDgtCwqn1MtjXne3LN6lSQjDPtPVbcdxc80eZ/XiYNKETO'),
                                                                            ('Джон', 'Смит', '+7(702)444-55-66', 'john@tootrade.kz', '$2b$10$6rUt7nwrDgtCwqn1MtjXne3LN6lSQjDPtPVbcdxc80eZ/XiYNKETO');
+
+-- Супер админ: управляет брокерами, своих компаний не имеет
+INSERT INTO admins (name, surname, phone_number, email, password_hash, role) VALUES
+    ('Супер', 'Админ', '+7(700)000-00-00', 'super@tootrade.kz', '$2b$10$6rUt7nwrDgtCwqn1MtjXne3LN6lSQjDPtPVbcdxc80eZ/XiYNKETO', 'superadmin');
 
 -- Продавцы
 INSERT INTO sellers (admin_id, name, surname, phone_number) VALUES

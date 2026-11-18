@@ -31,6 +31,12 @@ The application features a custom, interactive UI with advanced filtering capabi
 * **Brute-force Protection:** Integrated `express-rate-limit` to prevent repeated login attempts.
 * **Protected Routes:** API endpoints are secured and accessible only by authenticated brokers.
 
+### Super Admin
+* **Broker management:** add, edit (including a new password), block/unblock and delete brokers. On deletion the broker's companies, requests and sellers are either transferred to another broker or deleted.
+* **Overview:** KPI totals and a per-broker table (companies on sale, sold, sales volume, requests, sellers, last login).
+* **Open broker's account:** the super admin works in the regular broker panel; a banner on top returns them to their own panel.
+* A blocked broker can't log in, their open sessions stop working at once, and their companies are hidden from the public site.
+
 ## Tech Stack
 
 **Frontend:**
@@ -57,8 +63,10 @@ This repository contains both the frontend and backend of the application:
   * `routes/client.js` - `/api/client/*` (public site)
   * `routes/auth.js` - `/api/admins` (login, logout, profile)
   * `routes/admin/` - `/api/admin/*`: `companies.js`, `clients.js`, `sellers.js`, `statistics.js`
+  * `routes/superadmin.js` - `/api/superadmin/*` (broker management, super admin only)
   * `hash.js` - bcrypt password hashing script
-* `database.sql` - SQL schema to easily initialize the PostgreSQL database tables. **Passwords for admins are "1234"**
+* `database.sql` - SQL schema to easily initialize the PostgreSQL database tables. **Passwords for admins are "1234"**. Super admin: `super@tootrade.kz`
+* `deploy/migrations/` - changes for databases created before them (`002_superadmin.sql` adds roles and the super admin)
 
 ## Local Setup & Installation
 

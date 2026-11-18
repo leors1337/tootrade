@@ -56,9 +56,12 @@ class BasicLoginForm {
             console.log("✅ Server response:", result);
             // Show success state
             this.showSuccess();
-            //Redirect...
+            //Redirect: super admin to their own panel, broker to the catalog
+            const homePage = result.role === 'superadmin'
+                ? '../superadmin/superadmin.html'
+                : '../companies/companies.html';
             setTimeout(() => {
-                window.location.href = '../companies/companies.html';
+                window.location.href = homePage;
             }, 2000);
         } catch (error) {
             // Show error notification

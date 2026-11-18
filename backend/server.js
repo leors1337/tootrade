@@ -36,6 +36,7 @@ app.use(servePages);
 app.use('/api/client', onlyClientHost, require('./routes/client'));
 app.use('/api/admins', onlyAdminHost, require('./routes/auth'));
 app.use('/api/admin', onlyAdminHost, require('./routes/admin'));
+app.use('/api/superadmin', onlyAdminHost, require('./routes/superadmin'));
 
 // Never send stack traces to the client, whatever NODE_ENV is
 app.use((err, req, res, next) => {

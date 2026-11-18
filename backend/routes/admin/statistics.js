@@ -6,7 +6,7 @@ const router = express.Router();
 // --- STATISTICS ---
 router.get('/statistics/get-admins', async (req, res) => {
   try {
-    const query = `SELECT id, name, surname FROM admins`;
+    const query = `SELECT id, name, surname FROM admins WHERE role = 'broker'`;
 
     const result = await pool.query(query);
 

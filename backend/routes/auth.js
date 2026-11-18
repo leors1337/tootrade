@@ -1,9 +1,8 @@
 const express = require('express');
-const jwt = require('jsonwebtoken');
 const bcrypt = require('bcrypt');
 const rateLimit = require('express-rate-limit');
 const pool = require('../db');
-const { authenticateToken, jwt_token } = require('../middleware/auth');
+const { authenticateToken, setTokenCookie } = require('../middleware/auth');
 
 const router = express.Router();
 
@@ -36,27 +35,15 @@ router.post('/', loginLimiter, async (req, res) => {
 
     const admin = result.rows[0];
     const isMatch = await bcrypt.compare(String(password), admin ? admin.password_hash : DUMMY_HASH);
-    if (admin && isMatch === true) {
-      // Issue token
-      const token = jwt.sign(
-          {
-            email: result.rows[0].email,
-            id: result.rows[0].id
-          },
-          jwt_token,
-          { expiresIn: '2h' }
-      );
-
-      res.cookie('token', token, {
-        httpOnly: true,
-        maxAge: 2*60*60*1000,
-        secure: req.secure,
-        sameSite: 'strict'
-      });
+    // A blocked broker gets the same answer as a wrong password
+    if (admin && isMatch === true && admin.is_active) {
+      setTokenCookie(req, res, { email: admin.email, id: admin.id });
+      await pool.query('UPDATE admins SET last_login_at = CURRENT_TIMESTAMP WHERE id = $1', [admin.id]);
 
       res.status(200).json({
         message: 'Successfully authorized: ',
-        name: result.rows[0].name
+        name: admin.name,
+        role: admin.role
       });
     } else {
       res.status(401).json({
@@ -84,7 +71,7 @@ router.get('/', authenticateToken, async (req, res) => {
   try {
     const owner_id = req.user.id;
 
-    const query = 'SELECT name, surname FROM admins WHERE id = $1;';
+    const query = 'SELECT name, surname, role FROM admins WHERE id = $1;';
 
     const values = [owner_id]
     const result = await pool.query(query, values);
@@ -93,9 +80,28 @@ router.get('/', authenticateToken, async (req, res) => {
       return res.status(404).json({ error: 'User not found' });
     }
 
-    res.status(200).json(result.rows[0]);
+    // The panel shows a "return to super admin" banner while a super admin works in this account
+    res.status(200).json({ ...result.rows[0], impersonated: Boolean(req.user.impersonated_by) });
   } catch (error) {
     console.error("Error loading profile:", error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// Super admin leaves a broker's account and gets their own token back
+router.post('/stop-impersonation', authenticateToken, async (req, res) => {
+  const superId = req.user.impersonated_by;
+  if (!superId) {
+    return res.status(400).json({ message: 'Not impersonating' });
+  }
+
+  try {
+    // loadSession has already checked that this super admin is still active
+    const result = await pool.query('SELECT id, email FROM admins WHERE id = $1', [superId]);
+    setTokenCookie(req, res, { email: result.rows[0].email, id: result.rows[0].id });
+    res.status(200).json({ message: 'Returned to super admin' });
+  } catch (error) {
+    console.error("❌ Error stopping impersonation:", error);
     res.status(500).json({ error: 'Internal server error' });
   }
 });

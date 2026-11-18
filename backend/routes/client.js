@@ -21,7 +21,7 @@ const requestLimiter = rateLimit({
 // Fetch all companies
 router.get('/companies', async(req, res) => {
   try {
-    const query = `SELECT ${PUBLIC_COMPANY_FIELDS} FROM companies JOIN admins ON admins.id=companies.owner_id WHERE companies.status = 'active';`;
+    const query = `SELECT ${PUBLIC_COMPANY_FIELDS} FROM companies JOIN admins ON admins.id=companies.owner_id WHERE companies.status = 'active' AND admins.is_active;`;
 
     const result = await pool.query(query);
     res.status(200).json(result.rows);
@@ -43,7 +43,7 @@ router.post('/companies/search/', async (req, res) => {
     if (numbers.some(n => n !== undefined && n !== null && n !== '' && !Number.isFinite(Number(n)))) {
       return res.status(400).json({ message: 'Invalid number' });
     }
-    let query = `SELECT ${PUBLIC_COMPANY_FIELDS} FROM companies JOIN admins ON admins.id=companies.owner_id WHERE companies.status='active'`;
+    let query = `SELECT ${PUBLIC_COMPANY_FIELDS} FROM companies JOIN admins ON admins.id=companies.owner_id WHERE companies.status='active' AND admins.is_active`;
     const values = [];
 
     if (priceMin) {
@@ -152,8 +152,11 @@ router.post('/request', requestLimiter, async (req, res) => {
       return res.status(400).json({ message: 'Invalid company' });
     }
 
-    // Requests are accepted only for companies that are still on sale
-    const ownerQuery = `SELECT owner_id FROM companies WHERE id = $1 AND status = 'active'`;
+    // Requests are accepted only for companies that are still on sale by an active broker
+    const ownerQuery = `
+      SELECT companies.owner_id FROM companies JOIN admins ON admins.id=companies.owner_id
+      WHERE companies.id = $1 AND companies.status = 'active' AND admins.is_active
+    `;
     const ownerResult = await pool.query(ownerQuery, [company_id]);
 
     if (ownerResult.rows.length === 0) {
