@@ -10,6 +10,9 @@ CREATE TABLE admins (
                         phone_number VARCHAR(20) NOT NULL,
                         email VARCHAR(100) NOT NULL UNIQUE,
                         password_hash VARCHAR(255) NOT NULL,
+                        role VARCHAR(20) NOT NULL DEFAULT 'broker' CHECK (role IN ('broker', 'superadmin')),
+                        is_active BOOLEAN NOT NULL DEFAULT true,
+                        last_login_at TIMESTAMP,
                         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 CREATE TABLE sellers (
@@ -49,8 +52,13 @@ CREATE TABLE clients (
                          phone_number VARCHAR(17) NOT NULL,
                          status VARCHAR(20) NOT NULL DEFAULT 'new',
                          notes JSONB,
+                         ip_address VARCHAR(45),
                          created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+
+-- One request per company from one IP
+CREATE UNIQUE INDEX idx_clients_company_ip
+    ON clients (company_id, ip_address);
 
 ALTER TABLE companies
     ADD CONSTRAINT fk_companies_client
@@ -64,8 +72,12 @@ CREATE INDEX idx_companies_analytics
 
 --Administrators,
 INSERT INTO admins (name, surname, phone_number, email, password_hash) VALUES
-('Aisultan', 'Altayev', '+7(701)111-22-33', 'ice@tootrade.kz', '$2b$10$6rUt7nwrDgtCwqn1MtjXne3LN6lSQjDPtPVbcdxc80eZ/XiYNKETO'),
-('John', 'Smith', '+7(702)444-55-66', 'john@tootrade.kz', '$2b$10$6rUt7nwrDgtCwqn1MtjXne3LN6lSQjDPtPVbcdxc80eZ/XiYNKETO');
+                                                                           ('Aisultan', 'Altayev', '+7(701)111-22-33', 'ice@tootrade.kz', '$2b$10$6rUt7nwrDgtCwqn1MtjXne3LN6lSQjDPtPVbcdxc80eZ/XiYNKETO'),
+                                                                           ('John', 'Smith', '+7(702)444-55-66', 'john@tootrade.kz', '$2b$10$6rUt7nwrDgtCwqn1MtjXne3LN6lSQjDPtPVbcdxc80eZ/XiYNKETO');
+
+-- Super admin: manages brokers, owns no companies
+INSERT INTO admins (name, surname, phone_number, email, password_hash, role) VALUES
+    ('Super', 'Admin', '+7(700)000-00-00', 'super@tootrade.kz', '$2b$10$6rUt7nwrDgtCwqn1MtjXne3LN6lSQjDPtPVbcdxc80eZ/XiYNKETO', 'superadmin');
 
 -- Sellers
 INSERT INTO sellers (admin_id, name, surname, phone_number) VALUES
@@ -81,7 +93,7 @@ INSERT INTO companies (owner_id, seller_id, title, region, oked, activity, price
 (1, 1, 'LLC Mega Company', 'astana', '46909', 'Wholesale trade', 30000000, '{"2022": 1500000}'::jsonb, '{"sgd": 15000000, "pun": 5, "os": 2000000, "fot": 3000000}'::jsonb, 'Some license', 'trade', '2026-07-01 10:00:00'),
 (1, 2, 'LLC Almaty IT solutions', 'almaty', '62011', 'Developing SW', 15500000, '{"2022": 800000}'::jsonb, '{"sgd": 8000000, "pun": 10, "os": 500000, "fot": 4000000}'::jsonb, NULL, 'professional_activity', '2026-07-15 11:30:00'),
 (1, 1, 'LLC Qazaq Build', 'astana', '41201', 'Construction', 85000000, '{"2022": 4500000}'::jsonb, '{"sgd": 45000000, "pun": 12, "os": 15000000}'::jsonb, 'Category II', 'construction', '2026-08-01 09:00:00'),
--- Archiv
+-- Archive
 (1, 1, 'LLC Kaskelen Agro', 'almaty_region', '01111', 'Agriculture', 45000000, '{"2022": 1200000}'::jsonb, '{"sgd": 12000000, "pun": 8}'::jsonb, NULL, 'agriculture', '2025-11-10 10:00:00'),
 (1, 2, 'LLC Saryarka Services', 'karaganda_region', '96090', 'Business services', 12000000, '{"2022": 500000}'::jsonb, '{"sgd": 5000000, "pun": 15}'::jsonb, NULL, 'services_and_business', '2025-12-05 14:00:00'),
 (1, 1, 'LLC Vostok Food', 'east_kazakhstan_region', '10110', 'Meat production', 120000000, '{"2022": 8000000}'::jsonb, '{"sgd": 80000000, "pun": 20}'::jsonb, 'Food Safety', 'production', '2026-01-15 10:00:00'),

@@ -11,6 +11,16 @@ const colors = {
     gray: '#cfd8dc'
 };
 
+function escapeHTML(str) {
+    if (!str) return '';
+    return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
 async function loadProfile() {
     try {
         const responseProfile = await fetch('/api/admins', {
@@ -32,7 +42,7 @@ async function loadProfile() {
         console.log("👤Authorized user:", admin.name, admin.surname);
         const profileCard = document.createElement('div')
         profileCard.style = 'cursor: pointer';
-        profileCard.innerHTML = `<strong>${admin.name} ${admin.surname}</strong> - LLC Broker System`;
+        profileCard.innerHTML = `<strong>${escapeHTML(admin.name)} ${escapeHTML(admin.surname)}</strong> - LLC Broker System`;
 
         const headerElement = document.querySelector('.user-profile');
         if (headerElement) {
@@ -88,7 +98,7 @@ function getActiveFilters() {
 // --- REQUEST (API FETCH) ---
 async function fetchKPIs(filters) {
     try {
-        // Пример URL: /api/admin/analytics/kpi?period=this_year&region=almaty
+        // Example URL: /api/admin/analytics/kpi?period=this_year&region=almaty
         const queryParams = new URLSearchParams(filters).toString();
         const response = await fetch(`/api/admin/statistics/kpi?${queryParams}`, { credentials: 'include' });
         if (!response.ok) throw new Error('Failed to load KPIs');
@@ -248,7 +258,7 @@ function renderWinLossChart(data) {
 
 function renderLeaderboardChart(data) {
     if (!data) return;
-    // Ожидаемый формат: { labels: ['John', 'Peter'], volumes: [450, 320] }
+    // Expected format: { labels: ['John', 'Peter'], volumes: [450, 320] }
 
     const ctx = document.getElementById('leaderboardChart').getContext('2d');
     if (leaderboardChartInstance) leaderboardChartInstance.destroy();

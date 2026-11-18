@@ -67,7 +67,7 @@ async function loadProfile() {
         console.log("👤Authorized user:", admin.name, admin.surname);
         const profileCard = document.createElement('div')
         profileCard.style = 'cursor: pointer';
-        profileCard.innerHTML = `<strong>${admin.name} ${admin.surname}</strong> - LLC Broker System`;
+        profileCard.innerHTML = `<strong>${escapeHTML(admin.name)} ${escapeHTML(admin.surname)}</strong> - LLC Broker System`;
 
         const headerElement = document.querySelector('.user-profile');
         if (headerElement) {
@@ -270,7 +270,7 @@ function drawCompanies(companies, clients, sellers) {
 
         let licensesHtml = '';
         if (company.licenses) {
-            licensesHtml = `<b>Licenses:</b> ${company.licenses}`;
+            licensesHtml = `<b>Licenses:</b> ${escapeHTML(company.licenses)}`;
         }
 
         // 2. Collect the list of taxes from the object
@@ -279,7 +279,7 @@ function drawCompanies(companies, clients, sellers) {
             for (const [year, amount] of Object.entries(company.taxes)) {
                 // If it's a number, format it with spaces
                 const val = !isNaN(amount) && amount !== "" ? Number(amount).toLocaleString('ru-RU') : amount;
-                taxesHtml += `<li>${year} - ${val} KZT</li>`;
+                taxesHtml += `<li>${escapeHTML(year)} - ${escapeHTML(val)} KZT</li>`;
             }
         } else {
             taxesHtml = '<li>No data</li>';
@@ -298,7 +298,7 @@ function drawCompanies(companies, clients, sellers) {
                     const val = !isNaN(amount) && amount !== "" ? Number(amount).toLocaleString('ru-RU') : amount;
                     // Check whether to add "KZT" or if it's a percentage (PUN)
                     const suffix = (key.includes('pun') || String(amount).includes('%')) ? '%' : ' KZT';
-                    financesHtml += `<li>${financeLabels[key]} - ${val} ${suffix}</li>`;
+                    financesHtml += `<li>${financeLabels[key]} - ${escapeHTML(val)} ${suffix}</li>`;
                 }
             }
         } else {
@@ -319,13 +319,13 @@ function drawCompanies(companies, clients, sellers) {
         card.className = 'company-card';
         card.dataset.id = company.id;
         card.innerHTML = `
-            <div class="card-title">${company.title}</div>
+            <div class="card-title">${escapeHTML(company.title)}</div>
             <div class="card-meta">
                 <b>Created at:</b> ${formatDate(company.created_at)}<br>
-                <b>OKED:</b> ${company.oked || '—'}<br>
-                <b>Registration:</b> ${displayRegion}<br>
-                <b>Activity type:</b> ${displayActivity}<br>
-                <b>Description:</b> ${company.activity}<br>
+                <b>OKED:</b> ${escapeHTML(company.oked) || '—'}<br>
+                <b>Registration:</b> ${escapeHTML(displayRegion)}<br>
+                <b>Activity type:</b> ${escapeHTML(displayActivity)}<br>
+                <b>Description:</b> ${escapeHTML(company.activity)}<br>
                 ${licensesHtml}
             </div>
     
@@ -337,9 +337,9 @@ function drawCompanies(companies, clients, sellers) {
             
             <div class="card-section-title">Company's seller:</div>
             <div class="card-meta">
-                <b>Seller's name:</b> ${companySeller.name}<br>
-                <b>Seller's surname:</b> ${companySeller.surname}<br>
-                <b>Seller's phone:</b> ${companySeller.phone_number} <br>
+                <b>Seller's name:</b> ${escapeHTML(companySeller.name)}<br>
+                <b>Seller's surname:</b> ${escapeHTML(companySeller.surname)}<br>
+                <b>Seller's phone:</b> ${escapeHTML(companySeller.phone_number)} <br>
             </div>
     
             <div class="card-price">Price ${formattedPrice}</div>
@@ -397,8 +397,8 @@ function drawCompanies(companies, clients, sellers) {
                         <b>${escapeHTML(client.name)}</b>
                         <span>${escapeHTML(client.phone_number)}</span>
                     </div>
-                    <div class="custom-status-select" data-id="${client.id}" data-value="${client.status}">
-                        <div class="status-header status-${client.status}">
+                    <div class="custom-status-select" data-id="${client.id}" data-value="${escapeHTML(client.status)}">
+                        <div class="status-header status-${escapeHTML(client.status)}">
                             <div class="status-dot"></div>
                             <span class="status-text">${statusNames[client.status] || 'New request'}</span>
                             <svg class="status-arrow" width="10" height="6" viewBox="0 0 10 6" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -561,7 +561,7 @@ function drawCompanies(companies, clients, sellers) {
                         <div class="timeline-item">
                             <div class="timeline-dot"></div>
                             <div class="timeline-content">
-                                <h3>${note.time}</h3>
+                                <h3>${escapeHTML(note.time)}</h3>
                                 <p>${escapeHTML(note.note)}</p>
                             </div>
                         </div>

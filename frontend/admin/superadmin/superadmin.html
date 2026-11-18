@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Broker management</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous">
+    <link rel="stylesheet" href="superadmin.css">
+    <link rel="icon" href="../favicon.ico" type="image/x-icon">
+</head>
+<body>
+<div class="main-content">
+    <header class="topbar">
+        <div class="sidebar-brand">
+            <span class="sidebar-brand-accent">too</span><span class="sidebar-brand-logo">trade</span>
+        </div>
+
+        <div class="topbar-nav">
+            <a href="superadmin.html" class="nav-tab active">
+                <i class="fas fa-user-tie"></i> Brokers
+            </a>
+        </div>
+
+        <div class="topbar-right">
+            <div class="user-profile"></div>
+            <form action="/api/admins/logout" method="post">
+                <button class="btn-gray-dark">Log out</button>
+            </form>
+        </div>
+    </header>
+
+    <div class="page-content">
+        <div class="page-header">
+            <h1>Super admin panel</h1>
+        </div>
+
+        <div class="kpi-row">
+            <div class="kpi-card">
+                <div class="kpi-title">Brokers</div>
+                <div class="kpi-value" id="kpiBrokers">—</div>
+                <div class="kpi-sub" id="kpiBrokersActive"></div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-title">Companies on sale</div>
+                <div class="kpi-value" id="kpiCompanies">—</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-title">New requests</div>
+                <div class="kpi-value" id="kpiClientsNew">—</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-title">Total Sales Volume</div>
+                <div class="kpi-value" id="kpiVolume">—</div>
+            </div>
+        </div>
+
+        <div class="toolbar">
+            <div class="search-filter-group">
+                <div class="search-box">
+                    <i class="fas fa-search search-icon"></i>
+                    <input type="text" id="searchInput" placeholder="Search by name, email, phone...">
+                </div>
+                <select class="status-filter" id="statusFilter">
+                    <option value="all">All brokers</option>
+                    <option value="active">Active</option>
+                    <option value="blocked">Blocked</option>
+                </select>
+            </div>
+            <button class="btn-green" id="addBrokerBtn"><i class="fas fa-plus"></i> Add broker</button>
+        </div>
+
+        <div class="table-wrapper">
+            <table class="crm-table">
+                <thead>
+                <tr>
+                    <th>Broker</th>
+                    <th>Phone</th>
+                    <th>On sale</th>
+                    <th>Sold</th>
+                    <th>Sales volume, KZT</th>
+                    <th>Requests (new / total)</th>
+                    <th>Sellers</th>
+                    <th>Last login</th>
+                    <th>Status</th>
+                    <th class="col-actions"></th>
+                </tr>
+                </thead>
+                <tbody id="brokersTable">
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Add / edit broker -->
+<div class="modal-overlay" id="brokerModal">
+    <form class="modal-content" id="brokerForm">
+        <div class="modal-header">
+            <h2 id="brokerModalTitle">New broker</h2>
+            <button type="button" class="close-btn" data-close>&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label" for="brokerName">Name</label>
+                    <input class="form-control" id="brokerName" maxlength="15" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="brokerSurname">Surname</label>
+                    <input class="form-control" id="brokerSurname" maxlength="15" required>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label" for="brokerPhone">Phone</label>
+                    <input class="form-control" id="brokerPhone" maxlength="20" placeholder="+7(700)000-00-00" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="brokerEmail">Email (login)</label>
+                    <input class="form-control" id="brokerEmail" type="email" maxlength="100" required>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="brokerPassword">Password</label>
+                <input class="form-control" id="brokerPassword" type="password" minlength="8" maxlength="72" autocomplete="new-password">
+                <div class="form-hint" id="passwordHint">At least 8 characters</div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn-gray-dark" data-close>Cancel</button>
+            <button type="submit" class="btn-green">Save</button>
+        </div>
+    </form>
+</div>
+
+<!-- Delete broker -->
+<div class="modal-overlay" id="deleteModal">
+    <form class="modal-content" id="deleteForm">
+        <div class="modal-header">
+            <h2>Delete broker</h2>
+            <button type="button" class="close-btn" data-close>&times;</button>
+        </div>
+        <div class="modal-body">
+            <p class="delete-text" id="deleteText"></p>
+            <div class="form-group">
+                <label class="form-text"><input type="radio" name="deleteMode" value="transfer" checked> Transfer companies, requests and sellers to another broker</label>
+                <select class="form-control transfer-select" id="transferSelect"></select>
+            </div>
+            <div class="form-group">
+                <label class="form-text"><input type="radio" name="deleteMode" value="delete"> Permanently delete all of the broker's data</label>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn-gray-dark" data-close>Cancel</button>
+            <button type="submit" class="btn-red">Delete</button>
+        </div>
+    </form>
+</div>
+
+<script type="module" src="superadmin.js"></script>
+</body>
+</html>

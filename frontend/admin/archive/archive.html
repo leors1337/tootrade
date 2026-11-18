@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Archive</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/noUiSlider/15.7.1/nouislider.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/noUiSlider/15.7.1/nouislider.min.css" integrity="sha384-PSZaVsyG9jDu8hFaSJev5s/9poIJlX7cuxSGdqCgXRHpo2DzIaZAyCd2rG/DJJmV" crossorigin="anonymous">
     <link rel="stylesheet" href="archive.css">
     <link rel="icon" href="../favicon.ico" type="image/x-icon">
 </head>
@@ -133,7 +133,7 @@
         <div class="topbar-left" id="toggle-btn"><i class="fas fa-bars"></i></div>
 
         <div class="topbar-nav">
-            <a href="../admin/admin.html" class="nav-tab">
+            <a href="../companies/companies.html" class="nav-tab">
                 <i class="fas fa-folder"></i> Company catalog
             </a>
             <a href="../crm_clients/crm_clients.html" class="nav-tab">
@@ -152,7 +152,7 @@
 
         <div class="topbar-right">
             <div class="user-profile"></div>
-            <form action="../index.html">
+            <form action="/api/admins/logout" method="post">
                 <button class="btn-gray-dark">Log out</button>
             </form>
         </div>
@@ -222,8 +222,8 @@
                     <label class="form-label">Type of activity *</label>
                     <select id="compRealActivity" class="form-control" required>
                         <option value="" disabled selected>Select type of activity</option>
-                        <option value="trade"> Trade</option>>
-                        <option value="services_and_business"> Services and business</option>>
+                        <option value="trade"> Trade</option>
+                        <option value="services_and_business"> Services and business</option>
                         <option value="production"> Production</option>
                         <option value="professional_activity"> Professional activity</option>
                         <option value="construction"> Construction</option>
@@ -298,8 +298,9 @@
     </div>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/noUiSlider/15.7.1/nouislider.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/noUiSlider/15.7.1/nouislider.min.js" integrity="sha384-/gBUOLHADjY2rp6bHB0IyW9AC28q4OsnirJScje4l1crgYW7Qarx3dH8zcqcUgmy" crossorigin="anonymous"></script>
 <script type="module" src="archive.js"></script>
+<script type="module" src="../shared/impersonation.js"></script>
 
 </body>
 </html>

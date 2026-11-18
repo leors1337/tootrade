@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <title>All requests</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous">
     <link rel="stylesheet" href="crm_clients.css">
     <link rel="icon" href="../favicon.ico" type="image/x-icon">
 </head>
@@ -15,7 +15,7 @@
         </div>
 
         <div class="topbar-nav">
-            <a href="../admin/admin.html" class="nav-tab">
+            <a href="../companies/companies.html" class="nav-tab">
                 <i class="fas fa-folder"></i> Company catalog
             </a>
             <a href="crm_clients.html" class="nav-tab active">
@@ -34,7 +34,7 @@
 
         <div class="topbar-right">
             <div class="user-profile"></div>
-            <form action="../index.html">
+            <form action="/api/admins/logout" method="post">
                 <button class="btn-gray-dark">Log out</button>
             </form>
         </div>
@@ -80,5 +80,6 @@
     </div>
 </div>
 <script type="module" src="crm_clients.js"></script>
+<script type="module" src="../shared/impersonation.js"></script>
 </body>
 </html>

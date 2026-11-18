@@ -63,10 +63,10 @@ function applyFilters() {
 
 
         const matchesSearch = clientDate.includes(searchTerm) ||
-                                clientName.includes(searchTerm) ||
-                                clientPhone.includes(searchTerm) ||
-                                clientTitle.includes(searchTerm) ||
-                                clientPrice.includes(searchTerm);
+            clientName.includes(searchTerm) ||
+            clientPhone.includes(searchTerm) ||
+            clientTitle.includes(searchTerm) ||
+            clientPrice.includes(searchTerm);
 
         return matchesStatus && matchesSearch;
     });
@@ -122,7 +122,7 @@ async function drawClients(clients) {
         let hrefHtml;
 
         if (client.company_status === "active") {
-            hrefHtml = "../admin/admin.html?openCompany=" + client.company_id;
+            hrefHtml = "../companies/companies.html?openCompany=" + client.company_id;
         } else {
             hrefHtml = "../archive/archive.html?openCompany=" + client.company_id;
         }
@@ -138,8 +138,8 @@ async function drawClients(clients) {
             <td class="contact-cell">${safePhone} <i class="fas fa-phone-alt text-gray"></i></td>
             <td><a href=${hrefHtml} class="company-link">${safeTitle} (price: ${price} KZT)</a></td>
             <td>
-                <div class="custom-status-select" data-id="${client.id}" data-value="${client.status}">
-                    <div class="status-header status-${client.status}">
+                <div class="custom-status-select" data-id="${client.id}" data-value="${escapeHTML(client.status)}">
+                    <div class="status-header status-${escapeHTML(client.status)}">
                         <div class="status-dot"></div>
                         <span class="status-text">${statusNames[client.status] || 'New request'}</span>
                         <svg class="status-arrow" width="10" height="6" viewBox="0 0 10 6" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -278,8 +278,8 @@ function setupRowNoteLogic(row, client) {
                         <div class="timeline-item">
                             <div class="timeline-dot"></div>
                             <div class="timeline-content">
-                                <h3>${note.time}</h3>
-                                <p>${note.note}</p>
+                                <h3>${escapeHTML(note.time)}</h3>
+                                <p>${escapeHTML(note.note)}</p>
                             </div>
                         </div>
                     `;
@@ -370,7 +370,7 @@ async function loadProfile() {
         console.log("👤Authorized user:", admin.name, admin.surname);
         const profileCard = document.createElement('div')
         profileCard.style = 'cursor: pointer';
-        profileCard.innerHTML = `<strong>${admin.name} ${admin.surname}</strong> - LLC Broker System`;
+        profileCard.innerHTML = `<strong>${escapeHTML(admin.name)} ${escapeHTML(admin.surname)}</strong> - LLC Broker System`;
 
         const headerElement = document.querySelector('.user-profile');
         if (headerElement) {

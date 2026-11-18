@@ -31,6 +31,12 @@ The application features a custom, interactive UI with advanced filtering capabi
 * **Brute-force Protection:** Integrated `express-rate-limit` to prevent repeated login attempts.
 * **Protected Routes:** API endpoints are secured and accessible only by authenticated brokers.
 
+### Super Admin
+* **Broker management:** add, edit (including a new password), block/unblock and delete brokers. On deletion the broker's companies, requests and sellers are either transferred to another broker or deleted.
+* **Overview:** KPI totals and a per-broker table (companies on sale, sold, sales volume, requests, sellers, last login).
+* **Open broker's account:** the super admin works in the regular broker panel; a banner on top returns them to their own panel.
+* A blocked broker can't log in, their open sessions stop working at once, and their companies are hidden from the public site.
+
 ## Tech Stack
 
 **Frontend:**
@@ -48,9 +54,19 @@ The application features a custom, interactive UI with advanced filtering capabi
 
 ## Project Structure
 This repository contains both the frontend and backend of the application:
-* `/frontend` - Contains all Vite, HTML, CSS, and client-side JavaScript files.
-* `/backend` - Contains the Express server, REST API routes, password hashing script using bcrypt, and database connection logic.
-* `database.sql` - SQL schema to easily initialize the PostgreSQL database tables. **Passwords for admins are "1234"**
+* `/frontend/client` - Public website (served on the main domain).
+* `/frontend/admin` - Admin panel (served only on the `ADMIN_HOST` subdomain, pages require login).
+* `/backend` - Express server:
+  * `server.js` - app setup, mounts the routers
+  * `db.js` - PostgreSQL pool
+  * `middleware/auth.js` - JWT verification; `middleware/hosts.js` - site/admin separation by host, static pages
+  * `routes/client.js` - `/api/client/*` (public site)
+  * `routes/auth.js` - `/api/admins` (login, logout, profile)
+  * `routes/admin/` - `/api/admin/*`: `companies.js`, `clients.js`, `sellers.js`, `statistics.js`
+  * `routes/superadmin.js` - `/api/superadmin/*` (broker management, super admin only)
+  * `hash.js` - bcrypt password hashing script
+* `database.sql` - SQL schema to easily initialize the PostgreSQL database tables. **Passwords for admins are "1234"**. Super admin: `super@tootrade.kz`
+* `deploy/migrations/` - changes for databases created before them (`002_superadmin.sql` adds roles and the super admin)
 
 ## Local Setup & Installation
 
@@ -79,7 +95,19 @@ node server.js
 ```bash
 cd ../frontend
 npm install
-npm run dev
+npm run dev          # public site:  http://localhost:5173
+npm run dev:admin    # admin panel:  http://admin.localhost:5174/login/login.html
 ```
+
+**5. Production**
+
+The backend serves both parts itself and tells them apart by the `Host` header:
+* `tootrade.kz` → `frontend/client` + `/api/client/*`
+* `ADMIN_HOST` (e.g. `admin.tootrade.kz`) → `frontend/admin` + `/api/admin/*`
+
+Deployment steps:
+1. DNS: add `A` records for `tootrade.kz`, `www` and `admin` pointing to the server IP.
+2. Server `backend/.env`: `ADMIN_HOST=admin.tootrade.kz`, `NODE_ENV=production`, `ALLOWED_ORIGIN=https://tootrade.kz`.
+3. nginx: use `deploy/nginx.conf` (install steps are in the file). It keeps the original `Host` header, which the backend needs.
 
 ***

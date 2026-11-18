@@ -4,10 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Statistics - Broker System</title>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous">
   <link rel="stylesheet" href="statistics.css">
   <link rel="icon" href="../favicon.ico" type="image/x-icon">
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js" integrity="sha384-jb8JQMbMoBUzgWatfe6COACi2ljcDdZQ2OxczGA3bGNeWe+6DChMTBJemed7ZnvJ" crossorigin="anonymous"></script>
 </head>
 <body>
 
@@ -89,7 +89,7 @@
     <div class="topbar-left" id="toggle-btn"><i class="fas fa-bars"></i></div>
 
     <div class="topbar-nav">
-      <a href="../admin/admin.html" class="nav-tab">
+      <a href="../companies/companies.html" class="nav-tab">
         <i class="fas fa-folder"></i> Company catalog
       </a>
       <a href="../crm_clients/crm_clients.html" class="nav-tab">
@@ -109,7 +109,7 @@
     <div class="topbar-right">
       <div class="user-profile">
       </div>
-      <form action="../index.html">
+      <form action="/api/admins/logout" method="post">
         <button class="btn-gray-dark">Log out</button>
       </form>
     </div>
@@ -171,5 +171,6 @@
 </div>
 
 <script type="module" src="statistics.js"></script>
+<script type="module" src="../shared/impersonation.js"></script>
 </body>
 </html>

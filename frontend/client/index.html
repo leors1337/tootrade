@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>tootrade.kz</title>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/noUiSlider/15.7.1/nouislider.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/noUiSlider/15.7.1/nouislider.min.css" integrity="sha384-PSZaVsyG9jDu8hFaSJev5s/9poIJlX7cuxSGdqCgXRHpo2DzIaZAyCd2rG/DJJmV" crossorigin="anonymous">
   <link rel="stylesheet" href="client.css">
   <link rel="icon" href="favicon.ico" type="image/x-icon">
 </head>
@@ -22,7 +22,7 @@
       <a href="#advantages">Advantages</a>
       <a href="#catalog">Catalog</a>
       <a href="#how-it-works">How we work</a>
-      <a href="login/login.html">For administrators</a>
+      <a href="#contacts-office">Our location</a>
     </nav>
     <div class="header-contacts">
       <a href="https://api.whatsapp.com/send/?phone=77059900010" class="btn btn-black btn-small">Find an LLC</a>
@@ -219,7 +219,7 @@
   <div class="success-message-content">
     <button id="closeSuccessMessage" class="success-message-close-btn">&times;</button>
     <div class="success-icon">✓</div>
-    <h3>Request sent successfully!</h3>
+    <h3 id="successMessageText">Request sent successfully!</h3>
     <div class="progress-bar" id="progressBar"></div>
   </div>
 </div>
@@ -273,18 +273,68 @@
   </div>
 </section>
 
+<section class="office-section" id="contacts-office">
+  <div class="container">
+    <h2 class="section-title">Our location</h2>
+    <p class="office-subtitle">If you want to discuss buying/selling an LLC or a turnkey tender, come visit us. At the meeting we will break down your situation step by step and show you the options.</p>
+
+    <div class="office-grid">
+      <div class="office-info">
+        <ul class="office-features">
+          <li>
+            <i class="far fa-check-square"></i>
+            <span>We discuss the specifics: timelines, risks, cost, and the support format</span>
+          </li>
+          <li>
+            <i class="far fa-check-square"></i>
+            <span>We prepare the document list and the deal plan in advance</span>
+          </li>
+          <li>
+            <i class="far fa-check-square"></i>
+            <span>You can visit the office or arrange a call</span>
+          </li>
+        </ul>
+
+        <div class="office-contacts-grid">
+          <div class="office-contacts-col">
+            <div class="oc-label">Contacts</div>
+            <div class="oc-value">
+              <a href="tel:+77059900010">+7 705 990 0010</a>
+            </div>
+            <div class="oc-value highlight">
+              <a href="mailto:info@tootrade.kz">info@tootrade.kz</a>
+            </div>
+          </div>
+          <div class="office-contacts-col">
+            <div class="oc-label">286/7 Tole Bi St.</div>
+            <div class="oc-value">Amanat rent BC</div>
+            <div class="oc-value">Almaty, 050005</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="yandex-map-wrapper">
+        <div id="yandexMap" class="yandex-map"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <footer class="footer" id="contacts">
   <div class="container footer-inner">
     <div class="logo">
       <span class="logo-accent">too</span><span class="logo-text">trade</span>
     </div>
     <div class="footer-contacts">
-      <p>&copy; 2024 tootrade. All rights reserved.</p>
+      <div class="nav">
+        <p style="font-size: 15px;">&copy; 2024 tootrade. All rights reserved.</p>
+      </div>
     </div>
   </div>
 </footer>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/noUiSlider/15.7.1/nouislider.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/noUiSlider/15.7.1/nouislider.min.js" integrity="sha384-/gBUOLHADjY2rp6bHB0IyW9AC28q4OsnirJScje4l1crgYW7Qarx3dH8zcqcUgmy" crossorigin="anonymous"></script>
+<script src="https://api-maps.yandex.ru/2.1/?lang=en_US&apikey=2aa08d2e-fa34-491a-bce9-1994f3681cc7" type="text/javascript"></script>
 <script src="client.js"></script>
 </body>
 </html>

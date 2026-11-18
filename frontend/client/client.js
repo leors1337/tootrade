@@ -1,3 +1,23 @@
+ymaps.ready(init);
+function init(){
+    var officeCoords = [43.247408, 76.868282];
+
+    var myMap = new ymaps.Map("yandexMap", {
+        center: officeCoords,
+        zoom: 16,
+        controls: ['zoomControl']
+    });
+
+    var myPlacemark = new ymaps.Placemark(officeCoords, {
+        hintContent: 'tootrade.kz office',
+        balloonContent: 'Amanat rent BC, 3rd floor, office 9'
+    }, {
+        preset: 'islands#blueDotIcon'
+    });
+
+    myMap.geoObjects.add(myPlacemark);
+}
+
 // Dictionaries for mapping
 const regionNames = {
     almaty: "Almaty", astana: "Astana", shymkent: "Shymkent", abai_region: "Abai region",
@@ -48,8 +68,17 @@ async function loadPublicCompanies() {
 }
 
 let selectedCompanyId = null;
-let selectedCompanyOwnerId = null;
 // Function to render cards
+function escapeHTML(str) {
+    if (!str) return '';
+    return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
 function renderCompanies(companies) {
     if (!container) return;
     // Clear container before loading (to prevent duplication)
@@ -62,7 +91,7 @@ function renderCompanies(companies) {
 
         let licensesHtml = '';
         if (company.licenses) {
-            licensesHtml = `<b>Licenses:</b> ${company.licenses}`;
+            licensesHtml = `<b>Licenses:</b> ${escapeHTML(company.licenses)}`;
         }
 
         // 2. Collect the list of taxes from the object
@@ -71,7 +100,7 @@ function renderCompanies(companies) {
             for (const [year, amount] of Object.entries(company.taxes)) {
                 // If it's a number, format it with spaces
                 const val = !isNaN(amount) && amount !== "" ? Number(amount).toLocaleString('ru-RU') : amount;
-                taxesHtml += `<li>${year} - ${val} KZT</li>`;
+                taxesHtml += `<li>${escapeHTML(year)} - ${escapeHTML(val)} KZT</li>`;
             }
         } else {
             taxesHtml = '<li>No data</li>';
@@ -90,7 +119,7 @@ function renderCompanies(companies) {
                     const val = !isNaN(amount) && amount !== "" ? Number(amount).toLocaleString('ru-RU') : amount;
                     // Check whether to add "KZT" or if it's a percentage (PUN)
                     const suffix = (key.includes('pun') || String(amount).includes('%')) ? '%' : ' KZT';
-                    financesHtml += `<li>${financeLabels[key]} - ${val}${suffix}</li>`;
+                    financesHtml += `<li>${financeLabels[key]} - ${escapeHTML(val)}${suffix}</li>`;
                 }
             }
         } else {
@@ -107,14 +136,14 @@ function renderCompanies(companies) {
         card.style = "cursor : pointer;";
         card.dataset.id = company.id;
         card.innerHTML = `
-        <div class="card-title">${company.title}</div>
+        <div class="card-title">${escapeHTML(company.title)}</div>
         <div class="card-meta">
-            <b>👤Seller:</b> ${company.name || '-'}<br>
-            <b>Phone:</b> ${company.phone_number}<br>
-            <b>OKED:</b> ${company.oked || '—'}<br>
-            <b>Registration:</b> ${displayRegion}<br>
-            <b>Activity type:</b> ${displayActivity}<br>
-            <b>Description:</b> ${company.activity}<br>
+            <b>👤Seller:</b> ${escapeHTML(company.name) || '-'}<br>
+            <b>Phone:</b> ${escapeHTML(company.phone_number)}<br>
+            <b>OKED:</b> ${escapeHTML(company.oked) || '—'}<br>
+            <b>Registration:</b> ${escapeHTML(displayRegion)}<br>
+            <b>Activity type:</b> ${escapeHTML(displayActivity)}<br>
+            <b>Description:</b> ${escapeHTML(company.activity)}<br>
             ${licensesHtml}
         </div>
 
@@ -133,7 +162,6 @@ function renderCompanies(companies) {
         requestBtn.addEventListener('click', (e) => {
             e.preventDefault();
             selectedCompanyId = company.id;
-            selectedCompanyOwnerId = company.admin_id;
             modal.classList.add('active')
         });
 
@@ -180,8 +208,10 @@ if (cancelModalBtn) cancelModalBtn.addEventListener('click', ()=>{
 const successMessage = document.getElementById('successMessage');
 const closeSuccessMessage = document.getElementById('closeSuccessMessage');
 const progressBar = document.getElementById('progressBar');
+const successMessageText = document.getElementById('successMessageText');
 
-function showSucessMessage() {
+function showSucessMessage(text = 'Request sent successfully!') {
+    successMessageText.textContent = text;
     successMessage.classList.add('show');
     setTimeout(() => {
         progressBar.style.width = '0%';
@@ -239,6 +269,16 @@ if (keepRequestBtn) keepRequestBtn.addEventListener('click', async ()=> {
             },
             body: JSON.stringify(clientData)
         });
+        // A request for this company has already been sent from this IP
+        if (response.status === 409) {
+            closeModalIcon.click();
+            showSucessMessage('Request has already been sent, please wait for us to contact you');
+            return;
+        }
+        if (response.status === 400) {
+            alert('Please check that your name and phone number are correct.');
+            return;
+        }
         if(!response.ok) {
             throw new Error('Error submitting request');
         }

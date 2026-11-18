@@ -4,8 +4,9 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
+    "dev": "vite client --config vite.config.js",
+    "dev:admin": "vite admin --config vite.config.js --port 5174",
+    "build": "vite build client --config vite.config.js --outDir ../dist --emptyOutDir",
     "lint": "eslint .",
     "preview": "vite preview"
   },

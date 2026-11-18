@@ -11,6 +11,16 @@ const statusNames = {
 };
 
 //FORMATTING
+function escapeHTML(str) {
+    if (!str) return '';
+    return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
 function formatDate(dateString) {
     const date = new Date(dateString);
     return date.toLocaleDateString('ru-RU', {
@@ -52,11 +62,11 @@ function applyFilters() {
 
 
         const matchesSearch = sellerDate.includes(searchTerm) ||
-                                sellerName.includes(searchTerm) ||
-                                sellerSurname.includes(searchTerm) ||
-                                sellerPhone.includes(searchTerm) ||
-                                sellerTitle.includes(searchTerm) ||
-                                sellerPrice.includes(searchTerm);
+            sellerName.includes(searchTerm) ||
+            sellerSurname.includes(searchTerm) ||
+            sellerPhone.includes(searchTerm) ||
+            sellerTitle.includes(searchTerm) ||
+            sellerPrice.includes(searchTerm);
 
         return matchesStatus && matchesSearch;
     });
@@ -112,7 +122,7 @@ async function drawSellers(sellers) {
         let hrefHtml;
 
         if (seller.status === "active") {
-            hrefHtml = "../admin/admin.html?openCompany=" + seller.company_id;
+            hrefHtml = "../companies/companies.html?openCompany=" + seller.company_id;
         } else {
             hrefHtml = "../archive/archive.html?openCompany=" + seller.company_id;
         }
@@ -123,11 +133,11 @@ async function drawSellers(sellers) {
 
         row.innerHTML = `
             <td>${formatDate(seller.created_at)}</td>
-            <td>${seller.name} ${seller.surname}</td>
-            <td class="contact-cell">${seller.phone_number} <i class="fas fa-phone-alt text-gray"></i></td>
-            <td><a href=${hrefHtml} class="company-link">${seller.title} (price: ${price} KZT)</a></td>
+            <td>${escapeHTML(seller.name)} ${escapeHTML(seller.surname)}</td>
+            <td class="contact-cell">${escapeHTML(seller.phone_number)} <i class="fas fa-phone-alt text-gray"></i></td>
+            <td><a href=${hrefHtml} class="company-link">${escapeHTML(seller.title)} (price: ${price} KZT)</a></td>
             <td>
-                <div class="status-header status-${seller.status}">
+                <div class="status-header status-${escapeHTML(seller.status)}">
                     <div class="status-dot"></div>
                     <span class="status-text">${statusNames[seller.status] || 'On sale'}</span>
                 </div>
@@ -183,8 +193,8 @@ function setupRowNoteLogic(row, seller) {
                         <div class="timeline-item">
                             <div class="timeline-dot"></div>
                             <div class="timeline-content">
-                                <h3>${note.time}</h3>
-                                <p>${note.note}</p>
+                                <h3>${escapeHTML(note.time)}</h3>
+                                <p>${escapeHTML(note.note)}</p>
                             </div>
                         </div>
                     `;
@@ -275,7 +285,7 @@ async function loadProfile() {
         console.log("👤Authorized user:", admin.name, admin.surname);
         const profileCard = document.createElement('div')
         profileCard.style = 'cursor: pointer';
-        profileCard.innerHTML = `<strong>${admin.name} ${admin.surname}</strong> - LLC Broker System`;
+        profileCard.innerHTML = `<strong>${escapeHTML(admin.name)} ${escapeHTML(admin.surname)}</strong> - LLC Broker System`;
 
         const headerElement = document.querySelector('.user-profile');
         if (headerElement) {
