@@ -162,6 +162,8 @@ function renderCompanies(companies) {
         requestBtn.addEventListener('click', (e) => {
             e.preventDefault();
             selectedCompanyId = company.id;
+            // A logged-in client gets their details filled in
+            if (window.prefillRequestForm) window.prefillRequestForm();
             modal.classList.add('active')
         });
 

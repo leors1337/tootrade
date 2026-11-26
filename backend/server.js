@@ -34,6 +34,7 @@ app.use(servePages);
 
 // API
 app.use('/api/client', onlyClientHost, require('./routes/client'));
+app.use('/api/client', onlyClientHost, require('./routes/clientAccount'));
 app.use('/api/admins', onlyAdminHost, require('./routes/auth'));
 app.use('/api/admin', onlyAdminHost, require('./routes/admin'));
 app.use('/api/superadmin', onlyAdminHost, require('./routes/superadmin'));

@@ -2,6 +2,7 @@ DROP TABLE IF EXISTS sellers CASCADE;
 DROP TABLE IF EXISTS clients CASCADE;
 DROP TABLE IF EXISTS companies CASCADE;
 DROP TABLE IF EXISTS admins CASCADE;
+DROP TABLE IF EXISTS users CASCADE;
 
 CREATE TABLE admins (
                         id SERIAL PRIMARY KEY,
@@ -14,6 +15,15 @@ CREATE TABLE admins (
                         is_active BOOLEAN NOT NULL DEFAULT true,
                         last_login_at TIMESTAMP,
                         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+-- Registered clients of the public site
+CREATE TABLE users (
+                       id SERIAL PRIMARY KEY,
+                       name VARCHAR(20) NOT NULL,
+                       phone_number VARCHAR(17) NOT NULL,
+                       email VARCHAR(100) NOT NULL UNIQUE,
+                       password_hash VARCHAR(255) NOT NULL,
+                       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 CREATE TABLE sellers (
                          id SERIAL PRIMARY KEY,
@@ -53,12 +63,17 @@ CREATE TABLE clients (
                          status VARCHAR(20) NOT NULL DEFAULT 'new',
                          notes JSONB,
                          ip_address VARCHAR(45),
+                         user_id INT REFERENCES users(id) ON DELETE SET NULL,
                          created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
 -- One request per company from one IP
 CREATE UNIQUE INDEX idx_clients_company_ip
     ON clients (company_id, ip_address);
+
+-- One request per company from one account
+CREATE UNIQUE INDEX idx_clients_company_user
+    ON clients (company_id, user_id) WHERE user_id IS NOT NULL;
 
 ALTER TABLE companies
     ADD CONSTRAINT fk_companies_client

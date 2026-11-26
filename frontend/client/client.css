@@ -512,3 +512,23 @@ select.filter-input {
         gap: 30px;
     }
 }
+/* --- Client account --- */
+.auth-area { display: flex; align-items: center; gap: 10px; }
+.auth-modal { width: 420px; }
+.form-error { color: #d32f2f; font-size: 14px; min-height: 18px; margin-bottom: 12px; }
+.auth-switch { margin-top: 16px; font-size: 14px; text-align: center; color: #555; }
+.auth-switch a { color: var(--color-dark); font-weight: 600; }
+.request-item { border: 1px solid var(--border-color); border-radius: 8px; padding: 16px; margin-bottom: 14px; }
+.request-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 10px; }
+.request-title { font-weight: 600; font-size: 16px; }
+.request-date { font-size: 13px; color: #888; margin-top: 2px; }
+.status-badge { font-size: 13px; font-weight: 600; padding: 4px 10px; border-radius: 12px; white-space: nowrap; background: #eee; color: #333; }
+.status-new { background: #e3f2fd; color: #1565c0; }
+.status-negotiation { background: #fff8e1; color: #b26a00; }
+.status-success { background: #e8f5e9; color: #2e7d32; }
+.status-denial { background: #ffebee; color: #c62828; }
+.request-contact { font-size: 14px; line-height: 1.6; }
+.request-actions { display: flex; gap: 10px; margin-top: 12px; }
+.request-edit .form-group { margin-bottom: 12px; }
+.requests-empty { text-align: center; color: #777; padding: 20px 0; }
+.request-hint { font-size: 13px; color: #888; margin-top: 10px; }

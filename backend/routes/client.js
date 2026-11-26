@@ -1,6 +1,7 @@
 const express = require('express');
 const rateLimit = require('express-rate-limit');
 const pool = require('../db');
+const { loadClient } = require('../middleware/clientAuth');
 
 const router = express.Router();
 
@@ -166,14 +167,17 @@ router.post('/request', requestLimiter, async (req, res) => {
     const admin_id = ownerResult.rows[0].owner_id;
 
     // The unique index (company_id, ip_address) keeps one request per company from one IP, even for parallel requests
+    // A logged-in client's request is linked to the account, so they can follow it
+    const account = await loadClient(req);
+
     const query = `
-      INSERT INTO clients (name, phone_number, company_id, admin_id, ip_address)
-      VALUES ($1, $2, $3, $4, $5)
-      ON CONFLICT (company_id, ip_address) DO NOTHING
+      INSERT INTO clients (name, phone_number, company_id, admin_id, ip_address, user_id)
+      VALUES ($1, $2, $3, $4, $5, $6)
+      ON CONFLICT DO NOTHING
         RETURNING id, name, phone_number, company_id, status, created_at;
     `;
 
-    const values = [name.trim(), phone_number, company_id, admin_id, req.ip];
+    const values = [name.trim(), phone_number, company_id, admin_id, req.ip, account ? account.id : null];
     const result = await pool.query(query, values);
 
     if (result.rows.length === 0) {
