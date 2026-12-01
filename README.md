@@ -98,16 +98,4 @@ npm install
 npm run dev          # public site:  http://localhost:5173
 npm run dev:admin    # admin panel:  http://admin.localhost:5174/login/login.html
 ```
-
-**5. Production**
-
-The backend serves both parts itself and tells them apart by the `Host` header:
-* `tootrade.kz` → `frontend/client` + `/api/client/*`
-* `ADMIN_HOST` (e.g. `admin.tootrade.kz`) → `frontend/admin` + `/api/admin/*`
-
-Deployment steps:
-1. DNS: add `A` records for `tootrade.kz`, `www` and `admin` pointing to the server IP.
-2. Server `backend/.env`: `ADMIN_HOST=admin.tootrade.kz`, `NODE_ENV=production`, `ALLOWED_ORIGIN=https://tootrade.kz`.
-3. nginx: use `deploy/nginx.conf` (install steps are in the file). It keeps the original `Host` header, which the backend needs.
-
 ***
